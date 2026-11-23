@@ -206,46 +206,66 @@ export function findDroppedAnsweredQuestions(
 const CLUE_ON_DOUBLED_MESSAGE =
   "Cannot add a Clue question to this round — a team holds a joker or extra joker on it, and a round with a Clue question can't be doubled";
 
-/** A round some team doubles in a live session: its questions, and those of them already Clue questions. */
+const MARK_DOUBLED_ROUND_MESSAGE =
+  'Cannot mark this round as not doubled — a team holds a joker or extra joker on it';
+
+/** A round some team doubles in a live session: its questions, those of them already Clue questions, and whether it was already marked not doubled. */
 export interface DoubledRoundQuestions {
   questionIds: readonly number[];
   clueQuestionIds: readonly number[];
+  notDoubled: boolean;
 }
 
 /**
- * Issues for Clue questions a save would add to a round a team doubles (its
- * joker round or a round it bought an extra joker for): a new one, a question
- * changed to Clue, or one moved in. A round is known by its questions, as the
- * jokers follow it (see `roundIdentity`). A round that is gone takes its
- * doubling with it.
+ * Issues for a save that would make a round a team doubles (its joker round or
+ * a round it bought an extra joker for) a Not-doubled round: a Clue question
+ * added (a new one, a question changed to Clue, or one moved in), or the round
+ * newly marked not doubled. A round is known by its questions, as the jokers
+ * follow it (see `roundIdentity`). A round that is gone takes its doubling with it.
  */
-export function findCluesOnDoubledRounds(
+export function findNotDoubledOnDoubledRounds(
   incoming: readonly ImportRoundPreview[],
   doubledRounds: readonly DoubledRoundQuestions[],
 ): QuizDraftIssue[] {
   const checked = new Set<number>();
-  return doubledRounds.flatMap(({ questionIds, clueQuestionIds }) => {
-    const roundIndex = roundIdentity(
-      questionIds,
-      incoming.map((round) => round.questions.map((q) => q.questionId)),
-    );
-    if (roundIndex === null || checked.has(roundIndex)) return [];
-    checked.add(roundIndex);
-    return incoming[roundIndex].questions.flatMap(
-      ({ type, questionId }, questionIndex) =>
-        QUESTION_KINDS[type].hasClues &&
-        (questionId === undefined || !clueQuestionIds.includes(questionId))
+  return doubledRounds.flatMap(
+    ({ questionIds, clueQuestionIds, notDoubled }) => {
+      const roundIndex = roundIdentity(
+        questionIds,
+        incoming.map((round) => round.questions.map((q) => q.questionId)),
+      );
+      if (roundIndex === null || checked.has(roundIndex)) return [];
+      checked.add(roundIndex);
+      const markIssues: QuizDraftIssue[] =
+        incoming[roundIndex].notDoubled && !notDoubled
           ? [
               {
                 roundIndex,
-                questionIndex,
-                field: 'type',
-                message: CLUE_ON_DOUBLED_MESSAGE,
+                questionIndex: null,
+                field: 'notDoubled',
+                message: MARK_DOUBLED_ROUND_MESSAGE,
               },
             ]
-          : [],
-    );
-  });
+          : [];
+      return [
+        ...markIssues,
+        ...incoming[roundIndex].questions.flatMap(
+          ({ type, questionId }, questionIndex) =>
+            QUESTION_KINDS[type].hasClues &&
+            (questionId === undefined || !clueQuestionIds.includes(questionId))
+              ? [
+                  {
+                    roundIndex,
+                    questionIndex,
+                    field: 'type',
+                    message: CLUE_ON_DOUBLED_MESSAGE,
+                  },
+                ]
+              : [],
+        ),
+      ];
+    },
+  );
 }
 
 const MOVED_ANSWERED_MESSAGE =

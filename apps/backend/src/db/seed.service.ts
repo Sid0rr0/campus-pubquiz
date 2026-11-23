@@ -169,6 +169,7 @@ export class SeedService {
         author: roundRow.author ?? undefined,
         note: roundRow.note ?? undefined,
         showNoteOnScreen: roundRow.showNoteOnScreen,
+        notDoubled: roundRow.notDoubled,
         questions: questionRows.map((row) =>
           rowToSeededQuestion(row, readQuestionPayload(row)),
         ),
@@ -227,6 +228,7 @@ export class SeedService {
         breakAfter: roundRow.breakAfter,
         quickfire: quiz.mode === 'quickfire',
         showNoteOnScreen: roundRow.showNoteOnScreen,
+        notDoubled: roundRow.notDoubled,
         questions,
         // The hardcoded fixture carries no notes — matches what a subsequent
         // loadGame() would read back (Question.notes defaults to null),

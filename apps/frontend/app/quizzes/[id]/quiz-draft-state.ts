@@ -92,6 +92,8 @@ export interface EditorRound {
   note: string;
   /** Whether the note also shows on the big screen — has no effect while the note is blank. */
   showNoteOnScreen: boolean;
+  /** Whether no team can double this round (no joker, no extra joker). Hidden, and meaningless, in a quickfire quiz. */
+  notDoubled: boolean;
   questions: EditorQuestion[];
 }
 
@@ -136,6 +138,7 @@ export function makeRound(id: string, title = ''): EditorRound {
     author: '',
     note: '',
     showNoteOnScreen: false,
+    notDoubled: false,
     questions: [],
   };
 }
@@ -247,6 +250,7 @@ export function roundFromPreview(
     author: round.author ?? '',
     note: round.note ?? '',
     showNoteOnScreen: round.showNoteOnScreen ?? false,
+    notDoubled: round.notDoubled ?? false,
     questions: round.questions.map((question, index) =>
       questionFromPreview(makeQuestionId(index), question),
     ),
@@ -586,6 +590,7 @@ export function toSaveRequest(
             ...(round.showNoteOnScreen ? { showNoteOnScreen: true } : {}),
           }
         : {}),
+      ...(round.notDoubled ? { notDoubled: true } : {}),
       questions: round.questions.map(questionToPreview),
     })),
   };

@@ -26,7 +26,7 @@ import { BlockGradingService } from '@/game/state/block-grading.service';
 import type { SessionOutcome } from '@/game/state/session-outcome';
 import { SessionWrite, type HeldWriter } from '@/game/state/session-write';
 import {
-  findCluesOnDoubledRounds,
+  findNotDoubledOnDoubledRounds,
   findDroppedAnsweredQuestions,
   findForeignQuestionIds,
   findLiveEditViolations,
@@ -201,7 +201,7 @@ export class LiveEditService {
           );
           const issues = [
             ...findLiveEditViolations(currentDraft.rounds, rounds, frontier),
-            ...findCluesOnDoubledRounds(
+            ...findNotDoubledOnDoubledRounds(
               rounds,
               liveSessions.flatMap(doubledRoundQuestions),
             ),
@@ -297,15 +297,16 @@ export class LiveEditService {
   }
 }
 
-/** Every round a team doubles in `session` (a joker, chosen during the pick or held, or a bought extra joker), with its questions and its Clue questions. */
+/** Every round a team doubles in `session` (a joker, chosen during the pick or held, or a bought extra joker), with its questions, its Clue questions and its mark. */
 function doubledRoundQuestions(session: SessionState): DoubledRoundQuestions[] {
   const doubledIds = new Set(
     doubledRoundIdsOfSession(session.jokers, session.scoringRecords.powerUps),
   );
   return session.seededGame.rounds
     .filter((round) => doubledIds.has(round.id))
-    .map(({ questions }) => ({
+    .map(({ questions, notDoubled }) => ({
       questionIds: questions.map((question) => question.id),
+      notDoubled: notDoubled ?? false,
       clueQuestionIds: questions
         .filter((question) => QUESTION_KINDS[question.type].hasClues)
         .map((question) => question.id),

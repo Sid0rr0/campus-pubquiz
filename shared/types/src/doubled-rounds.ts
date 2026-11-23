@@ -3,12 +3,14 @@ import type { PowerUpId } from './power-ups';
 import { QUESTION_KINDS } from './question-kind';
 import type { QuestionType } from './question-types';
 
-/** Whether a round can be doubled, by a joker or an extra joker: never a round that has a Clue question. */
+/** Whether a round can be doubled, by a joker or an extra joker: never a Not-doubled round (marked by the quiz author, or holding a Clue question). */
 export function canBeDoubled(round: {
+  notDoubled?: boolean;
   questions: readonly { type: QuestionType }[];
 }): boolean {
-  return !round.questions.some(
-    (question) => QUESTION_KINDS[question.type].hasClues,
+  return (
+    !round.notDoubled &&
+    !round.questions.some((question) => QUESTION_KINDS[question.type].hasClues)
   );
 }
 
@@ -16,7 +18,7 @@ export function canBeDoubled(round: {
 // shortcut: read from the quiz as it is now, not stored when the pick is skipped, so a live edit that makes an all-Clue quiz's round eligible lets Previous from round 0's intro open a pick late; store the decision if that ever happens on a real night.
 export function playsJokers(seededGame: {
   settings: { jokersEnabled: boolean };
-  rounds: readonly { questions: readonly { type: QuestionType }[] }[];
+  rounds: readonly Parameters<typeof canBeDoubled>[0][];
 }): boolean {
   return (
     seededGame.settings.jokersEnabled && seededGame.rounds.some(canBeDoubled)

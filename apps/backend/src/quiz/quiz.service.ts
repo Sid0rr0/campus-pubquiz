@@ -196,6 +196,7 @@ export class QuizService {
         ...(round.author ? { author: round.author } : {}),
         ...(round.note ? { note: round.note } : {}),
         ...(round.showNoteOnScreen ? { showNoteOnScreen: true } : {}),
+        ...(round.notDoubled ? { notDoubled: true } : {}),
         questions: round.questions
           .getItems()
           .map((question) =>
@@ -330,6 +331,7 @@ export class QuizService {
           author: round.author ?? null,
           note: round.note?.trim() || null,
           showNoteOnScreen: round.showNoteOnScreen ?? false,
+          notDoubled: round.notDoubled ?? false,
           createdAt: roundNow,
           updatedAt: roundNow,
         },
@@ -343,6 +345,7 @@ export class QuizService {
             'author',
             'note',
             'showNoteOnScreen',
+            'notDoubled',
             'updatedAt',
           ],
         },

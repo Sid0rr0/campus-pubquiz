@@ -52,6 +52,8 @@ export interface ImportRoundPreview {
   note?: string;
   /** Whether the note also shows on the big screen — see Round.showNoteOnScreen. Absent means off. */
   showNoteOnScreen?: boolean;
+  /** Whether no team can double this round — see Round.notDoubled. Absent means it can be doubled. */
+  notDoubled?: boolean;
   questions: ImportQuestionPreview[];
 }
 

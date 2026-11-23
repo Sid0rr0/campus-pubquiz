@@ -534,7 +534,7 @@ got to, and a mute that is already on applies to media that mounts later.
 | Display and admin               | `roundTitles`, `answeredTeamIds` (drives all response indicators), `displayTextScale`, `isDisplaySoundMuted` (the big-screen mute; `/display` hands it to its sound registry and to the question's media)                                                                                                                                                                                                                                                                                                                                               |
 | Display (`DisplayStatePayload`) | `screen` (the Display screen), `screenPosition` (the Screen position: grows on every forward move through the quiz, falls on Previous, unmoved by overlays and steps within a screen; the admin and players views don't carry it), `roundCategories`, `roundAuthors`, `quickfireQuestionEndsAt`, `jokerPickEndsAt` (the open pick's deadline, apart from `screen` so the countdown track outlives an overlay), `teamsCorrect`, `leagueTop`. The question, round, leaderboard, fun-fact, break-time and showdown content lives in `screen`, not at the top. |
 | Admin (`AdminStatePayload`)     | `onAirScreen`, `breakEndsAt`, `ungradedQuestionIds`, `phaseStartedAt`, `phaseElapsedMs` (read by `/control` and `/remote`); each `teams` entry also carries the team's `joker` (round id, number, title and source, or `null`); `settableJokerRounds` (the rounds with no opened question, once the pick has opened in a session with Jokers, else empty; the `/control` joker list offers them)                                                                                                                                                        |
-| Players (`PlayersStatePayload`) | `upcomingQuestions`, `pastRevealedQuestions`, `phoneLeaderboard`, `jokerPick` (while the status is `joker_pick`: the deadline, `null` once closed, and the pickable rounds; never a team's choice), `jokerRounds` (every round's id, number and title once the pick has opened in a session with Jokers, else empty; names the team's own joker on its phone, never any team's choice), `extraJokerOffer` (the round an extra joker can be bought for now: `roundId`, `roundNumber`, `title`, `canBeDoubled`; else `null`), `clueRounds` (every round with a Clue question, by `roundId` and `roundNumber`; the Extra joker card names them)                                                                                                                                                                  |
+| Players (`PlayersStatePayload`) | `upcomingQuestions`, `pastRevealedQuestions`, `phoneLeaderboard`, `jokerPick` (while the status is `joker_pick`: the deadline, `null` once closed, and the pickable rounds; never a team's choice), `jokerRounds` (every round's id, number and title once the pick has opened in a session with Jokers, else empty; names the team's own joker on its phone, never any team's choice), `extraJokerOffer` (the round an extra joker can be bought for now: `roundId`, `roundNumber`, `title`, `canBeDoubled`; else `null`), `notDoubledRounds` (every Not-doubled round, by `roundId` and `roundNumber`; the Extra joker card names them)                                                                                                                                                                  |
 
 A field only one room reads is added to that room's view type, not the base.
 
@@ -961,16 +961,18 @@ refused, so a team cannot double a round whose questions it has seen; draws use
 the same rule. A kept joker on a started round stays, but can only be moved to a
 pickable round.
 
-**Clue rounds are never doubled.** A round that has a Clue question
-(`canBeDoubled`, `shared/types/src/doubled-rounds.ts`) can't be a joker round or
-take an extra joker. `PICK_JOKER` and `SET_TEAM_JOKER` refuse it ("That round
+**Not-doubled rounds are never doubled.** A round that has a Clue question, or
+that the quiz author marked "Can't be doubled" in the editor (`Round.notDoubled`,
+off by default, hidden in a quickfire quiz, not in the CSV), is a Not-doubled
+round (`canBeDoubled`, `shared/types/src/doubled-rounds.ts`): it can't be a joker
+round or take an extra joker. `PICK_JOKER` and `SET_TEAM_JOKER` refuse it ("That round
 can't be a joker round"), draws and redraws skip it, and `settableJokerRounds`
 leaves it out. The joker pick still lists it, with `canBeJoker: false` on its
 `JokerPickRound`: the phone shows it as a disabled card ("Can't be your joker")
 and the big screen marks it "Can't be a joker". `BUY_POWER_UP` for an extra
 joker refuses it ("Can't be used on this round"; checked after the next-round
-refusal). The players view's `clueRounds` (`{ roundId, roundNumber }` for every
-round with a Clue question, whatever the status) feeds the phone's Extra joker
+refusal). The players view's `notDoubledRounds` (`{ roundId, roundNumber }` for every
+Not-doubled round, whatever the status) feeds the phone's Extra joker
 card, which says "Can't be used on Round 3 or Round 5" all session. When no
 round can be a joker round (`playsJokers` is false), the session plays as if
 Jokers were off: `getGameContext` reports `jokersEnabled: false`, so `ADVANCE`
@@ -978,12 +980,13 @@ from `round_overview` goes straight to the first round's `round_intro`, and the 
 is false, so the rules screen leaves out the joker line (`settings.jokersEnabled`
 stays as stored, for the lobby settings form). It is read from the
 quiz as it stands, not stored: a live edit that later makes a round of an
-all-Clue quiz eligible lets `PREVIOUS` from round 0's intro open the pick then
+all-Not-doubled quiz eligible lets `PREVIOUS` from round 0's intro open the pick then
 (accepted, as the case needs both). A Live edit save that
-would put a Clue question in a round a team doubles (its joker round, a choice
-saved while the pick is open included, or a round it bought an extra joker for)
-is refused with a 409 (`findCluesOnDoubledRounds`): a new Clue question, a
-question changed to Clue, or one moved in. A round is followed by its questions,
+would make a round a team doubles (its joker round, a choice saved while the
+pick is open included, or a round it bought an extra joker for) a Not-doubled
+round is refused with a 409 (`findNotDoubledOnDoubledRounds`): a new Clue
+question, a question changed to Clue, one moved in, or the round newly marked
+"Can't be doubled". Unmarking is always allowed. A round is followed by its questions,
 as the jokers are. Jokers and extra jokers already on a Clue round when this
 rule shipped, and ended sessions, are left as they were.
 
@@ -1066,7 +1069,7 @@ step as the joker, so no round counts more than double; bonus awards never
 double), and the round's cell carries `isJoker`. A joker can't be put on a round
 the team holds an extra joker for: `PICK_JOKER` and `SET_TEAM_JOKER` refuse it
 and draws skip it, also the redraw after a live edit. The players view carries `extraJokerOffer`
-(`{ roundId, roundNumber, title, canBeDoubled }`, title `""` with the round overview off or not yet on air (`lobby`, `rules`; `visibleRoundTitle`), `canBeDoubled` false for a round with a Clue question, or
+(`{ roundId, roundNumber, title, canBeDoubled }`, title `""` with the round overview off or not yet on air (`lobby`, `rules`; `visibleRoundTitle`), `canBeDoubled` false for a Not-doubled round, or
 `null`); the phone's Extra joker card offers "Activate for the next round: _Title_"
 (or "Round N" when the title is empty) from it. A bought extra joker gets everything
 a joker round gets on that team's phone: the joker line and picker heading, the joker

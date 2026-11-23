@@ -27,8 +27,8 @@ export interface PowerUpsListProps {
   /** The round the extra joker could double next (null when none), and the team's joker round, which it cannot double again. */
   extraJokerOffer: PlayersStatePayload['extraJokerOffer'];
   jokerRoundId: number | null;
-  /** The rounds with a Clue question, which the extra joker can't double: named on its card all along. */
-  clueRounds: PlayersStatePayload['clueRounds'];
+  /** The Not-doubled rounds, which the extra joker can't double: named on its card all along. */
+  notDoubledRounds: PlayersStatePayload['notDoubledRounds'];
   onBuyExtraJoker: (roundId: number) => Promise<AckResult>;
   /** Called after the server accepted a purchase: the drawer closes on it. */
   onActivated?: () => void;
@@ -53,7 +53,7 @@ export function PowerUpsList({
   onBuy,
   extraJokerOffer,
   jokerRoundId,
-  clueRounds,
+  notDoubledRounds,
   onBuyExtraJoker,
   onActivated,
 }: PowerUpsListProps) {
@@ -65,7 +65,7 @@ export function PowerUpsList({
     roomReadyQuestionIds,
     extraJokerOffer,
     jokerRoundId,
-    clueRounds,
+    notDoubledRounds,
   });
   const available = rows.filter((row) => row.target !== null);
   const unavailable = rows.filter((row) => row.target === null);
@@ -144,7 +144,7 @@ type RowInputs = Pick<
   | 'roomReadyQuestionIds'
   | 'extraJokerOffer'
   | 'jokerRoundId'
-  | 'clueRounds'
+  | 'notDoubledRounds'
 >;
 
 /** Every power-up the session offers (maxUses above 0), with what it can be used on right now: the question power-ups from the Power-up offer, the extra joker from the same module. */
@@ -171,7 +171,7 @@ function extraJokerRow({
   coins,
   extraJokerOffer: offer,
   jokerRoundId,
-  clueRounds,
+  notDoubledRounds,
 }: RowInputs): PowerUpRow | null {
   const entry = extraJokerOfferEntry({
     settings,
@@ -182,14 +182,14 @@ function extraJokerRow({
   });
   if (entry === null) return null;
   const { outcome, roundName, ...rest } = entry;
-  const isClueRound = offer?.canBeDoubled === false;
+  const isNotDoubledRound = offer?.canBeDoubled === false;
   return {
     ...rowOf(rest, outcome, `the next round: ${roundName}`),
     notes: [
-      ...(clueRounds.length > 0
-        ? [`Can't be used on ${listRounds(clueRounds)}`]
+      ...(notDoubledRounds.length > 0
+        ? [`Can't be used on ${listRounds(notDoubledRounds)}`]
         : []),
-      ...(isClueRound && outcome.status === 'unavailable'
+      ...(isNotDoubledRound && outcome.status === 'unavailable'
         ? [outcome.reason]
         : []),
     ],

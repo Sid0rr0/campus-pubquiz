@@ -43,7 +43,7 @@ export interface JokerPickRound {
   category: string;
   /** '' when the round has none. */
   author: string;
-  /** False for a round that has a Clue question: it can't be a joker round. */
+  /** False for a Not-doubled round: it can't be a joker round. */
   canBeJoker: boolean;
 }
 

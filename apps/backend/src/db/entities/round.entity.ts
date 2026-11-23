@@ -22,7 +22,8 @@ export class Round extends BaseEntity {
     | 'category'
     | 'author'
     | 'note'
-    | 'showNoteOnScreen';
+    | 'showNoteOnScreen'
+    | 'notDoubled';
 
   @ManyToOne(() => Quiz, { deleteRule: 'cascade' })
   quiz!: Quiz;
@@ -51,6 +52,10 @@ export class Round extends BaseEntity {
   /** Whether the round note also shows on the big screen's round intro and break round intro. Off by default; has no effect while the note is blank. */
   @Property({ default: false })
   showNoteOnScreen: boolean = false;
+
+  /** Whether the quiz author marked the round not doubled: no team can play its joker on it or buy an extra joker for it. Off by default. */
+  @Property({ default: false })
+  notDoubled: boolean = false;
 
   @OneToMany(() => Question, (question) => question.round)
   questions = new Collection<Question>(this);

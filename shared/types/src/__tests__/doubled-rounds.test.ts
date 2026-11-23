@@ -105,6 +105,11 @@ describe('canBeDoubled', () => {
     expect(canBeDoubled(plain)).toBe(true);
     expect(canBeDoubled(withClue)).toBe(false);
   });
+
+  it('never doubles a round the quiz author marked not doubled', () => {
+    expect(canBeDoubled({ ...plain, notDoubled: true })).toBe(false);
+    expect(canBeDoubled({ ...plain, notDoubled: false })).toBe(true);
+  });
 });
 
 describe('playsJokers', () => {

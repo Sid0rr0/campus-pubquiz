@@ -954,9 +954,9 @@ describe('QuizService (Postgres integration)', () => {
       expect(questions.map((q) => q.createdAt)).toEqual([LONG_AGO, LONG_AGO]);
     });
 
-    it('stores and reads back a round category and author, and nothing for a round without', async () => {
+    it('stores and reads back a round category, author and not-doubled mark, and nothing for a round without', async () => {
       const created = await quizService.create('Trivia', [
-        two('t')[0],
+        { ...two('t')[0], notDoubled: true },
         { ...two('t')[1], category: undefined, author: undefined },
       ]);
 
@@ -965,9 +965,11 @@ describe('QuizService (Postgres integration)', () => {
       expect(draft!.rounds[0]).toMatchObject({
         category: 'History',
         author: 'Ana',
+        notDoubled: true,
       });
       expect(draft!.rounds[1]).not.toHaveProperty('category');
       expect(draft!.rounds[1]).not.toHaveProperty('author');
+      expect(draft!.rounds[1]).not.toHaveProperty('notDoubled');
     });
   });
 

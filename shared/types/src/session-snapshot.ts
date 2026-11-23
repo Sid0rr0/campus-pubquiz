@@ -248,7 +248,7 @@ export function buildPlayersFields(
   | 'jokerPick'
   | 'jokerRounds'
   | 'extraJokerOffer'
-  | 'clueRounds'
+  | 'notDoubledRounds'
 > {
   const { rounds, settings } = session.seededGame;
   const offered = extraJokerOfferedRound(session);
@@ -264,7 +264,7 @@ export function buildPlayersFields(
               offered.title,
             ),
           },
-    clueRounds: rounds.flatMap((round, index) =>
+    notDoubledRounds: rounds.flatMap((round, index) =>
       canBeDoubled(round)
         ? []
         : [{ roundId: round.id, roundNumber: index + 1 }],

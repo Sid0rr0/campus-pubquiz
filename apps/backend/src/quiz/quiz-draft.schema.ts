@@ -72,6 +72,15 @@ function roundShapeIssues(
   if (round.title.trim() === '') {
     issues.push(roundIssue(roundIndex, 'title', 'Missing round title'));
   }
+  if (round.notDoubled !== undefined && typeof round.notDoubled !== 'boolean') {
+    issues.push(
+      roundIssue(
+        roundIndex,
+        'notDoubled',
+        "Can't be doubled must be true or false",
+      ),
+    );
+  }
   if (round.questions.length === 0) {
     issues.push(
       roundIssue(roundIndex, 'questions', 'Round needs at least one question'),

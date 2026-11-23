@@ -397,7 +397,7 @@ describe('the players view fields', () => {
   });
 });
 
-describe('rounds with a Clue question', () => {
+describe('Not-doubled rounds', () => {
   const clue = (id: number) =>
     freeText(id, { type: 'clues', options: ['first', 'second'] });
   // Round 2 (id 20) has a Clue question among its questions.
@@ -429,10 +429,16 @@ describe('rounds with a Clue question', () => {
     ]);
   });
 
-  it('tells the phone which rounds have a Clue question, by id and number', () => {
+  it('tells the phone which rounds have a Clue question or are marked not doubled, by id and number', () => {
+    const marked = [...mixed.slice(0, 2), { ...mixed[2], notDoubled: true }];
+
     expect(
-      buildPlayersFields(sessionOver(mixed, progressAt('rules'))).clueRounds,
-    ).toEqual([{ roundId: 20, roundNumber: 2 }]);
+      buildPlayersFields(sessionOver(marked, progressAt('rules')))
+        .notDoubledRounds,
+    ).toEqual([
+      { roundId: 20, roundNumber: 2 },
+      { roundId: 30, roundNumber: 3 },
+    ]);
   });
 
   it('says the offered round cannot be doubled when it has a Clue question', () => {

@@ -334,6 +334,21 @@ describe('validateQuizDraft - valid draft and structural fields', () => {
       ]);
     });
 
+    it('rejects a not-doubled setting that is not a boolean', () => {
+      const request = makeRequest({
+        rounds: [makeRound({ notDoubled: 'yes' as unknown as boolean })],
+      });
+
+      expect(validateQuizDraft(request)).toEqual([
+        {
+          roundIndex: 0,
+          questionIndex: null,
+          field: 'notDoubled',
+          message: "Can't be doubled must be true or false",
+        },
+      ]);
+    });
+
     it('rejects a note that is not text', () => {
       const request = makeRequest({
         rounds: [makeRound({ note: 5 as unknown as string })],

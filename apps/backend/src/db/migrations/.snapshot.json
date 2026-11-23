@@ -957,6 +957,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "boolean"
+        },
+        "not_doubled": {
+          "name": "not_doubled",
+          "type": "boolean",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
         }
       },
       "name": "rounds",

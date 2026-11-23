@@ -142,6 +142,19 @@ export function QuizRoundEditor({
             onChange={(breakAfter) => onChange({ breakAfter })}
           />
         )}
+        {!isQuickfire && (
+          <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
+            <input
+              type="checkbox"
+              checked={round.notDoubled}
+              onChange={(event) =>
+                onChange({ notDoubled: event.target.checked })
+              }
+              className="h-4 w-4"
+            />
+            Can&apos;t be doubled (no joker or extra joker)
+          </label>
+        )}
         <Button
           type="button"
           onClick={onMoveUp}
@@ -213,6 +226,7 @@ export function QuizRoundEditor({
           {structureNote}
         </p>
       )}
+      <FieldErrors issues={fieldIssues(roundLevelIssues, 'notDoubled')} />
       <FieldErrors issues={fieldIssues(roundLevelIssues, 'questions')} />
 
       <RoundQuestions

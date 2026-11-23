@@ -79,6 +79,7 @@ describe('makeQuestion / makeRound', () => {
       author: '',
       note: '',
       showNoteOnScreen: false,
+      notDoubled: false,
       questions: [],
     });
   });
@@ -1829,6 +1830,7 @@ describe('round settings in the editor draft', () => {
       author: '',
       note: '',
       showNoteOnScreen: false,
+      notDoubled: false,
       questions: [],
     });
   });
@@ -1842,6 +1844,7 @@ describe('round settings in the editor draft', () => {
         author: 'Sam',
         note: 'Say hi',
         showNoteOnScreen: true,
+        notDoubled: true,
       },
       () => 'q',
     );
@@ -1851,6 +1854,7 @@ describe('round settings in the editor draft', () => {
       author: 'Sam',
       note: 'Say hi',
       showNoteOnScreen: true,
+      notDoubled: true,
     });
   });
 
@@ -1877,6 +1881,7 @@ describe('round settings in the editor draft', () => {
       author: ' Sam ',
       note: ' Say hi ',
       showNoteOnScreen: true,
+      notDoubled: true,
     };
     const blank: EditorRound = {
       ...makeRound('r2', 'S'),
@@ -1895,6 +1900,7 @@ describe('round settings in the editor draft', () => {
       author: 'Sam',
       note: 'Say hi',
       showNoteOnScreen: true,
+      notDoubled: true,
       questions: [],
     });
     expect(second).toStrictEqual({

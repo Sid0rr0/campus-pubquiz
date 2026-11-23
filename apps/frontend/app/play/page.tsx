@@ -539,7 +539,7 @@ function powerUpsListOf({
     },
     extraJokerOffer: view.extraJokerOffer,
     jokerRoundId,
-    clueRounds: view.clueRounds,
+    notDoubledRounds: view.notDoubledRounds,
     onBuyExtraJoker: async (roundId: number) => {
       const result = await buyExtraJoker(roundId);
       if (result.success) {

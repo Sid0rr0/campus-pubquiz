@@ -5,7 +5,7 @@ import type {
 } from '@campus-pubquiz/types';
 import {
   QuizLiveEditBlockedError,
-  findCluesOnDoubledRounds,
+  findNotDoubledOnDoubledRounds,
   findLiveEditViolations,
   findRegradeQuestionIds,
 } from '@/quiz/live-edit-guard';
@@ -1340,11 +1340,13 @@ describe('findRegradeQuestionIds', () => {
   });
 });
 
-describe('findCluesOnDoubledRounds', () => {
+describe('findNotDoubledOnDoubledRounds', () => {
   const clue = (questionId: number | undefined) =>
     question(questionId, { type: 'clues', options: ['first', 'second'] });
   // A team holds a joker or an extra joker on the round holding questions 1 and 2.
-  const doubled = [{ questionIds: [1, 2], clueQuestionIds: [] }];
+  const doubled = [
+    { questionIds: [1, 2], clueQuestionIds: [], notDoubled: false },
+  ];
   const MESSAGE =
     "Cannot add a Clue question to this round — a team holds a joker or extra joker on it, and a round with a Clue question can't be doubled";
 
@@ -1354,7 +1356,7 @@ describe('findCluesOnDoubledRounds', () => {
       roundOf('Other', [question(3)]),
     ];
 
-    expect(findCluesOnDoubledRounds(incoming, doubled)).toEqual([
+    expect(findNotDoubledOnDoubledRounds(incoming, doubled)).toEqual([
       { roundIndex: 0, questionIndex: 2, field: 'type', message: MESSAGE },
     ]);
   });
@@ -1366,7 +1368,7 @@ describe('findCluesOnDoubledRounds', () => {
     ];
 
     expect(
-      findCluesOnDoubledRounds(incoming, doubled).map((issue) => [
+      findNotDoubledOnDoubledRounds(incoming, doubled).map((issue) => [
         issue.roundIndex,
         issue.questionIndex,
       ]),
@@ -1379,15 +1381,44 @@ describe('findCluesOnDoubledRounds', () => {
   it('lets a Clue question into a round nobody doubles, and leaves a gone round alone', () => {
     const incoming = [roundOf('Other', [question(3), clue(undefined)])];
 
-    expect(findCluesOnDoubledRounds(incoming, doubled)).toEqual([]);
+    expect(findNotDoubledOnDoubledRounds(incoming, doubled)).toEqual([]);
   });
 
   it('keeps a Clue question the doubled round already had', () => {
     const incoming = [roundOf('Doubled', [question(1), clue(2)])];
 
     expect(
-      findCluesOnDoubledRounds(incoming, [
-        { questionIds: [1, 2], clueQuestionIds: [2] },
+      findNotDoubledOnDoubledRounds(incoming, [
+        { questionIds: [1, 2], clueQuestionIds: [2], notDoubled: false },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('flags marking a doubled round not doubled, but not another round', () => {
+    const incoming = [
+      { ...roundOf('Other', [question(3)]), notDoubled: true },
+      { ...roundOf('Doubled', [question(1), question(2)]), notDoubled: true },
+    ];
+
+    expect(findNotDoubledOnDoubledRounds(incoming, doubled)).toEqual([
+      {
+        roundIndex: 1,
+        questionIndex: null,
+        field: 'notDoubled',
+        message:
+          'Cannot mark this round as not doubled — a team holds a joker or extra joker on it',
+      },
+    ]);
+  });
+
+  it('keeps a mark the doubled round already had', () => {
+    const incoming = [
+      { ...roundOf('Doubled', [question(1), question(2)]), notDoubled: true },
+    ];
+
+    expect(
+      findNotDoubledOnDoubledRounds(incoming, [
+        { questionIds: [1, 2], clueQuestionIds: [], notDoubled: true },
       ]),
     ).toEqual([]);
   });

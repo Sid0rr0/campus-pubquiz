@@ -148,7 +148,7 @@ export interface OfferedRound {
   roundId: number;
   roundNumber: number;
   title: string;
-  /** False for a round with a Clue question. */
+  /** False for a Not-doubled round. */
   canBeDoubled: boolean;
 }
 
@@ -168,7 +168,7 @@ function extraJokerRefusalOf(
   );
   if (maxUses === 0) return refused('That power-up is not offered');
   if (roundId !== offered?.roundId) return refused(WRONG_ROUND);
-  // === false: an older backend's offer carries no flag, and must not read as a Clue round.
+  // === false: an older backend's offer carries no flag, and must not read as a Not-doubled round.
   if (offered.canBeDoubled === false) {
     return refused("Can't be used on this round");
   }

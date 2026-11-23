@@ -33,7 +33,7 @@ function list(overrides: Partial<PowerUpsListProps> = {}) {
         canBeDoubled: true,
       }}
       jokerRoundId={null}
-      clueRounds={[]}
+      notDoubledRounds={[]}
       onBuyExtraJoker={onBuyExtraJoker}
       {...overrides}
     />,
@@ -60,7 +60,7 @@ describe('the extra joker card', () => {
 
   it('warns all along which rounds it can’t be used on', () => {
     list({
-      clueRounds: [
+      notDoubledRounds: [
         { roundId: 9, roundNumber: 3 },
         { roundId: 11, roundNumber: 5 },
       ],
@@ -80,7 +80,7 @@ describe('the extra joker card', () => {
         title: 'Music',
         canBeDoubled: false,
       },
-      clueRounds: [{ roundId: 7, roundNumber: 2 }],
+      notDoubledRounds: [{ roundId: 7, roundNumber: 2 }],
     });
 
     expect(button()).toBeNull();

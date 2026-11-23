@@ -70,7 +70,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       'Close pick (Advance) ends it early; unpicked teams get a random round.',
       'Change a joker in the joker list until that round has started; the phone says it was changed by the quiz master.',
       'A joker round gives the team\'s leaderboard row a "2×" stamp, even on 0 points.',
-      'A Clue round is never doubled: no joker, no extra joker; with only Clue rounds, no joker pick.',
+      'Clue and "Can\'t be doubled" rounds: no joker or extra joker. All of them: no joker pick.',
     ],
   },
   {
