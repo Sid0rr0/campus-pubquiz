@@ -962,10 +962,11 @@ the same rule. A kept joker on a started round stays, but can only be moved to a
 pickable round.
 
 **Not-doubled rounds are never doubled.** A round that has a Clue question, or
-that the quiz author marked "Can't be doubled" in the editor (`Round.notDoubled`,
-off by default, hidden in a quickfire quiz, not in the CSV), is a Not-doubled
-round (`canBeDoubled`, `shared/types/src/doubled-rounds.ts`): it can't be a joker
-round or take an extra joker. `PICK_JOKER` and `SET_TEAM_JOKER` refuse it ("That round
+that the quiz author marked "Can't be doubled" (`Round.notDoubled`, off by
+default; an editor checkbox hidden in a quickfire quiz, or the CSV's
+`not_doubled` column), is a Not-doubled round (`canBeDoubled`,
+`shared/types/src/doubled-rounds.ts`): it can't be a joker round or take an
+extra joker. `PICK_JOKER` and `SET_TEAM_JOKER` refuse it ("That round
 can't be a joker round"), draws and redraws skip it, and `settableJokerRounds`
 leaves it out. The joker pick still lists it, with `canBeJoker: false` on its
 `JokerPickRound`: the phone shows it as a disabled card ("Can't be your joker")
@@ -2244,10 +2245,11 @@ whatever the order of its fields.
 
 **CSV export mechanics**: purely client-side — `quizToCsv`
 (`apps/frontend/app/lib/quiz-csv-export.ts`) serializes the editor's current
-draft (unsaved edits included) into the same 15-column format the importer
+draft (unsaved edits included) into the same 16-column format the importer
 reads, so an exported file re-imports as-is. `break_after`, `category`,
-`author`, `round_note`, and `show_round_note` all land on each round's last
-row (`show_round_note` is blank when the setting is off); `show_note` stays on
+`author`, `round_note`, `show_round_note` and `not_doubled` all land on each
+round's last row (`show_round_note` and `not_doubled` are blank when the
+setting is off); `show_note` stays on
 its question's own row, blank when off; `match` answers are rebuilt as
 `left+right` pairs. Rounds with no questions are omitted, and the quiz mode
 has no column, so it isn't exported. A `sort` or `match` question's scoring mode and a
@@ -2310,7 +2312,7 @@ plain links.
 Sheet row format (one row per question):
 
 ```
-round | type | question | options | answer | points | media_url | answer_media_url | notes | break_after | category | author | round_note | show_round_note | show_note
+round | type | question | options | answer | points | media_url | answer_media_url | notes | break_after | category | author | round_note | show_round_note | not_doubled | show_note
 ```
 
 `type` is one of the seven [Question Types](#question-types) above — see
@@ -2349,6 +2351,15 @@ the first non-blank cell seen for a round wins. `round_note` is the round's
 cell and blocks the import. `show_round_note` is `''`/`0`/`1` (anything else is
 an issue on its cell) and turns on the round's "show on screen" setting;
 `1` with an empty note is accepted and has no effect.
+
+`not_doubled` is one more optional, round-level cell, resolved the same way
+(first non-blank cell for a round wins; a sheet without the column still
+imports, unmarked). It is `''`/`0`/`1` (anything else is an issue on its cell)
+and `1` marks the round "Can't be doubled" (`Round.notDoubled`): a
+[Not-doubled round](GLOSSARY.md). A quickfire import keeps the mark, like
+`break_after`; it has no effect there. "Add to quiz instead of replacing"
+appends to a round with the same title and keeps that round's own mark, as it
+keeps its category, author and note.
 
 `show_note` is an optional cell for the question on that row, `''`/`0`/`1`
 (anything else is an issue on its cell). `1` turns on the question's "Show on

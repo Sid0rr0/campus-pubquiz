@@ -29,6 +29,15 @@ describe('sample-quiz-import.csv', () => {
     expect(unusedColumns).toEqual([]);
   });
 
+  it('marks only General Knowledge as not doubled', () => {
+    expect(
+      preview.rounds.map(({ title, notDoubled }) => [title, notDoubled]),
+    ).toEqual([
+      ['General Knowledge', true],
+      ['Music & Movies', undefined],
+    ]);
+  });
+
   it('covers every question type once or more', () => {
     const types = preview.rounds.flatMap((round) =>
       round.questions.map((question) => question.type),

@@ -145,6 +145,7 @@ describe('CSV round-trip through the question kinds', () => {
       category: 'Music',
       author: 'Sam',
       show_round_note: '',
+      not_doubled: '',
       show_note: '',
     });
   });
@@ -211,6 +212,23 @@ describe('CSV round-trip through the question kinds', () => {
     expect(earlier.row).toMatchObject({ roundNote: '', showRoundNote: '' });
   });
 
+  it('carries the not-doubled mark on the last row of a round, blank when off', () => {
+    const marked = roundTrip(QUESTION_BY_TYPE.free_text, {
+      ...ROUND,
+      notDoubled: true,
+    });
+    const earlier = roundTrip(
+      QUESTION_BY_TYPE.free_text,
+      { ...ROUND, notDoubled: true },
+      false,
+    );
+
+    expect(marked.row.notDoubled).toBe('1');
+    expect(marked.meta.not_doubled).toBe('1');
+    expect(earlier.row.notDoubled).toBe('');
+    expect(roundTrip(QUESTION_BY_TYPE.free_text).row.notDoubled).toBe('');
+  });
+
   it('leaves round-level cells blank on earlier rows and on rounds without a break', () => {
     const earlier = roundTrip(QUESTION_BY_TYPE.free_text, ROUND, false).meta;
     const noBreak = roundTrip(
@@ -224,6 +242,7 @@ describe('CSV round-trip through the question kinds', () => {
       break_after: '',
       category: '',
       show_round_note: '',
+      not_doubled: '',
       show_note: '',
     });
     expect(noBreak.break_after).toBe('');

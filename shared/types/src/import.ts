@@ -23,6 +23,8 @@ export interface SheetRow {
   roundNote: string;
   /** Round-level: the `show_round_note` cell, '' / '0' / '1'. */
   showRoundNote: string;
+  /** Round-level: the `not_doubled` cell, '' / '0' / '1'. */
+  notDoubled: string;
   /** The `show_note` cell, '' / '0' / '1': whether this question's notes show on the big screen at its reveal. */
   showNote: string;
 }

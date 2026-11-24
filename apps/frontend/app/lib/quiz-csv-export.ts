@@ -20,6 +20,7 @@ const CSV_HEADER = [
   'author',
   'round_note',
   'show_round_note',
+  'not_doubled',
   'show_note',
 ];
 
@@ -54,6 +55,7 @@ function questionRow(
     row.author,
     row.roundNote,
     row.showRoundNote,
+    row.notDoubled,
     row.showNote,
   ];
 }

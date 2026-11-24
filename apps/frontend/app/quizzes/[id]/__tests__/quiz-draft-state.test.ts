@@ -883,6 +883,7 @@ describe('mergeRoundsFromPreview', () => {
       {
         title: 'history',
         breakAfter: false,
+        notDoubled: true,
         questions: [
           { type: 'free_text', prompt: 'Q2', answer: 'B', points: 2 },
         ],
@@ -895,8 +896,9 @@ describe('mergeRoundsFromPreview', () => {
 
     expect(merged).toHaveLength(1);
     expect(merged[0].title).toBe(' History ');
-    // Matching round keeps its own settings — the preview's breakAfter is ignored.
+    // Matching round keeps its own settings — the preview's breakAfter and not-doubled mark are ignored.
     expect(merged[0].breakAfter).toBe(true);
+    expect(merged[0].notDoubled).toBe(false);
     expect(merged[0].questions).toHaveLength(2);
     expect(merged[0].questions[1].prompt).toBe('Q2');
   });

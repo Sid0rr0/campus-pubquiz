@@ -29,7 +29,7 @@ import {
  * options/answer cells are each kind's `csv` codec
  * (`QUESTION_KINDS[type].csv`), and the decoded question is validated by the
  * kind's schema; this file owns the columns every type shares, what only a
- * sheet row has (round name, break_after, category, author, round_note, show_round_note) and the mapping
+ * sheet row has (round name, break_after, category, author, round_note, show_round_note, not_doubled) and the mapping
  * of issue paths back to sheet column names.
  */
 
@@ -71,6 +71,9 @@ export const sheetRowMetaSchema = z.object({
     .optional(),
   show_round_note: z.enum(['', '0', '1'], {
     error: 'show_round_note must be "1", "0", or blank',
+  }),
+  not_doubled: z.enum(['', '0', '1'], {
+    error: 'not_doubled must be "1", "0", or blank',
   }),
   // Stryker disable next-line StringLiteral: emptying the first member leaves the enum identical
   show_note: z.enum(['', '0', '1'], {
@@ -146,6 +149,7 @@ export function decodeSheetRow(
       author: blankToUndefined(row.author),
       round_note: blankToUndefined(row.roundNote),
       show_round_note: row.showRoundNote.trim(),
+      not_doubled: row.notDoubled.trim(),
       show_note: row.showNote.trim(),
     },
     question: {
@@ -182,7 +186,7 @@ function invalidKeyMessage(key: string, type: QuestionType): string {
 /**
  * Encodes one question of `round` as the sheet row `decodeSheetRow` reads
  * back as the same question. Round-level cells (break_after, category,
- * author, round_note, show_round_note) are written only on the round's last row — the importer lets any
+ * author, round_note, show_round_note, not_doubled) are written only on the round's last row — the importer lets any
  * row carry them, and the last is where authors conventionally put them.
  * Fields with no column (questionId, round quickfire) are not written; the
  * margin and match scoring mode travel in the notes group.
@@ -190,7 +194,13 @@ function invalidKeyMessage(key: string, type: QuestionType): string {
 export function encodeSheetRow(
   round: Pick<
     ImportRoundPreview,
-    'title' | 'breakAfter' | 'category' | 'author' | 'note' | 'showNoteOnScreen'
+    | 'title'
+    | 'breakAfter'
+    | 'category'
+    | 'author'
+    | 'note'
+    | 'showNoteOnScreen'
+    | 'notDoubled'
   >,
   question: ImportQuestionPreview,
   isLastInRound: boolean,
@@ -221,13 +231,19 @@ const NO_ROUND_CELLS = {
   author: '',
   roundNote: '',
   showRoundNote: '',
+  notDoubled: '',
 };
 
 /** The round's own cells, written on its last question's row only. */
 function roundCells(
   round: Pick<
     ImportRoundPreview,
-    'breakAfter' | 'category' | 'author' | 'note' | 'showNoteOnScreen'
+    | 'breakAfter'
+    | 'category'
+    | 'author'
+    | 'note'
+    | 'showNoteOnScreen'
+    | 'notDoubled'
   >,
 ): typeof NO_ROUND_CELLS {
   return {
@@ -236,6 +252,7 @@ function roundCells(
     author: round.author ?? '',
     roundNote: round.note ?? '',
     showRoundNote: round.showNoteOnScreen ? '1' : '',
+    notDoubled: round.notDoubled ? '1' : '',
   };
 }
 

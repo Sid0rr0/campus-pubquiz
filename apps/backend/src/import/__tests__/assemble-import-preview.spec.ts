@@ -228,6 +228,59 @@ describe('assembleImportPreview', () => {
     expect(preview.rounds[1].showNoteOnScreen).toBe(true);
   });
 
+  it('takes the first non-blank not_doubled per round, from any row', () => {
+    const rows: SheetRow[] = [
+      makeRow({ rowNumber: 2, round: 'History' }),
+      makeRow({ rowNumber: 3, round: 'History', notDoubled: '1' }),
+      makeRow({ rowNumber: 4, round: 'Music', notDoubled: '0' }),
+      makeRow({ rowNumber: 5, round: 'Music', notDoubled: '1' }),
+      makeRow({ rowNumber: 6, round: 'Film' }),
+    ];
+
+    const preview = assembleImportPreview('Trivia Night', rows);
+
+    expect(preview.isImportable).toBe(true);
+    expect(preview.rounds.map((round) => round.notDoubled)).toEqual([
+      true,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('keeps the not_doubled mark in a quickfire quiz, where it has no effect', () => {
+    const rows: SheetRow[] = [
+      makeRow({
+        rowNumber: 2,
+        round: 'Speed',
+        type: 'multiple_choice',
+        options: 'Mars|Venus',
+        answer: 'Mars',
+        points: '',
+        notDoubled: '1',
+      }),
+    ];
+
+    const preview = assembleImportPreview('Quickfire', rows, 'quickfire');
+
+    expect(preview.isImportable).toBe(true);
+    expect(preview.rounds[0].notDoubled).toBe(true);
+  });
+
+  it('refuses a not_doubled cell that is not 1, 0 or blank', () => {
+    const rows: SheetRow[] = [makeRow({ rowNumber: 2, notDoubled: 'yes' })];
+
+    const preview = assembleImportPreview('Trivia Night', rows);
+
+    expect(preview.isImportable).toBe(false);
+    expect(preview.issues).toEqual([
+      {
+        rowNumber: 2,
+        field: 'not_doubled',
+        message: 'not_doubled must be "1", "0", or blank',
+      },
+    ]);
+  });
+
   it('reports a round_note over the limit as an issue on that cell', () => {
     const rows: SheetRow[] = [
       makeRow({ rowNumber: 2, roundNote: 'x'.repeat(501) }),

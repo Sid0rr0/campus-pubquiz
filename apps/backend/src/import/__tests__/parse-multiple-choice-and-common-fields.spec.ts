@@ -24,6 +24,7 @@ describe('parseQuestionRow - multiple choice and common fields', () => {
       roundAuthor: '',
       roundNote: '',
       showRoundNote: '',
+      notDoubled: '',
       question: {
         type: 'multiple_choice',
         prompt: 'Capital of France?',

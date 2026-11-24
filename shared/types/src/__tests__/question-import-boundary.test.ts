@@ -349,6 +349,7 @@ describe('sheet row meta', () => {
     break_after: '',
     category: '',
     show_round_note: '',
+    not_doubled: '',
     show_note: '',
   };
 
@@ -359,10 +360,15 @@ describe('sheet row meta', () => {
       : parsed.error.issues.map(({ path, message }) => ({ path, message }));
   }
 
-  it('accepts blank, 0 and 1 for the two flags', () => {
+  it('accepts blank, 0 and 1 for the round flags', () => {
     for (const flag of ['', '0', '1']) {
       expect(
-        messagesOf({ ...meta, break_after: flag, show_round_note: flag }),
+        messagesOf({
+          ...meta,
+          break_after: flag,
+          show_round_note: flag,
+          not_doubled: flag,
+        }),
       ).toEqual([]);
     }
   });
@@ -419,6 +425,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
     author: '',
     roundNote: '',
     showRoundNote: '',
+    notDoubled: '',
     showNote: '',
   };
 
@@ -432,6 +439,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
       author: undefined,
       round_note: undefined,
       show_round_note: '',
+      not_doubled: '',
       show_note: '',
       show_note: '',
     });
@@ -459,6 +467,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
         author: '  Sam ',
         roundNote: ' Read slowly ',
         showRoundNote: ' 1 ',
+        notDoubled: ' 1 ',
         showNote: ' 1 ',
       },
       'free_text',
@@ -471,6 +480,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
       author: 'Sam',
       round_note: 'Read slowly',
       show_round_note: '1',
+      not_doubled: '1',
       show_note: '1',
     });
     expect(question).toMatchObject({
@@ -547,6 +557,7 @@ describe('encodeSheetRow: round-level cells', () => {
       roundNote: '',
       breakAfter: '',
       showRoundNote: '',
+      notDoubled: '',
       showNote: '',
     });
   });
@@ -567,6 +578,7 @@ describe('encodeSheetRow: round-level cells', () => {
       roundNote: 'Read slowly',
       breakAfter: '1',
       showRoundNote: '1',
+      notDoubled: '',
     });
     expect(encodeSheetRow(round, question, false)).toMatchObject({
       category: '',
@@ -574,6 +586,7 @@ describe('encodeSheetRow: round-level cells', () => {
       roundNote: '',
       breakAfter: '',
       showRoundNote: '',
+      notDoubled: '',
       showNote: '',
     });
   });

@@ -330,6 +330,7 @@ describe('QuizEditorPanel', () => {
         author: '',
         roundNote: '',
         showRoundNote: '',
+        notDoubled: '',
         showNote: '',
       },
       'free_text',

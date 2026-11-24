@@ -20,6 +20,7 @@ describe('parseQuestionRow - sort, match, and closest_guess question types', () 
       roundAuthor: '',
       roundNote: '',
       showRoundNote: '',
+      notDoubled: '',
       question: {
         type: 'sort',
         prompt: 'Order these planets from the sun outward.',
@@ -78,6 +79,7 @@ describe('parseQuestionRow - sort, match, and closest_guess question types', () 
       roundAuthor: '',
       roundNote: '',
       showRoundNote: '',
+      notDoubled: '',
       question: {
         type: 'match',
         prompt: 'Match the hero to their weapon.',
@@ -192,6 +194,7 @@ describe('parseQuestionRow - sort, match, and closest_guess question types', () 
       roundAuthor: '',
       roundNote: '',
       showRoundNote: '',
+      notDoubled: '',
       question: {
         type: 'closest_guess',
         prompt: 'How many students attend this university?',
