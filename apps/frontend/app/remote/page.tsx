@@ -8,6 +8,7 @@ import {
   type PresenterContextPayload,
   type SeededQuestion,
   type ScreenPreview,
+  formatMarginLine,
 } from '@campus-pubquiz/types';
 import { useAdminSession } from '@/app/lib/use-admin-session';
 import { NavigationButtons } from '@/app/control/navigation-buttons';
@@ -52,6 +53,11 @@ function NextQuestionPreview({
       <p className="text-xs text-foreground/70">
         Answer: <span className="font-bold">{question.answer}</span>
       </p>
+      {question.margin && (
+        <p className="text-xs text-foreground/70">
+          {formatMarginLine(question.answer, question.margin)}
+        </p>
+      )}
     </div>
   );
 }

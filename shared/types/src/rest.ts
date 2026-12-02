@@ -1,4 +1,5 @@
 import type { GameStatus } from './game-state';
+import type { Margin } from './margin';
 import type { QuestionType } from './question-types';
 import type { QuizMode } from './quiz-mode';
 import type { SessionSettings } from './session-settings';
@@ -12,6 +13,8 @@ export interface QuizSummaryQuestion {
   answer: string;
   /** See Question notes: the notes without the settings group; absent when there are none. */
   notes?: string;
+  /** Number questions only: the margin graded against, the default filled in when unset. */
+  margin?: Margin;
 }
 
 export interface QuizSummaryRound {

@@ -3,6 +3,7 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import {
   getBreakNumber,
   getQuizStructureSummary,
+  gradingSettingsOf,
   questionNotesOf,
   previewToStoredFields,
   rowToPreview,
@@ -26,8 +27,11 @@ import { findForeignQuestionIds } from '@/quiz/live-edit-guard';
 import { validateQuizDraft } from '@/quiz/quiz-draft.schema';
 
 function toSummaryPayload(question: Question): QuestionPayload {
-  const { options, matchTargets } = readQuestionPayload(question);
+  const payload = readQuestionPayload(question);
+  const { options, matchTargets } = payload;
+  const { margin } = gradingSettingsOf({ ...payload, type: question.type });
   return {
+    ...(margin !== undefined ? { margin } : {}),
     ...(options !== undefined ? { options } : {}),
     ...(matchTargets !== undefined ? { matchTargets } : {}),
   };

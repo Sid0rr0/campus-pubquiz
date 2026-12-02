@@ -1701,6 +1701,11 @@ grading behavior. Media is not a type: any question can carry a
   Number question with no stored margin is sent with the default, and
   `closest_guess` and every other type are sent without one. The screens show
   margin text from the view alone and never ask the question type registry.
+  The staff screens show one line under the key, "Margin: 10% · accepts
+  180–220" ("Exact answer only" at 0), from `formatMarginLine`: `/remote` reads
+  it off the question view, `/control` off `AdminQuestionContext.margin` (the
+  live answer list, so a key fix shows at once) or `QuizSummaryQuestion.margin`
+  from `GET /quizzes`, both resolved the same way and present only for Number.
 - **`clues`** — the **Clue question** (label "Clue question"): 2 to 8 ordered
   clues and a typed answer. Teams type their answer like `free_text`, with the
   same grading mode (`match-or-human`): an exact match (trimmed,

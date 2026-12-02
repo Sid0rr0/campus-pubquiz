@@ -399,6 +399,30 @@ describe('RemotePage — content', () => {
     expect(screen.getByText('Jupiter')).toBeInTheDocument();
   });
 
+  it("shows a previewed Number question's margin under the answer", () => {
+    mockUseAdminGame.mockReturnValue({
+      session: { progress: { status: 'question_open' } },
+      connectionError: null,
+      sendAction: vi.fn(),
+      presenterContext: presenterContext({
+        nextScreen: {
+          heading: 'R1 Q4',
+          question: {
+            id: 24,
+            type: 'number',
+            prompt: 'How many moons does Mars have?',
+            points: 1,
+            answer: '2',
+            margin: { value: 1, unit: 'absolute' },
+          },
+        },
+      }),
+    });
+    renderWithQuery(<RemotePage />);
+
+    expect(screen.getByText('Margin: 1 · accepts 1–3')).toBeInTheDocument();
+  });
+
   it("lists a previewed question's choices and media link", () => {
     mockUseAdminGame.mockReturnValue({
       session: { progress: { status: 'question_open' } },

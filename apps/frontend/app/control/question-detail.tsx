@@ -3,9 +3,11 @@
 import {
   QUESTION_KINDS,
   formatAnswer,
+  formatMarginLine,
   resolveAnswerKind,
   type AnswerKind,
   type AnswersUpdatedPayload,
+  type Margin,
   type QuestionType,
   type QuestionView,
   type QuizSummaryRound,
@@ -32,6 +34,7 @@ interface DetailData {
   prompt: string;
   type?: QuestionType;
   correctAnswer?: string;
+  margin?: Margin;
   options?: string[];
   matchTargets?: string[];
   notes?: string;
@@ -108,6 +111,7 @@ function liveFields(
   return {
     type: live.type,
     correctAnswer: live.correctAnswer,
+    margin: live.margin,
     options: live.options ?? stored?.options,
     matchTargets: live.matchTargets ?? stored?.matchTargets,
     notes: stored?.notes,
@@ -123,6 +127,7 @@ function storedFields(
   return {
     type: question.type,
     correctAnswer: question.answer,
+    margin: question.margin,
     options: question.options,
     matchTargets: question.matchTargets,
     notes: question.notes,
@@ -185,6 +190,11 @@ export function QuestionDetail(props: QuestionDetailProps) {
       {type && correctAnswer !== undefined && (
         <p className="text-sm font-bold text-green">
           Correct answer: {formatAnswer(correctAnswer, { type, options })}
+        </p>
+      )}
+      {correctAnswer !== undefined && detail.margin && (
+        <p className="text-sm font-bold text-foreground/70">
+          {formatMarginLine(correctAnswer, detail.margin)}
         </p>
       )}
       {detail.notes && <NotesLine notes={detail.notes} />}

@@ -1,5 +1,5 @@
 import type { EntityManager } from '@mikro-orm/postgresql';
-import type { ImportRoundPreview } from '@campus-pubquiz/types';
+import { DEFAULT_MARGIN, type ImportRoundPreview } from '@campus-pubquiz/types';
 import { Question } from '@/db/entities/question.entity';
 import { Quiz } from '@/db/entities/quiz.entity';
 import { Round } from '@/db/entities/round.entity';
@@ -1003,6 +1003,37 @@ describe('QuizService (Postgres integration)', () => {
         options: ['Italy', 'France'],
         matchTargets: ['Rome', 'Paris'],
       });
+    });
+  });
+
+  describe('the quiz list margin', () => {
+    it('gives a Number question its margin, the default when unset, and no other type one', async () => {
+      const quiz = await insertQuiz('Night');
+      const round = await insertRound(quiz, 'Round 1', 0);
+      const plain = await insertQuestion(round, 'Plain?', 0);
+      for (const [orderIndex, payload] of [
+        [1, { margin: { value: 5, unit: 'absolute' } }],
+        [2, {}],
+      ] as const) {
+        em.create(Question, {
+          round,
+          orderIndex,
+          type: 'number',
+          prompt: 'How many?',
+          answer: '200',
+          payload,
+          points: 1,
+        });
+      }
+      await em.flush();
+
+      const [{ rounds }] = await quizService.list();
+      const [plainSummary, setMargin, unsetMargin] = rounds[0].questions;
+
+      expect(plainSummary.id).toBe(plain.id);
+      expect(plainSummary).not.toHaveProperty('margin');
+      expect(setMargin.margin).toStrictEqual({ value: 5, unit: 'absolute' });
+      expect(unsetMargin.margin).toStrictEqual(DEFAULT_MARGIN);
     });
   });
 

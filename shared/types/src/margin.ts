@@ -102,6 +102,17 @@ export function formatMarginHint(answer: string, margin: Margin): string {
   return margin.value === 0 ? `Accepts only ${range}` : `Accepts ${range}`;
 }
 
+/** The staff screens' line under the key: "Margin: 10% · accepts 180–220", or "Exact answer only" for margin 0. */
+export function formatMarginLine(answer: string, margin: Margin): string {
+  if (margin.value === 0) return 'Exact answer only';
+  const suffix = margin.unit === 'percent' ? '%' : '';
+  const line = `Margin: ${formatNumber(margin.value)}${suffix}`;
+  const key = parseFiniteNumber(answer);
+  return key === null
+    ? line
+    : `${line} · accepts ${formatAcceptedRange(key, margin)}`;
+}
+
 /** The reveal line: the key followed by what counts, e.g. "200 (anything from 180 to 220 counts)"; just the key when the margin is 0. */
 export function formatNumberReveal(answer: string, margin: Margin): string {
   const key = parseFiniteNumber(answer);

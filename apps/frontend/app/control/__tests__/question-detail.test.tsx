@@ -140,6 +140,53 @@ describe('QuestionDetail', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
+  it("shows a Number question's margin from the round list", () => {
+    renderDetail(
+      1,
+      roundWith({
+        id: 1,
+        type: 'number',
+        prompt: 'How tall is the Eiffel Tower?',
+        answer: '300',
+        margin: { value: 10, unit: 'percent' },
+      }),
+    );
+
+    expect(
+      screen.getByText('Margin: 10% · accepts 270–330'),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the live context's margin over the round list's, so a key fix shows at once", () => {
+    renderDetail(
+      1,
+      roundWith({
+        id: 1,
+        type: 'number',
+        prompt: 'How tall is the Eiffel Tower?',
+        answer: '300',
+        margin: { value: 10, unit: 'percent' },
+      }),
+      {
+        questionId: 1,
+        question: {
+          type: 'number',
+          prompt: 'How tall is the Eiffel Tower?',
+          points: 1,
+          correctAnswer: '330',
+          margin: { value: 0, unit: 'percent' },
+          roundTitle: 'Geography',
+          roundNumber: 2,
+          questionNumberInRound: 1,
+          totalQuestionsInRound: 1,
+        },
+        answers: [],
+      },
+    );
+
+    expect(screen.getByText('Exact answer only')).toBeInTheDocument();
+  });
+
   it('falls back to the live answers context when the round list has not loaded', () => {
     renderDetail(5, [], {
       questionId: 5,

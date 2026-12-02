@@ -8,6 +8,7 @@ import type {
   PlayersScreenFields,
 } from './on-air-screen';
 import type { GameProgress, QuizStructureSummary } from './game-state';
+import type { Margin } from './margin';
 import type {
   AdminTeamJoker,
   JokerPickPlayersView,
@@ -383,6 +384,8 @@ export interface AdminQuestionContext {
   mediaUrl?: string;
   points: number;
   correctAnswer: string;
+  /** Number questions only: the margin graded against, the default filled in when unset. */
+  margin?: Margin;
   roundTitle: string;
   /** 1-based position of this question's round within the quiz. */
   roundNumber: number;

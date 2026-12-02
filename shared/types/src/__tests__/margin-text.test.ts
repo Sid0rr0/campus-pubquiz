@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatAcceptedRange,
   formatMarginHint,
+  formatMarginLine,
   formatMarginText,
   formatNumberReveal,
 } from '../margin';
@@ -86,6 +87,32 @@ describe('formatNumberReveal', () => {
   it('shows the key as typed when it is not a number', () => {
     expect(formatNumberReveal('lots', { value: 10, unit: 'percent' })).toBe(
       'lots',
+    );
+  });
+});
+
+describe('formatMarginLine', () => {
+  it('gives a percent margin with its accepted range', () => {
+    expect(formatMarginLine('200', { value: 10, unit: 'percent' })).toBe(
+      'Margin: 10% · accepts 180–220',
+    );
+  });
+
+  it('gives an absolute margin without a percent sign', () => {
+    expect(formatMarginLine('200', { value: 5, unit: 'absolute' })).toBe(
+      'Margin: 5 · accepts 195–205',
+    );
+  });
+
+  it('says exact only for a margin of 0', () => {
+    expect(formatMarginLine('200', { value: 0, unit: 'percent' })).toBe(
+      'Exact answer only',
+    );
+  });
+
+  it('gives the margin alone when the key is not a number', () => {
+    expect(formatMarginLine('lots', { value: 10, unit: 'percent' })).toBe(
+      'Margin: 10%',
     );
   });
 });

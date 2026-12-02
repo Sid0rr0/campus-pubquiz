@@ -379,6 +379,7 @@ export function buildAdminQuestionContext(
         : {}),
       points: question.points,
       correctAnswer: question.answer,
+      ...(question.margin !== undefined ? { margin: question.margin } : {}),
       roundTitle: round.title,
       roundNumber: roundOffset + 1,
       questionNumberInRound: questionOffset + 1,

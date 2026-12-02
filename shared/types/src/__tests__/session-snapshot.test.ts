@@ -679,6 +679,19 @@ describe('the admin question context', () => {
     });
   });
 
+  it('gives a Number question’s margin', () => {
+    const margin = { value: 5, unit: 'absolute' } as const;
+    const numberQuiz = [
+      roundOf(10, [], {
+        questions: [freeText(1, { type: 'number', answer: '200', margin })],
+      }),
+    ];
+
+    expect(buildAdminQuestionContext(numberQuiz, 1)).toMatchObject({
+      margin,
+    });
+  });
+
   it('is null for a question no round holds', () => {
     expect(buildAdminQuestionContext(quiz, 999)).toBeNull();
   });

@@ -102,7 +102,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     title: 'The Control layout',
     paragraphs: [
       'The phase timer sits beside "Quiz Master" in the sidebar.',
-      'The detail column beside the question browser mirrors the big screen: a question with its options, a round title card (category, author, Round note) or a break card ("Break N", "(final)" on the last).',
+      'The detail column mirrors the big screen: a question with its options (Number: margin too), a round title card (category, author, Round note) or a break card ("Break N", "(final)" on the last).',
       'Click a question number, T or B to look ahead; the column follows the big screen again on arrival.',
       "The grading list sits full width below, for the detail column's question; a title or break card has none.",
     ],
