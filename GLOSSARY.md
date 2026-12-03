@@ -61,6 +61,10 @@ _Avoid_: answer clip (could be read as a team's answer)
 A video played as sound only, covered on the big screen until the question's answer is revealed.
 _Avoid_: audio-only (a question's media can itself be plain sound)
 
+**Unplayable video**:
+A question's video that won't play on the big screen: the YouTube video was removed, made private, or its owner blocks it from being shown on this site, or the video file doesn't load. The quiz author is warned about it while writing the quiz, but can still save. If it turns up only during the quiz, the big screen hides it and staff are told.
+_Avoid_: broken link (the link itself may be fine), blocked video (only one of the causes)
+
 **Answer kind**:
 How a question is answered: typed text, a number, picking a choice, putting items in order, or pairing items up. Question type says what a question asks teams to do; answer kind says how they enter the answer, and it is worked out from the type. Branch on this, not on the type, when behaviour differs by how a question is answered.
 _Avoid_: input kind (the registry field that is its default)

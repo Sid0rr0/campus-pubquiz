@@ -24,6 +24,7 @@ import {
   isFixedOnOpened,
 } from '@/app/quizzes/[id]/answer-kind-fields';
 import { type EditorQuestion } from '@/app/quizzes/[id]/quiz-draft-state';
+import { UnplayableVideoWarning } from '@/app/quizzes/[id]/unplayable-videos';
 
 /** Whether notes hold anything to show: the same reading the save makes. */
 function hasNotesToShow(notes: string): boolean {
@@ -210,6 +211,7 @@ export function QuizQuestionEditor({
             placeholder="https://…"
           />
           <FieldErrors issues={fieldIssues(issues, 'mediaUrl')} />
+          <UnplayableVideoWarning url={question.mediaUrl} />
         </div>
         <div className="flex flex-col gap-1">
           <MediaUrlField
@@ -219,6 +221,7 @@ export function QuizQuestionEditor({
             placeholder="https://…"
           />
           <FieldErrors issues={fieldIssues(issues, 'answerMediaUrl')} />
+          <UnplayableVideoWarning url={question.answerMediaUrl} />
         </div>
       </div>
 

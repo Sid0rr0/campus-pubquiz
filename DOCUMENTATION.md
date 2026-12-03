@@ -1794,6 +1794,27 @@ and leaves the prompt and answers; there is no retry and no message. Venue
 internet carries the video, so link short, compressed clips. Uploading video
 is not supported (`POST /media` stays images-only).
 
+**Unplayable videos in the editor.** The quiz editor checks every video link
+in the draft (typed or imported, question and answer media) for whether the
+big screen will be able to play it. It does this one link at a time with a
+hidden player, in `apps/frontend/app/quizzes/[id]/unplayable-videos.tsx`. A
+YouTube link loads a hidden embed from the same host `/display` uses
+(`youtube-nocookie.com`, `enablejsapi=1`). After the IFrame API's
+`listening` handshake (`listenToYoutubePlayer` in
+`apps/frontend/app/lib/youtube-player-events.ts`), the player posts
+`onError` with 100 (removed or private) or 101/150 (its owner blocks it from
+being embedded on this site) right after `onReady`. A YouTube link counts as
+playable once it has been ready for 1.5 s without an error. A video file
+loads its metadata in a hidden `<video>`; an `error` event makes it
+unplayable. A check that hasn't answered after 15 s counts as playable, so a
+warning is never a false alarm. An unplayable link gets a warning under its
+field, and a banner under the toolbar counts them. Neither blocks saving,
+and nothing is stored: results last while the editor is open, keyed by
+YouTube video id (so `youtu.be/…` and `watch?v=…` share one check) or by file
+link. The check runs in the author's browser, so it reflects the site the
+editor is served from: a domain block is only caught when the editor and
+`/display` are on the same domain.
+
 **YouTube Shorts.** A `youtube.com/shorts/…` link (`isYoutubeShortUrl` in
 `shared/types/src/youtube.ts`) is drawn in an upright 9:16 frame instead of the
 16:9 box, so the vertical video fills it without black bars: as tall as the

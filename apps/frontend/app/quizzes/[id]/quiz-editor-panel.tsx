@@ -33,6 +33,10 @@ import { useQuizDraft } from '@/app/quizzes/[id]/use-quiz-draft';
 import { useQuizImport } from '@/app/quizzes/[id]/use-quiz-import';
 import { QuizOutline } from '@/app/quizzes/[id]/quiz-outline';
 import { QuizRoundEditor } from '@/app/quizzes/[id]/quiz-round-editor';
+import {
+  UnplayableVideosBanner,
+  UnplayableVideosCheck,
+} from '@/app/quizzes/[id]/unplayable-videos';
 
 interface QuizEditorPanelProps {
   quizId: string;
@@ -76,7 +80,20 @@ export function QuizEditorPanel({ quizId }: QuizEditorPanelProps) {
   if (draft.isLoading || draft.loadError || draft.phase === 'empty') {
     return <EditorStartScreen draft={draft} quizImport={quizImport} />;
   }
-  return <QuizEditor draft={draft} quizImport={quizImport} />;
+  return (
+    <UnplayableVideosCheck urls={mediaUrlsOf(draft.rounds)}>
+      <QuizEditor draft={draft} quizImport={quizImport} />
+    </UnplayableVideosCheck>
+  );
+}
+
+function mediaUrlsOf(rounds: QuizDraft['rounds']): string[] {
+  return rounds.flatMap((round) =>
+    round.questions.flatMap((question) => [
+      question.mediaUrl,
+      question.answerMediaUrl,
+    ]),
+  );
 }
 
 type QuizDraft = ReturnType<typeof useQuizDraft>;
@@ -192,6 +209,7 @@ function QuizEditor({
       )}
       {saveError && <SaveErrorBanner draft={draft} />}
       {liveEdit !== undefined && <LiveEditNotice />}
+      <UnplayableVideosBanner />
 
       <div className="mx-auto flex max-w-6xl gap-6 px-5 py-6">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
