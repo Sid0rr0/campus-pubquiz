@@ -43,8 +43,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     title: 'Before the night',
     paragraphs: [
-      'Build the quiz, then check it with Quiz preview (editor, quiz list or waiting session), not a throwaway session.',
-      'Open /display on the big screen, /control on your laptop.',
+      'Build the quiz, then check it with Quiz preview (editor, quiz list, waiting session), not a throwaway session.',
+      'Open /display on the big screen, /control on your laptop in Chrome or Firefox (not Safari/iPhone).',
       'A block is a run of rounds graded and revealed together, ending at a break.',
     ],
   },
@@ -174,7 +174,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       'Each team shows its player count, flagged as over the player cap above "max players per team"; nothing is deducted, so give a negative bonus.',
       'To correct a count, press Edit, type a whole number from 1 to 20 and press Save.',
       "Bonus points: in the team's menu choose Award bonus, pick category and points, press Award. With power-ups on, a shot or selfie also gives 2 coins, pre-filled in the Coins field (the total); edit it, or go negative to take.",
-      'A team forgot its code: open /teams, choose Show team code in its actions menu, and have it rejoin with its name and code. If it joined anew, press "Merge with…" on that team\'s page after the night; a merge can\'t be undone.',
+      'A team forgot its code: Show team code (/teams, actions menu); it can rejoin with its name and code. If it joined anew, press "Merge with…" on that team\'s page after the night; a merge can\'t be undone.',
     ],
   },
   {

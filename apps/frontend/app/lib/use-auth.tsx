@@ -14,6 +14,9 @@ import {
 import { apiErrorMessage } from '@/app/lib/api-error-message';
 import { queryKeys } from '@/app/lib/query-keys';
 
+export const COOKIE_BLOCKED_MESSAGE =
+  'Signed in, but this browser blocks the login cookie (Safari and every iPhone browser do). Use Chrome or Firefox on a computer or Android.';
+
 type AuthStatus = 'checking' | 'unauthenticated' | 'pending' | 'authenticated';
 
 export interface UseAuthResult {
@@ -54,8 +57,15 @@ function useAuthState(): UseAuthResult {
   });
 
   const loginMutation = useMutation({
-    mutationFn: ({ username, password }: Credentials) =>
-      apiLogin(username, password),
+    mutationFn: async ({ username, password }: Credentials) => {
+      const response = await apiLogin(username, password);
+      // A login that succeeds without a readable cookie means the browser
+      // dropped it as third-party (Safari/iOS) — see docs/adr/0007.
+      await fetchMe().catch(() => {
+        throw new AuthApiError(COOKIE_BLOCKED_MESSAGE, 401);
+      });
+      return response;
+    },
     onSuccess: (response) => {
       setIsAwaitingApproval(false);
       queryClient.setQueryData(queryKeys.auth.me(), { user: response.user });

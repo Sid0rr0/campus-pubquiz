@@ -2998,6 +2998,11 @@ points, the table and the public page.
 - **Frontend** deploys separately; its origin is what `FRONTEND_ORIGIN`
   allows through CORS (see `cors.config.spec.ts`). In production it is the only
   origin allowed; localhost and venue-LAN origins are accepted in dev only.
+  While it runs on a different site from the backend (`*.vercel.app` vs
+  `*.azurewebsites.net`), the session cookie is third-party (`SameSite=None`):
+  Safari and every iPhone browser drop it, so staff must use Chrome or
+  Firefox, and the login page says so when the cookie is dropped. The fix is
+  one shared domain; see [ADR 0007](docs/adr/0007-frontend-and-backend-share-one-site.md).
 - **CI** (`.github/workflows/ci.yml`) runs `pnpm build && pnpm lint && pnpm test`
   on every push to `main` and every PR. Build must come first:
   `@campus-pubquiz/types` resolves via its `dist/`, so frontend/backend type

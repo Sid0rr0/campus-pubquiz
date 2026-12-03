@@ -1,7 +1,7 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthApiError } from '@/app/lib/auth-api';
-import { useAuth } from '@/app/lib/use-auth';
+import { COOKIE_BLOCKED_MESSAGE, useAuth } from '@/app/lib/use-auth';
 import { QueryAuthWrapper } from '@/test-utils/query';
 
 const { mockFetchMe, mockLogin, mockRegister, mockLogout } = vi.hoisted(() => ({
@@ -69,9 +69,11 @@ describe('useAuth', () => {
   });
 
   it('login moves to authenticated', async () => {
-    mockFetchMe.mockRejectedValue(
-      new AuthApiError('Missing or invalid session cookie', 401),
-    );
+    mockFetchMe
+      .mockRejectedValueOnce(
+        new AuthApiError('Missing or invalid session cookie', 401),
+      )
+      .mockResolvedValue({ user: authUser });
     mockLogin.mockResolvedValue({ user: authUser });
     const { result } = renderHook(() => useAuth(), {
       wrapper: QueryAuthWrapper,
@@ -84,6 +86,26 @@ describe('useAuth', () => {
 
     expect(result.current.status).toBe('authenticated');
     expect(result.current.user).toEqual(authUser);
+  });
+
+  it('login whose cookie the browser drops says the cookie is blocked and stays signed out', async () => {
+    mockFetchMe.mockRejectedValue(
+      new AuthApiError('Missing or invalid session cookie', 401),
+    );
+    mockLogin.mockResolvedValue({ user: authUser });
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: QueryAuthWrapper,
+    });
+    await waitFor(() => expect(result.current.status).toBe('unauthenticated'));
+
+    await act(async () => {
+      await expect(result.current.login('alice', 'hunter2')).rejects.toThrow();
+    });
+
+    await waitFor(() =>
+      expect(result.current.error).toBe(COOKIE_BLOCKED_MESSAGE),
+    );
+    expect(result.current.status).toBe('unauthenticated');
   });
 
   it('login surfaces the AuthApiError message without throwing to the caller silently swallowed', async () => {
