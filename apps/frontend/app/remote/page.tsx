@@ -50,14 +50,14 @@ function NextQuestionPreview({
           Media: {question.mediaUrl}
         </p>
       )}
-      <p className="text-xs text-foreground/70">
-        Answer: <span className="font-bold">{question.answer}</span>
-      </p>
       {question.margin && (
-        <p className="text-xs text-foreground/70">
+        <p className="text-sm text-foreground/70">
           {formatMarginLine(question.answer, question.margin)}
         </p>
       )}
+      <p className="text-xs text-foreground/70">
+        Answer: <span className="font-bold">{question.answer}</span>
+      </p>
     </div>
   );
 }

@@ -187,14 +187,14 @@ export function QuestionDetail(props: QuestionDetailProps) {
         </p>
       )}
       <h2 className="font-display text-xl">{detail.prompt}</h2>
+      {correctAnswer !== undefined && detail.margin && (
+        <p className="text-base font-bold text-foreground/70">
+          {formatMarginLine(correctAnswer, detail.margin)}
+        </p>
+      )}
       {type && correctAnswer !== undefined && (
         <p className="text-sm font-bold text-green">
           Correct answer: {formatAnswer(correctAnswer, { type, options })}
-        </p>
-      )}
-      {correctAnswer !== undefined && detail.margin && (
-        <p className="text-sm font-bold text-foreground/70">
-          {formatMarginLine(correctAnswer, detail.margin)}
         </p>
       )}
       {detail.notes && <NotesLine notes={detail.notes} />}

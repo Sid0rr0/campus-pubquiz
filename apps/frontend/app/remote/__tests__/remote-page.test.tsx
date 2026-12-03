@@ -399,7 +399,7 @@ describe('RemotePage — content', () => {
     expect(screen.getByText('Jupiter')).toBeInTheDocument();
   });
 
-  it("shows a previewed Number question's margin under the answer", () => {
+  it("shows a previewed Number question's margin above the answer", () => {
     mockUseAdminGame.mockReturnValue({
       session: { progress: { status: 'question_open' } },
       connectionError: null,

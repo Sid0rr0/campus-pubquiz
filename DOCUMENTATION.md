@@ -1701,7 +1701,7 @@ grading behavior. Media is not a type: any question can carry a
   Number question with no stored margin is sent with the default, and
   `closest_guess` and every other type are sent without one. The screens show
   margin text from the view alone and never ask the question type registry.
-  The staff screens show one line under the key, "Margin: 10% · accepts
+  The staff screens show one line above the key, "Margin: 10% · accepts
   180–220" ("Exact answer only" at 0), from `formatMarginLine`: `/remote` reads
   it off the question view, `/control` off `AdminQuestionContext.margin` (the
   live answer list, so a key fix shows at once) or `QuizSummaryQuestion.margin`
