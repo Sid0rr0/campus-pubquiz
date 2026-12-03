@@ -35,6 +35,7 @@ export function PanelControls({
         isMediaFullscreen={progress.isMediaFullscreen ?? false}
         canReplayMedia={controls.canReplayMedia}
         canPauseMedia={controls.canPauseMedia}
+        isMediaUnplayable={controls.isMediaUnplayable}
         isMediaPaused={progress.isMediaPaused ?? false}
         isDisplaySoundMuted={view.isDisplaySoundMuted}
         onSetDisplaySoundMuted={actions.setDisplaySoundMuted}

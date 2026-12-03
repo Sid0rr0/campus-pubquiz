@@ -21,7 +21,7 @@ describe('useDisplayGame', () => {
     mockIo.mockImplementation(() => createFakeSocket());
   });
 
-  it('connects to the display room with the session code and exposes only the snapshot and connection error', () => {
+  it('connects to the display room with the session code and exposes only the snapshot, the connection state and the media report', () => {
     const { result } = renderHook(() => useDisplayGame(true, 'TESTCODE'));
 
     expect(mockIo.mock.calls[0][1]).toMatchObject({
@@ -30,8 +30,23 @@ describe('useDisplayGame', () => {
     expect(Object.keys(result.current).sort()).toEqual([
       'connectionError',
       'connectionIssue',
+      'reportMediaUnplayable',
       'snapshot',
     ]);
+  });
+
+  it('reports a media link the big screen could not play', () => {
+    const { result } = renderHook(() => useDisplayGame(true, 'TESTCODE'));
+    const socket = latestSocket();
+    act(() => socket.serverConnects());
+
+    act(() => result.current.reportMediaUnplayable('https://youtu.be/abc'));
+
+    expect(
+      socket
+        .emitsOf(SOCKET_EVENTS.REPORT_MEDIA_UNPLAYABLE)
+        .map((emit) => emit.payload),
+    ).toEqual([{ mediaUrl: 'https://youtu.be/abc' }]);
   });
 
   it('keeps the snapshot and reports reconnecting after a transient disconnect', () => {

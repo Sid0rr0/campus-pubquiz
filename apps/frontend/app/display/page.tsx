@@ -17,6 +17,7 @@ import { DisplayScreenView } from '@/app/components/display-screen-view';
 import { EnableSoundButton } from '@/app/components/enable-sound-button';
 import { DisplaySessionPicker } from '@/app/display/display-session-picker';
 import { TriviaHeader } from '@/app/display/trivia-header';
+import { MediaFailureReport } from '@/app/display/video-file';
 
 function DisplayPageContent() {
   const router = useRouter();
@@ -26,10 +27,8 @@ function DisplayPageContent() {
   // an implicit "default" session — once more than one game can run at
   // once that would silently point the screen at the wrong game.
   const codeFromUrl = searchParams.get('code') ?? undefined;
-  const { snapshot, connectionError, connectionIssue } = useDisplayGame(
-    Boolean(codeFromUrl),
-    codeFromUrl,
-  );
+  const { snapshot, connectionError, connectionIssue, reportMediaUnplayable } =
+    useDisplayGame(Boolean(codeFromUrl), codeFromUrl);
   const isRefused = connectionIssue === 'refused';
   const isConnected = snapshot !== null && !connectionError;
   const sound = useDisplaySound(snapshot, isConnected);
@@ -54,17 +53,19 @@ function DisplayPageContent() {
   }
 
   return (
-    <DisplayStage
-      snapshot={snapshot}
-      joinCode={codeFromUrl}
-      isConnected={isConnected}
-      isReconnecting={connectionIssue === 'reconnecting'}
-      sound={sound}
-      onPickAnotherGame={() => {
-        clearStoredDisplayCode();
-        router.replace('/display');
-      }}
-    />
+    <MediaFailureReport.Provider value={reportMediaUnplayable}>
+      <DisplayStage
+        snapshot={snapshot}
+        joinCode={codeFromUrl}
+        isConnected={isConnected}
+        isReconnecting={connectionIssue === 'reconnecting'}
+        sound={sound}
+        onPickAnotherGame={() => {
+          clearStoredDisplayCode();
+          router.replace('/display');
+        }}
+      />
+    </MediaFailureReport.Provider>
   );
 }
 

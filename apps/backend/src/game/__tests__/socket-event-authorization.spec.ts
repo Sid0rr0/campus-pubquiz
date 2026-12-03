@@ -140,6 +140,11 @@ const SENDERS: Record<keyof typeof D, EventSender> = {
       gateway.handleSetDisplaySoundMuted(asSocket(socket), payload),
     payload: () => ({ isDisplaySoundMuted: true }),
   },
+  reportMediaUnplayable: {
+    send: (gateway, socket, payload) =>
+      gateway.handleReportMediaUnplayable(asSocket(socket), payload),
+    payload: () => ({ mediaUrl: 'https://example.com/clip.mp4' }),
+  },
   awardBonus: {
     send: (gateway, socket, payload) =>
       gateway.handleAwardBonus(asSocket(socket), payload),

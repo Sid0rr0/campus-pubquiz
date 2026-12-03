@@ -45,48 +45,63 @@ function availabilityFor(
   overrides: {
     leaderboard?: LeaderboardEntry[];
     displayScreen?: DisplayScreen;
+    unplayableMediaUrls?: string[];
   } = {},
 ) {
   return describeControlAvailability({
     progress: { ...lobby, status },
     leaderboard: overrides.leaderboard ?? [],
     displayScreen: overrides.displayScreen ?? { kind: 'blank' },
+    unplayableMediaUrls: overrides.unplayableMediaUrls ?? [],
   });
 }
 
 describe('describeMediaControls', () => {
   it('allows replay and pause for a YouTube link', () => {
-    expect(describeMediaControls(YOUTUBE)).toEqual({
+    expect(describeMediaControls(YOUTUBE, [])).toEqual({
       canReplayMedia: true,
       canPauseMedia: true,
+      isMediaUnplayable: false,
     });
   });
 
   it('allows replay and pause for a video file', () => {
-    expect(describeMediaControls(VIDEO_FILE)).toEqual({
+    expect(describeMediaControls(VIDEO_FILE, [])).toEqual({
       canReplayMedia: true,
       canPauseMedia: true,
+      isMediaUnplayable: false,
     });
   });
 
   it('allows replay and pause for audio', () => {
-    expect(describeMediaControls(AUDIO_FILE)).toEqual({
+    expect(describeMediaControls(AUDIO_FILE, [])).toEqual({
       canReplayMedia: true,
       canPauseMedia: true,
+      isMediaUnplayable: false,
     });
   });
 
   it('allows neither for an image', () => {
-    expect(describeMediaControls(IMAGE)).toEqual({
+    expect(describeMediaControls(IMAGE, [])).toEqual({
       canReplayMedia: false,
       canPauseMedia: false,
+      isMediaUnplayable: false,
+    });
+  });
+
+  it('allows neither, and says so, for media the big screen reported unplayable', () => {
+    expect(describeMediaControls(YOUTUBE, [VIDEO_FILE, YOUTUBE])).toEqual({
+      canReplayMedia: false,
+      canPauseMedia: false,
+      isMediaUnplayable: true,
     });
   });
 
   it('allows neither when nothing is playing', () => {
-    expect(describeMediaControls(undefined)).toEqual({
+    expect(describeMediaControls(undefined, [])).toEqual({
       canReplayMedia: false,
       canPauseMedia: false,
+      isMediaUnplayable: false,
     });
   });
 });
@@ -130,6 +145,22 @@ describe('describeControlAvailability', () => {
 
     expect(availability.canReplayMedia).toBe(true);
     expect(availability.canPauseMedia).toBe(true);
+  });
+
+  it('marks the media unplayable only when the big screen reported the link it is playing', () => {
+    const reported = availabilityFor('question_open', {
+      displayScreen: questionScreen(VIDEO_FILE),
+      unplayableMediaUrls: [VIDEO_FILE],
+    });
+    const other = availabilityFor('question_open', {
+      displayScreen: questionScreen(VIDEO_FILE),
+      unplayableMediaUrls: [YOUTUBE],
+    });
+
+    expect(reported.isMediaUnplayable).toBe(true);
+    expect(reported.canReplayMedia).toBe(false);
+    expect(other.isMediaUnplayable).toBe(false);
+    expect(other.canReplayMedia).toBe(true);
   });
 
   it('disables the media buttons on a screen that plays nothing', () => {

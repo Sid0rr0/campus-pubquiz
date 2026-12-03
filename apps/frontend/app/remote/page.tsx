@@ -15,6 +15,7 @@ import { NavigationButtons } from '@/app/control/navigation-buttons';
 import { MediaFullscreenToggle } from '@/app/control/media-fullscreen-toggle';
 import { MediaPauseButton } from '@/app/control/media-pause-button';
 import { ReplayMediaButton } from '@/app/control/replay-media-button';
+import { UnplayableMediaNotice } from '@/app/control/unplayable-media-notice';
 import { AllCluesList } from '@/app/control/all-clues-list';
 import { ClueStatus } from '@/app/control/clue-status';
 import { LeaderboardCard } from '@/app/control/leaderboard-card';
@@ -168,6 +169,9 @@ function RemotePageContent() {
         </p>
       )}
       <RemoteStatusBar snapshot={snapshot} answerList={answerList} />
+      {snapshot.controlAvailability.isMediaUnplayable && (
+        <UnplayableMediaNotice />
+      )}
       <OnDisplaySection
         presenterContext={presenterContext}
         currentQuestion={snapshot.currentQuestion}

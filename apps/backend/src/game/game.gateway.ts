@@ -336,6 +336,18 @@ export class GameGateway
     );
   }
 
+  @SubscribeMessage(SOCKET_EVENT_DECLARATIONS.reportMediaUnplayable.event)
+  async handleReportMediaUnplayable(
+    @ConnectedSocket() client: GameSocket,
+    @MessageBody() rawPayload: unknown,
+  ): Promise<AckResult> {
+    return this.dispatch(
+      SOCKET_EVENT_DECLARATIONS.reportMediaUnplayable,
+      rawPayload,
+      client,
+    );
+  }
+
   @SubscribeMessage(SOCKET_EVENT_DECLARATIONS.awardBonus.event)
   async handleAwardBonus(
     @ConnectedSocket() client: GameSocket,

@@ -125,7 +125,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     title: 'Media and sound',
     paragraphs: [
-      'Pause and "Play again" show for video or audio. With autoplay off, press Play.',
+      'Pause and "Play again" show for video or audio. With autoplay off, press Play. Unplayable videos are hidden; Control says so.',
       'Display sound mutes the big screen.',
     ],
   },
@@ -207,7 +207,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Pick the mode (Pub or Quickfire) first; it's permanent. Quickfire imports refuse other types; blank points become 1000.",
       'Round note: up to 500 characters, for Remote and the Control title card. "Show on screen" adds the big screen; phones never see it.',
       'Question notes: tick "Show on screen at reveal" to show them under the answer.',
-      "Media URL: picture, audio, YouTube or video link; paste Shorts as /shorts/ links. Red warning: the big screen can't play it.",
+      'Media URL: picture, audio, YouTube or video link; paste Shorts as /shorts/ links.',
       `Number: the margin row has a number field and % / absolute switch. CSV: {margin: "5%"}; {scoring: …} sets ${SCORING_NOTE}.`,
       'Video: "Hide video (sound only)" covers it until the reveal. CSV: {hideVideo: true}.',
       'Clip and Reveal times take seconds, M:SS or H:MM:SS. Blank Reveal times replay the clip; 0 plays it whole. CSV: {start: "1:22", end: "2:20", revealStart: "2:30"}.',

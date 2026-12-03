@@ -115,7 +115,11 @@ describe('big-screen mute on question media', () => {
 
       fireEvent.load(screen.getByTestId('question-youtube'));
 
-      expect(postMessage).not.toHaveBeenCalled();
+      // The load also sends the IFrame API's listening handshake, which is no command.
+      const commands = postMessage.mock.calls
+        .map(([message]) => JSON.parse(String(message)) as { event: string })
+        .filter((message) => message.event === 'command');
+      expect(commands).toEqual([]);
     });
 
     it('leaves pause and mute independent, in either order', () => {

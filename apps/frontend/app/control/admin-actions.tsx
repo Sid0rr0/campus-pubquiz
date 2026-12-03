@@ -15,6 +15,7 @@ import { DisplaySoundMuteControl } from '@/app/control/display-sound-mute-contro
 import { MediaFullscreenToggle } from '@/app/control/media-fullscreen-toggle';
 import { MediaPauseButton } from '@/app/control/media-pause-button';
 import { ReplayMediaButton } from '@/app/control/replay-media-button';
+import { UnplayableMediaNotice } from '@/app/control/unplayable-media-notice';
 
 interface AdminActionsProps {
   canStartQuiz: boolean;
@@ -26,6 +27,7 @@ interface AdminActionsProps {
   isMediaFullscreen: boolean;
   canReplayMedia: boolean;
   canPauseMedia: boolean;
+  isMediaUnplayable: boolean;
   isMediaPaused: boolean;
   isDisplaySoundMuted: boolean;
   onSetDisplaySoundMuted: (isMuted: boolean) => void;
@@ -45,6 +47,7 @@ export function AdminActions({
   isMediaFullscreen,
   canReplayMedia,
   canPauseMedia,
+  isMediaUnplayable,
   isMediaPaused,
   isDisplaySoundMuted,
   onSetDisplaySoundMuted,
@@ -84,6 +87,7 @@ export function AdminActions({
           tone="dark"
         />
       </div>
+      {isMediaUnplayable && <UnplayableMediaNotice />}
       {(canReplayMedia || canPauseMedia) && (
         <div className="flex gap-2">
           <ReplayMediaButton canReplay={canReplayMedia} onAction={onAction} />

@@ -18,6 +18,7 @@ function renderActions(
       isMediaFullscreen={false}
       canReplayMedia={false}
       canPauseMedia={false}
+      isMediaUnplayable={false}
       isMediaPaused={false}
       isDisplaySoundMuted={false}
       onSetDisplaySoundMuted={vi.fn()}
@@ -30,6 +31,20 @@ function renderActions(
 }
 
 describe('AdminActions — media playback row', () => {
+  it('says the big screen hid a video it cannot play, in place of the playback row', () => {
+    renderActions({ isMediaUnplayable: true });
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      "The big screen can't play this video",
+    );
+  });
+
+  it('says nothing about playability while the video plays', () => {
+    renderActions({ canReplayMedia: true, canPauseMedia: true });
+
+    expect(screen.queryByText(/can't play this video/)).not.toBeInTheDocument();
+  });
+
   it('renders no playback row when there is no media to act on', () => {
     renderActions();
 

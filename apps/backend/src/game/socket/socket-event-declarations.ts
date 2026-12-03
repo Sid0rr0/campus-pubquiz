@@ -21,6 +21,7 @@ import {
   leaveSessionPayloadSchema,
   pickJokerPayloadSchema,
   pickSidePayloadSchema,
+  reportMediaUnplayablePayloadSchema,
   rateRoundPayloadSchema,
   rateSessionPayloadSchema,
   sendFeedbackPayloadSchema,
@@ -251,6 +252,15 @@ export const SOCKET_EVENT_DECLARATIONS = {
     logFields: ['isDisplaySoundMuted'],
     change: (changes, session, { isDisplaySoundMuted }) =>
       changes.settings.displaySoundMuted(session, isDisplaySoundMuted),
+  }),
+  reportMediaUnplayable: declareSocketEvent({
+    event: SOCKET_EVENTS.REPORT_MEDIA_UNPLAYABLE,
+    schema: reportMediaUnplayablePayloadSchema,
+    allowedRoom: SOCKET_ROOMS.DISPLAY,
+    rejection: 'Only the big screen may report media it cannot play',
+    logFields: ['mediaUrl'],
+    change: (changes, session, { mediaUrl }) =>
+      changes.settings.mediaUnplayable(session, mediaUrl),
   }),
   awardBonus: declareSocketEvent({
     event: SOCKET_EVENTS.AWARD_BONUS,

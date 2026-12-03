@@ -368,9 +368,9 @@ export function AnswerMedia({
   const videoFailure = useVideoLoadFailure(safeUrl);
   if (!safeUrl) return null;
   const kind = classifyMediaUrl(safeUrl);
+  if (videoFailure.isFailed) return null;
 
   if (kind === 'video-file') {
-    if (videoFailure.isFailed) return null;
     return (
       <AnswerVideoFrame
         isFullscreen={isFullscreen}
@@ -400,7 +400,10 @@ export function AnswerMedia({
       >
         <iframe
           ref={youtubeRef}
-          onLoad={onYoutubeLoad}
+          onLoad={(event) => {
+            onYoutubeLoad();
+            videoFailure.watchYoutube(event.currentTarget);
+          }}
           // Play again remounts the embed, restarting it from the reveal clip.
           key={mediaReplayToken}
           data-testid={`${mediaTestIdPrefix}-answer-youtube`}
@@ -649,6 +652,7 @@ export function QuestionDisplay({
         videoRef,
         onVideoReady,
         onError: questionVideoFailure.onError,
+        watchYoutube: questionVideoFailure.watchYoutube,
       }}
       image={questionImage}
       answerMedia={showSideBySideReveal ? answerMedia : null}
@@ -730,6 +734,7 @@ function QuestionVideo({
   videoRef,
   onVideoReady,
   onError,
+  watchYoutube,
 }: {
   url: string;
   youtubeId: string | undefined;
@@ -746,6 +751,8 @@ function QuestionVideo({
   videoRef: MediaPause['videoRef'];
   onVideoReady: MediaPause['onVideoReady'];
   onError: () => void;
+  /** Watches the embed for YouTube refusing to play the video. */
+  watchYoutube: (iframe: HTMLIFrameElement) => void;
 }) {
   const videoKey = restartsAtReveal
     ? `${mediaReplayToken}-reveal`
@@ -771,7 +778,10 @@ function QuestionVideo({
           <>
             <iframe
               ref={youtubeRef}
-              onLoad={onYoutubeLoad}
+              onLoad={(event) => {
+                onYoutubeLoad();
+                watchYoutube(event.currentTarget);
+              }}
               key={videoKey}
               data-testid={`${mediaTestIdPrefix}-youtube`}
               src={buildYoutubeEmbedSrc(

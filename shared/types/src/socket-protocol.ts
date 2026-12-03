@@ -5,6 +5,7 @@ import {
 } from './socket-events';
 import type {
   AdminActionPayload,
+  ReportMediaUnplayablePayload,
   SetBreakEndTimePayload,
   SetDisplaySoundMutedPayload,
   SetDisplayTextScalePayload,
@@ -67,6 +68,10 @@ export interface ClientToServerProtocol {
   };
   [SOCKET_EVENTS.SET_DISPLAY_SOUND_MUTED]: {
     payload: SetDisplaySoundMutedPayload;
+    ack: void;
+  };
+  [SOCKET_EVENTS.REPORT_MEDIA_UNPLAYABLE]: {
+    payload: ReportMediaUnplayablePayload;
     ack: void;
   };
   [SOCKET_EVENTS.CREATE_SHOWDOWN_ROUND]: {

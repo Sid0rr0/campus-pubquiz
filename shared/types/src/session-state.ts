@@ -105,6 +105,8 @@ export interface SessionState {
   displayTextScale: number;
   /** Whether the big screen's sounds are muted — see StateSnapshotPayload.isDisplaySoundMuted. */
   isDisplaySoundMuted: boolean;
+  /** Media links the big screen reported it couldn't play (REPORT_MEDIA_UNPLAYABLE). Ephemeral (not persisted): a reloaded big screen reports again. */
+  unplayableMediaUrls: string[];
   /**
    * The timed-phase key currently "live" — the most recent genuinely-new
    * question or grading block to open — or null before any timed phase has
@@ -257,6 +259,7 @@ export function freshSessionState(
     breakEndsAt: null,
     displayTextScale: DEFAULT_DISPLAY_TEXT_SCALE,
     isDisplaySoundMuted: false,
+    unplayableMediaUrls: [],
     livePhaseKey: null,
     phaseStartedAt: null,
     phaseElapsedByKey: {},

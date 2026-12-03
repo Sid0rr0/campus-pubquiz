@@ -209,6 +209,7 @@ function projectAdmin({
       progress: snapshot.progress,
       leaderboard: snapshot.leaderboard,
       displayScreen: buildDisplayScreen(),
+      unplayableMediaUrls: session.unplayableMediaUrls,
     }),
     advanceStep: describeAdvanceStep(session),
     previousState: describePreviousState(session),

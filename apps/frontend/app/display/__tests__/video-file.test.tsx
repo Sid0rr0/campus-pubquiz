@@ -1,9 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   QuestionDisplay,
   type QuestionDisplayQuestion,
 } from '@/app/display/question-display';
+import { MediaFailureReport } from '@/app/display/video-file';
 
 // The vitest config turns iframe page loading off, so happy-dom logs a
 // NotSupportedError each time a YouTube embed mounts; drop only that.
@@ -22,6 +23,33 @@ function question(
   overrides: Partial<QuestionDisplayQuestion>,
 ): QuestionDisplayQuestion {
   return { ...BASE, ...overrides };
+}
+
+/** Loads a YouTube embed and has its player post `event` (the test DOM gives iframes no window, so it gets a stand-in). */
+function playerSays(iframe: HTMLElement, event: Record<string, unknown>) {
+  const player = { postMessage: vi.fn() };
+  Object.defineProperty(iframe, 'contentWindow', {
+    value: player,
+    configurable: true,
+  });
+  fireEvent.load(iframe);
+  const message = new MessageEvent('message', {
+    data: JSON.stringify(event),
+  });
+  Object.defineProperty(message, 'source', { value: player });
+  act(() => {
+    window.dispatchEvent(message);
+  });
+}
+
+function renderReporting(ui: React.ReactElement) {
+  const report = vi.fn();
+  render(
+    <MediaFailureReport.Provider value={report}>
+      {ui}
+    </MediaFailureReport.Provider>,
+  );
+  return report;
 }
 
 describe('video file on the big screen', () => {
@@ -455,6 +483,74 @@ describe('video file on the big screen', () => {
         screen.queryByTestId('reveal-answer-video'),
       ).not.toBeInTheDocument();
       expect(screen.getByText('Name this film.')).toBeInTheDocument();
+    });
+
+    it('reports a video file that errors, once', () => {
+      const report = renderReporting(
+        <QuestionDisplay
+          question={question({ mediaUrl: CLIP_URL })}
+          mediaTestIdPrefix="question"
+        />,
+      );
+
+      fireEvent.error(screen.getByTestId('question-video'));
+
+      expect(report).toHaveBeenCalledExactlyOnceWith(CLIP_URL);
+    });
+
+    it('removes and reports a question YouTube video the player refuses', () => {
+      const report = renderReporting(
+        <QuestionDisplay
+          question={question({ mediaUrl: YOUTUBE_URL })}
+          mediaTestIdPrefix="question"
+        />,
+      );
+
+      playerSays(screen.getByTestId('question-youtube'), {
+        event: 'onError',
+        info: 150,
+      });
+
+      expect(screen.queryByTestId('question-youtube')).not.toBeInTheDocument();
+      expect(screen.getByText('Name this film.')).toBeInTheDocument();
+      expect(report).toHaveBeenCalledExactlyOnceWith(YOUTUBE_URL);
+    });
+
+    it('removes and reports an answer YouTube video the player refuses', () => {
+      const report = renderReporting(
+        <QuestionDisplay
+          question={question({
+            mediaUrl: 'https://example.com/poster.jpg',
+            answerMediaUrl: YOUTUBE_URL,
+            answer: 'Alien',
+          })}
+          mediaTestIdPrefix="reveal"
+        />,
+      );
+
+      playerSays(screen.getByTestId('reveal-answer-youtube'), {
+        event: 'onError',
+        info: 101,
+      });
+
+      expect(
+        screen.queryByTestId('reveal-answer-youtube'),
+      ).not.toBeInTheDocument();
+      expect(report).toHaveBeenCalledExactlyOnceWith(YOUTUBE_URL);
+    });
+
+    it('keeps a YouTube video that plays', () => {
+      const report = renderReporting(
+        <QuestionDisplay
+          question={question({ mediaUrl: YOUTUBE_URL })}
+          mediaTestIdPrefix="question"
+        />,
+      );
+
+      playerSays(screen.getByTestId('question-youtube'), { event: 'onReady' });
+
+      expect(screen.getByTestId('question-youtube')).toBeInTheDocument();
+      expect(report).not.toHaveBeenCalled();
     });
   });
 });

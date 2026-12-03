@@ -14,8 +14,12 @@ import { SessionSettingsUpdateBlockedError } from '@/game/state/errors/session-s
 import type { SessionChange } from '@/game/state/session-write';
 import {
   BROADCAST_STATE_OUTCOME,
+  NOTHING_TO_PUSH_OUTCOME,
   type SessionOutcome,
 } from '@/game/state/session-outcome';
+
+/** Caps what a misbehaving big screen can make the session hold; a quiz night has far fewer video links. */
+const MAX_UNPLAYABLE_MEDIA_URLS = 100;
 
 /**
  * The session settings change module: builds the changes for the quiz
@@ -66,6 +70,25 @@ export class SessionSettingsChanges {
   ): Promise<SessionChange<SessionOutcome>> {
     return Promise.resolve({
       session: { ...session, isDisplaySoundMuted },
+      outcome: BROADCAST_STATE_OUTCOME,
+    });
+  }
+
+  /** Records a media link the big screen couldn't play, so /control and /remote say so; a repeat report changes nothing. */
+  mediaUnplayable(
+    session: SessionState,
+    mediaUrl: string,
+  ): Promise<SessionChange<SessionOutcome>> {
+    if (session.unplayableMediaUrls.includes(mediaUrl)) {
+      return Promise.resolve({ session, outcome: NOTHING_TO_PUSH_OUTCOME });
+    }
+    return Promise.resolve({
+      session: {
+        ...session,
+        unplayableMediaUrls: [...session.unplayableMediaUrls, mediaUrl].slice(
+          -MAX_UNPLAYABLE_MEDIA_URLS,
+        ),
+      },
       outcome: BROADCAST_STATE_OUTCOME,
     });
   }

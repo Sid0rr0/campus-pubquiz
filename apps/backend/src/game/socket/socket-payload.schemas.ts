@@ -160,6 +160,10 @@ export const setDisplaySoundMutedPayloadSchema = z.object({
   isDisplaySoundMuted: z.boolean(),
 });
 
+export const reportMediaUnplayablePayloadSchema = z.object({
+  mediaUrl: z.string().min(1).max(2048),
+});
+
 export const awardBonusPayloadSchema = z.object({
   teamId: positiveInt,
   category: z.enum(BONUS_CATEGORIES as [BonusCategory, ...BonusCategory[]]),

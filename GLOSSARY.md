@@ -167,7 +167,7 @@ The screen the big screen draws, named by the server in the display view as `scr
 _Avoid_: display state, big-screen view
 
 **Control availability**:
-What the quiz master can do right now, carried in the admin view as `controlAvailability`: start, end, close the session, toggle the join overlay, replay media, pause media, whether answer status is shown, and the teams tied for first. The server builds it from the same Display screen `/display` is sent, so the media buttons follow exactly the media the big screen is playing; `/control` and `/remote` render it and work out nothing themselves.
+What the quiz master can do right now, carried in the admin view as `controlAvailability`: start, end, close the session, toggle the join overlay, replay media, pause media, whether the media on the big screen is an Unplayable video, whether answer status is shown, and the teams tied for first. The server builds it from the same Display screen `/display` is sent, so the media buttons follow exactly the media the big screen is playing; `/control` and `/remote` render it and work out nothing themselves.
 _Avoid_: admin controls, button flags
 
 **Screen position**:

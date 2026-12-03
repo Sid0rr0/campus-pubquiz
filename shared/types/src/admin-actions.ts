@@ -14,6 +14,11 @@ export interface SetDisplayTextScalePayload {
   displayTextScale: number;
 }
 
+/** The big screen reporting a media link it couldn't play: YouTube refused it, or the video file didn't load. */
+export interface ReportMediaUnplayablePayload {
+  mediaUrl: string;
+}
+
 /** Admin-set mute for the big screen's sounds. */
 export interface SetDisplaySoundMutedPayload {
   isDisplaySoundMuted: boolean;

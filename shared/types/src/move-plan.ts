@@ -95,6 +95,7 @@ function isMediaActionAvailable(
   if (action !== 'REPLAY_MEDIA' && action !== 'TOGGLE_MEDIA_PAUSE') return true;
   const { canReplayMedia, canPauseMedia } = describeMediaControls(
     getPlayingMediaUrl(describeSessionDisplayScreen(session)),
+    session.unplayableMediaUrls,
   );
   // Stryker disable next-line ConditionalExpression,EqualityOperator: both flags are the same value today (isPausableMediaUrl), so picking either is indistinguishable
   return action === 'REPLAY_MEDIA' ? canReplayMedia : canPauseMedia;

@@ -38,6 +38,7 @@ describe('SOCKET_EVENTS', () => {
       SET_BREAK_END_TIME: 'game:set_break_end_time',
       SET_DISPLAY_TEXT_SCALE: 'game:set_display_text_scale',
       SET_DISPLAY_SOUND_MUTED: 'game:set_display_sound_muted',
+      REPORT_MEDIA_UNPLAYABLE: 'game:report_media_unplayable',
       CREATE_SHOWDOWN_ROUND: 'game:create_showdown_round',
       SUBMIT_SHOWDOWN_GUESS: 'game:submit_showdown_guess',
       RATE_ROUND: 'game:rate_round',

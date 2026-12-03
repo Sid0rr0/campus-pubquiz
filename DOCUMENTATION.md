@@ -251,7 +251,19 @@ question's own (the media the reveal shows). A closest-guess reveal plays nothin
 answer step, so neither button is offered until the walk reaches it. The admin view's `controlAvailability`
 (`canReplayMedia`, `canPauseMedia`, plus start/end/close, the join overlay
 toggle, answer status and the teams tied for first) is read from the Display
-screen on air, so the buttons and `/display` can't disagree. On `/remote`, Space pauses/plays while the
+screen on air, so the buttons and `/display` can't disagree. **Unplayable video:**
+when the big screen can't play its media (a YouTube embed whose player posts
+`onError` 100, 101 or 150 after the `listening` handshake, or a video file's
+`error` event), `/display` hides it and sends `REPORT_MEDIA_UNPLAYABLE`
+(`{ mediaUrl }`, display room only) once per link. The server adds the link to
+the session's `unplayableMediaUrls`. That list is in memory only and capped at
+100; a repeat report changes nothing. While the media on air is a listed link,
+`controlAvailability.isMediaUnplayable` is true and `canReplayMedia` /
+`canPauseMedia` are false, and the move plan refuses `REPLAY_MEDIA` /
+`TOGGLE_MEDIA_PAUSE` the same way. `/control` shows a notice in place of the
+media row, and `/remote` shows it under its status bar. A restarted backend
+forgets the list, so the notice comes back only when `/display` loads the link
+again. The quiz preview hides a failed video but reports nothing. On `/remote`, Space pauses/plays while the
 button is shown, under the same rules as on `/control` (ignored in form fields,
 with modifier keys and for a held key's repeats); it is `/remote`'s only shortcut. Browsers may refuse the
 display's `play()` if it has had no user interaction (autoplay
@@ -1205,7 +1217,7 @@ payload), plus the connection's `exception` message.
 Client → server: `ADMIN_ACTION`, `GRADE_ANSWER`, `KICK_TEAM`, `SET_TEAM_PLAYER_COUNT`, `SET_TEAM_JOKER`, `AWARD_BONUS`,
 `SET_BREAK_END_TIME`, `SET_DISPLAY_TEXT_SCALE`, `SET_DISPLAY_SOUND_MUTED`
 (`{ isDisplaySoundMuted: boolean }`) and `CREATE_SHOWDOWN_ROUND` (admin only); `JOIN_PLAYERS`, `SUBMIT_ANSWER`, `LEAVE_SESSION`, `RATE_ROUND`,
-`SEND_FEEDBACK`, `RATE_SESSION`, `SET_PLAYER_COUNT`, `PICK_JOKER`, `PICK_SIDE`, `BUY_POWER_UP` and `SUBMIT_SHOWDOWN_GUESS` (players only). Every one is
+`SEND_FEEDBACK`, `RATE_SESSION`, `SET_PLAYER_COUNT`, `PICK_JOKER`, `PICK_SIDE`, `BUY_POWER_UP` and `SUBMIT_SHOWDOWN_GUESS` (players only); `REPORT_MEDIA_UNPLAYABLE` (`{ mediaUrl }`, display only: see Unplayable video above). Every one is
 acknowledged with `AckResult`. Room
 membership is checked server-side on every handler; violations raise
 `WsException`. Quiz listing/creation and session lifecycle (list, start,
@@ -1790,7 +1802,8 @@ box as YouTube (and the same fullscreen overlay, without remounting). The
 reveal rule is worded over video: a video `answer_media_url` (YouTube or file,
 either source) replaces the question media at reveal; otherwise the question video plays again. The side-by-side image reveal is unchanged, except for a Short answer (below). If the file
 fails to load (`error` event) the display hides the video area for that media
-and leaves the prompt and answers; there is no retry and no message. Venue
+and leaves the prompt and answers, with no retry; `/control` and `/remote` are
+told (see Unplayable video under the media controls). Venue
 internet carries the video, so link short, compressed clips. Uploading video
 is not supported (`POST /media` stays images-only).
 
