@@ -261,7 +261,9 @@ the session's `unplayableMediaUrls`. That list is in memory only and capped at
 `controlAvailability.isMediaUnplayable` is true and `canReplayMedia` /
 `canPauseMedia` are false, and the move plan refuses `REPLAY_MEDIA` /
 `TOGGLE_MEDIA_PAUSE` the same way. `/control` shows a notice in place of the
-media row, and `/remote` shows it under its status bar. A restarted backend
+media row, and `/remote` shows it under its status bar; both also toast it as
+the notice appears. The notice stays up, with no second toast, while the next
+screen's media is unplayable too. A restarted backend
 forgets the list, so the notice comes back only when `/display` loads the link
 again. The quiz preview hides a failed video but reports nothing. On `/remote`, Space pauses/plays while the
 button is shown, under the same rules as on `/control` (ignored in form fields,
