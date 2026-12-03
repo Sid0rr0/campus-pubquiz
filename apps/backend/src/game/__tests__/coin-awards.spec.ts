@@ -219,7 +219,8 @@ describe('Coin awards', () => {
   it('adds manual coins beside a points award and takes them back down to 0', async () => {
     await start();
 
-    await award({ category: 'shot', points: 1, coins: 2 });
+    // `coins` is the award's total: the shot's own 2 plus 2 manual.
+    await award({ category: 'shot', points: 1, coins: 4 });
     expect(adminCoins()).toBe(5);
 
     await award({ category: 'custom', points: 0, coins: -5 });
