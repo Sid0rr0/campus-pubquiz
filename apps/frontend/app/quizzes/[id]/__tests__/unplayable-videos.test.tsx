@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 import {
+  type DraftMediaLink,
   UnplayableVideoWarning,
   UnplayableVideosBanner,
   UnplayableVideosCheck,
@@ -11,17 +13,37 @@ const BLOCKED_SHORT_LINK = 'https://youtu.be/rH_Rsl7fjok';
 const PLAYABLE = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const FILE = 'https://cdn.example.com/clip.mp4';
 
+vi.mock('sonner', () => ({ toast: { warning: vi.fn() } }));
+
+/** Each url as the media link of its own question, Q1 onwards. */
+function linksOf(urls: string[]): DraftMediaLink[] {
+  return urls.map((url, index) => ({
+    url,
+    label: `Round 1, Q${index + 1}`,
+    anchorId: `question-${index + 1}`,
+  }));
+}
+
 function renderCheck(urls: string[]) {
+  const links = linksOf(urls);
   render(
-    <UnplayableVideosCheck urls={urls}>
+    <UnplayableVideosCheck links={links}>
       <UnplayableVideosBanner />
-      {urls.map((url) => (
-        <div key={url} data-testid={`field-${url}`}>
+      {links.map(({ url, anchorId }) => (
+        <div key={url} id={anchorId} data-testid={`field-${url}`}>
           <UnplayableVideoWarning url={url} />
         </div>
       ))}
     </UnplayableVideosCheck>,
   );
+}
+
+/** Which question cards were scrolled to, in order. */
+function spyOnScroll(): () => string[] {
+  const scrollIntoView = vi.fn();
+  Element.prototype.scrollIntoView = scrollIntoView;
+  return () =>
+    scrollIntoView.mock.contexts.map((element) => (element as Element).id);
 }
 
 function probe(): HTMLElement {
@@ -47,7 +69,10 @@ function playerSays(event: Record<string, unknown>): void {
 }
 
 describe('UnplayableVideosCheck', () => {
-  beforeEach(() => vi.useFakeTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.mocked(toast.warning).mockClear();
+  });
   afterEach(() => vi.useRealTimers());
 
   it('warns under every link to a YouTube video the player refuses, and counts them', () => {
@@ -117,5 +142,71 @@ describe('UnplayableVideosCheck', () => {
     ]);
 
     expect(screen.queryByTestId('video-probe')).not.toBeInTheDocument();
+  });
+
+  it("toasts each question whose video won't play, with a Show action that scrolls to it", () => {
+    const scrolledTo = spyOnScroll();
+    renderCheck([PLAYABLE, FILE]);
+    playerSays({ event: 'onReady' });
+    act(() => vi.advanceTimersByTime(1500));
+
+    fireEvent.error(probe());
+
+    expect(toast.warning).toHaveBeenCalledExactlyOnceWith(
+      "Round 1, Q2: the big screen can't play its video",
+      { action: { label: 'Show', onClick: expect.any(Function) } },
+    );
+    const [, options] = vi.mocked(toast.warning).mock.calls[0];
+    const action = options?.action as unknown as { onClick: () => void };
+    act(() => action.onClick());
+    expect(scrolledTo()).toEqual(['question-2', 'question-2']);
+  });
+
+  it('scrolls to the first unplayable question found, and only that once', () => {
+    const scrolledTo = spyOnScroll();
+    renderCheck([BLOCKED, FILE]);
+
+    playerSays({ event: 'onError', info: 150 });
+    fireEvent.error(probe());
+
+    expect(scrolledTo()).toEqual(['question-1']);
+    expect(toast.warning).toHaveBeenCalledTimes(2);
+  });
+
+  it('lists each question in the banner once, as a jump to it', () => {
+    const scrolledTo = spyOnScroll();
+    renderCheck([BLOCKED, FILE]);
+    playerSays({ event: 'onError', info: 150 });
+    fireEvent.error(probe());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Round 1, Q2' }));
+
+    expect(screen.getAllByRole('button', { name: /^Round 1, Q/ })).toHaveLength(
+      2,
+    );
+    expect(scrolledTo().at(-1)).toBe('question-2');
+  });
+
+  it("names a question once in the banner when both its links won't play", () => {
+    const question = { label: 'Round 2, Q1', anchorId: 'question-a' };
+    render(
+      <UnplayableVideosCheck
+        links={[
+          { url: BLOCKED, ...question },
+          { url: BLOCKED_SHORT_LINK, ...question },
+        ]}
+      >
+        <UnplayableVideosBanner />
+      </UnplayableVideosCheck>,
+    );
+
+    playerSays({ event: 'onError', info: 150 });
+
+    expect(
+      screen.getByText(/2 video links won't play on the big screen/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Round 2, Q1' })).toHaveLength(
+      1,
+    );
   });
 });

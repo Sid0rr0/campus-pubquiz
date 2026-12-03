@@ -1821,7 +1821,9 @@ playable once it has been ready for 1.5 s without an error. A video file
 loads its metadata in a hidden `<video>`; an `error` event makes it
 unplayable. A check that hasn't answered after 15 s counts as playable, so a
 warning is never a false alarm. An unplayable link gets a warning under its
-field, and a banner under the toolbar counts them. Neither blocks saving,
+field and a toast naming its question ("Round 2, Q3"), once per link, with a
+Show action. The editor scrolls to the first one it finds, and a banner under
+the toolbar counts them and lists each question as a jump to it. None of this blocks saving,
 and nothing is stored: results last while the editor is open, keyed by
 YouTube video id (so `youtu.be/…` and `watch?v=…` share one check) or by file
 link. The check runs in the author's browser, so it reflects the site the

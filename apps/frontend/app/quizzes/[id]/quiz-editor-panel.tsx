@@ -36,7 +36,9 @@ import { QuizRoundEditor } from '@/app/quizzes/[id]/quiz-round-editor';
 import {
   UnplayableVideosBanner,
   UnplayableVideosCheck,
+  type DraftMediaLink,
 } from '@/app/quizzes/[id]/unplayable-videos';
+import { questionAnchorId } from '@/app/quizzes/[id]/quiz-question-editor';
 
 interface QuizEditorPanelProps {
   quizId: string;
@@ -81,18 +83,21 @@ export function QuizEditorPanel({ quizId }: QuizEditorPanelProps) {
     return <EditorStartScreen draft={draft} quizImport={quizImport} />;
   }
   return (
-    <UnplayableVideosCheck urls={mediaUrlsOf(draft.rounds)}>
+    <UnplayableVideosCheck links={mediaLinksOf(draft.rounds)}>
       <QuizEditor draft={draft} quizImport={quizImport} />
     </UnplayableVideosCheck>
   );
 }
 
-function mediaUrlsOf(rounds: QuizDraft['rounds']): string[] {
-  return rounds.flatMap((round) =>
-    round.questions.flatMap((question) => [
-      question.mediaUrl,
-      question.answerMediaUrl,
-    ]),
+function mediaLinksOf(rounds: QuizDraft['rounds']): DraftMediaLink[] {
+  return rounds.flatMap((round, roundIndex) =>
+    round.questions.flatMap((question, questionIndex) =>
+      [question.mediaUrl, question.answerMediaUrl].map((url) => ({
+        url,
+        label: `Round ${roundIndex + 1}, Q${questionIndex + 1}`,
+        anchorId: questionAnchorId(question.id),
+      })),
+    ),
   );
 }
 

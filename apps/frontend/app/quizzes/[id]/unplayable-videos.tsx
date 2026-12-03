@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import { classifyMediaUrl, extractYoutubeVideoId } from '@campus-pubquiz/types';
+import { toast } from 'sonner';
+import { Button } from '@/app/components/button';
 import {
   listenToYoutubePlayer,
   YOUTUBE_EMBED_ORIGIN,
@@ -34,27 +36,42 @@ function probeTargetOf(url: string): ProbeTarget | undefined {
   return videoId ? { key: videoId, kind: 'youtube' } : undefined;
 }
 
+/** One media link in the draft, with where its question is. */
+export interface DraftMediaLink {
+  url: string;
+  /** "Round 2, Q3" */
+  label: string;
+  /** The DOM id of its question's card, to scroll to. */
+  anchorId: string;
+}
+
 interface UnplayableVideos {
   isUnplayable: (url: string) => boolean;
-  unplayableCount: number;
+  unplayableLinks: readonly DraftMediaLink[];
 }
 
 const UnplayableVideosContext = createContext<UnplayableVideos>({
   isUnplayable: () => false,
-  unplayableCount: 0,
+  unplayableLinks: [],
 });
 
+function scrollToQuestion(anchorId: string): void {
+  document
+    .getElementById(anchorId)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 /**
- * Checks every video link in `urls` for whether it will play on the big
+ * Checks every video link in `links` for whether it will play on the big
  * screen, one at a time through a hidden player, and shares the answers with
  * the warnings below it. Results are kept while the editor is open, so a link
  * is checked once; reopening the quiz checks again.
  */
 export function UnplayableVideosCheck({
-  urls,
+  links,
   children,
 }: {
-  urls: readonly string[];
+  links: readonly DraftMediaLink[];
   children: ReactNode;
 }) {
   const [results, setResults] = useState<ReadonlyMap<string, boolean>>(
@@ -65,24 +82,42 @@ export function UnplayableVideosCheck({
       setResults((current) => new Map(current).set(key, unplayable)),
     [],
   );
-  const next = urls
-    .map(probeTargetOf)
+  const next = links
+    .map((link) => probeTargetOf(link.url))
     .find((target) => target && !results.has(target.key));
   const isUnplayable = (url: string) => {
     const target = probeTargetOf(url);
     return target !== undefined && results.get(target.key) === true;
   };
+  const unplayableLinks = links.filter((link) => isUnplayable(link.url));
+  useAnnounceUnplayable(unplayableLinks);
   return (
-    <UnplayableVideosContext.Provider
-      value={{
-        isUnplayable,
-        unplayableCount: urls.filter(isUnplayable).length,
-      }}
-    >
+    <UnplayableVideosContext.Provider value={{ isUnplayable, unplayableLinks }}>
       {next && <VideoProbe key={next.key} target={next} onResult={record} />}
       {children}
     </UnplayableVideosContext.Provider>
   );
+}
+
+/** Toasts each newly found unplayable link once, and scrolls to the first one the editor finds. */
+function useAnnounceUnplayable(unplayableLinks: readonly DraftMediaLink[]) {
+  const announcedRef = useRef(new Set<string>());
+  useEffect(() => {
+    const announced = announcedRef.current;
+    const keyOf = (link: DraftMediaLink) => `${link.anchorId} ${link.url}`;
+    const fresh = unplayableLinks.filter((link) => !announced.has(keyOf(link)));
+    if (fresh.length === 0) return;
+    if (announced.size === 0) scrollToQuestion(fresh[0].anchorId);
+    for (const link of fresh) {
+      announced.add(keyOf(link));
+      toast.warning(`${link.label}: the big screen can't play its video`, {
+        action: {
+          label: 'Show',
+          onClick: () => scrollToQuestion(link.anchorId),
+        },
+      });
+    }
+  });
 }
 
 /** The warning under a media link the big screen won't be able to play; saving is still allowed. */
@@ -98,17 +133,33 @@ export function UnplayableVideoWarning({ url }: { url: string }) {
   );
 }
 
-/** The editor-wide count of video links that won't play, so one far down an imported quiz isn't missed. */
+/** The editor-wide list of questions with a video link that won't play, each a jump to its question, so one far down an imported quiz isn't missed. */
 export function UnplayableVideosBanner() {
-  const { unplayableCount } = useContext(UnplayableVideosContext);
-  if (unplayableCount === 0) return null;
+  const { unplayableLinks } = useContext(UnplayableVideosContext);
+  if (unplayableLinks.length === 0) return null;
+  const questions = unplayableLinks.filter(
+    (link, index) =>
+      unplayableLinks.findIndex((other) => other.anchorId === link.anchorId) ===
+      index,
+  );
   return (
-    <p role="status" className="bg-white px-5 py-3 font-extrabold text-magenta">
-      {unplayableCount === 1
-        ? "1 video link won't play on the big screen"
-        : `${unplayableCount} video links won't play on the big screen`}
-      : see the warnings under the links.
-    </p>
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-white px-5 py-3 font-extrabold text-magenta"
+    >
+      {unplayableLinks.length === 1
+        ? "1 video link won't play on the big screen:"
+        : `${unplayableLinks.length} video links won't play on the big screen:`}
+      {questions.map((link) => (
+        <Button
+          key={link.anchorId}
+          onClick={() => scrollToQuestion(link.anchorId)}
+          className="underline underline-offset-2"
+        >
+          {link.label}
+        </Button>
+      ))}
+    </div>
   );
 }
 
