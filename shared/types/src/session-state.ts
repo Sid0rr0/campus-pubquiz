@@ -106,7 +106,7 @@ export interface SessionState {
   displayTextScale: number;
   /** Whether the big screen's sounds are muted — see StateSnapshotPayload.isDisplaySoundMuted. */
   isDisplaySoundMuted: boolean;
-  /** Media links the big screen reported it couldn't play (REPORT_MEDIA_UNPLAYABLE). Ephemeral (not persisted): a reloaded big screen reports again. */
+  /** Media links the big screen reported it couldn't play (REPORT_MEDIA_UNPLAYABLE). Ephemeral (not persisted), and emptied when a big screen connects: a reloaded big screen reports again. */
   unplayableMediaUrls: string[];
   /**
    * The timed-phase key currently "live" — the most recent genuinely-new

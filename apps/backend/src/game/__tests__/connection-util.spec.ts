@@ -37,6 +37,7 @@ describe('connection util (no database)', () => {
           gameState: { hasSession: () => false } as unknown as GameStateService,
           sessions: {} as SessionService,
           logger: logger as unknown as Logger,
+          deliver: jest.fn(),
         },
         client as unknown as GameSocket,
       );
@@ -56,6 +57,7 @@ describe('connection util (no database)', () => {
           gameState: { hasSession: () => true } as unknown as GameStateService,
           sessions: { validate } as unknown as SessionService,
           logger: fakeLogger() as unknown as Logger,
+          deliver: jest.fn(),
         },
         client as unknown as GameSocket,
       );

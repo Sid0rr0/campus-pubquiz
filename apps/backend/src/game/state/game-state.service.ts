@@ -352,6 +352,13 @@ export class GameStateService implements OnModuleInit {
     );
   }
 
+  /** A big screen connected: a session write that forgets the media it reported unplayable. */
+  displayConnected(joinCode: string): Promise<SessionOutcome> {
+    return this.sessionWrite.write(joinCode, (session) =>
+      this.changes.settings.displayConnected(session),
+    );
+  }
+
   getSnapshot(joinCode: string): StateSnapshotPayload {
     return buildSnapshot(this.sessionWrite.read(joinCode));
   }

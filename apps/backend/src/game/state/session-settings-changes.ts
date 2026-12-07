@@ -93,6 +93,19 @@ export class SessionSettingsChanges {
     });
   }
 
+  /** A big screen connected: forgets the media links reported unplayable, since a reloaded big screen tries them again and reports the ones that still fail. */
+  displayConnected(
+    session: SessionState,
+  ): Promise<SessionChange<SessionOutcome>> {
+    if (session.unplayableMediaUrls.length === 0) {
+      return Promise.resolve({ session, outcome: NOTHING_TO_PUSH_OUTCOME });
+    }
+    return Promise.resolve({
+      session: { ...session, unplayableMediaUrls: [] },
+      outcome: BROADCAST_STATE_OUTCOME,
+    });
+  }
+
   /** Sets or clears (null) the held session's custom name, after the stats page renamed the ended session's row. */
   customName(
     session: SessionState,

@@ -34,6 +34,7 @@ export async function acceptConnection(
     gameState: GameStateService;
     sessions: SessionService;
     logger: Logger;
+    deliver: DeliverFn;
   },
   client: GameSocket,
 ): Promise<void> {
@@ -83,6 +84,14 @@ export async function acceptConnection(
     `Client ${client.id} connected as ${role} (session ${joinCode})`,
   );
   syncState(client, deps.gameState, joinCode, role as SocketRoomName);
+  // A (re)loaded big screen tries every video again and re-reports the ones
+  // that still fail, so an earlier report (a Wi-Fi blip, a stray socket) is dropped.
+  if (role === SOCKET_ROOMS.DISPLAY) {
+    await deps.deliver(
+      joinCode,
+      await deps.gameState.displayConnected(joinCode),
+    );
+  }
   // Otherwise an admin socket that connects (or reconnects) mid-session —
   // e.g. /remote opened well after the last admin action — would show no
   // notes/next-question preview at all until the next action happens to

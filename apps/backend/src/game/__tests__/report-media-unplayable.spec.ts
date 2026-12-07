@@ -35,11 +35,11 @@ describe('GameGateway — report media unplayable', () => {
     });
   });
 
-  async function connectDisplay() {
+  async function connectDisplay(socketId = 'display-media') {
     const display = createMockSocket(
       SOCKET_ROOMS.DISPLAY,
       {},
-      'display-media',
+      socketId,
       game.joinCode,
     );
     await game.gateway.handleConnection(asSocket(display));
@@ -100,6 +100,23 @@ describe('GameGateway — report media unplayable', () => {
     });
 
     expect(latestAdminView()).toBeUndefined();
+  });
+
+  it('forgets the report when a big screen (re)connects, which tries the video again', async () => {
+    const admin = await game.connectAdmin();
+    await game.openFirstQuestion(admin);
+    const display = await connectDisplay();
+    await game.gateway.handleReportMediaUnplayable(asSocket(display), {
+      mediaUrl: VIDEO_URL,
+    });
+    game.clearEmits();
+
+    await connectDisplay('display-reloaded');
+
+    expect(latestAdminView()?.controlAvailability).toMatchObject({
+      isMediaUnplayable: false,
+      canReplayMedia: true,
+    });
   });
 
   it('leaves the media buttons alone for a link that is not on the big screen', async () => {

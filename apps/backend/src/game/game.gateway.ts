@@ -75,6 +75,7 @@ export class GameGateway
           gameState: this.gameState,
           sessions: this.sessions,
           logger: this.logger,
+          deliver: this.broadcaster.deliver,
         },
         client,
       ),

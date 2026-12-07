@@ -258,7 +258,10 @@ when the big screen can't play its media (a YouTube embed whose player posts
 `error` event), `/display` hides it and sends `REPORT_MEDIA_UNPLAYABLE`
 (`{ mediaUrl }`, display room only) once per link. The server adds the link to
 the session's `unplayableMediaUrls`. That list is in memory only and capped at
-100; a repeat report changes nothing. While the media on air is a listed link,
+100; a repeat report changes nothing. A big screen connecting (a reload, a
+second `/display`) empties it, since that screen tries every link again and
+re-reports the ones that still fail: a Wi-Fi blip or a stray display socket
+can't leave the buttons off for the rest of the night. While the media on air is a listed link,
 `controlAvailability.isMediaUnplayable` is true and `canReplayMedia` /
 `canPauseMedia` are false, and the move plan refuses `REPLAY_MEDIA` /
 `TOGGLE_MEDIA_PAUSE` the same way. `/control` shows a notice in place of the
