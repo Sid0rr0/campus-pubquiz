@@ -108,6 +108,27 @@ describe('useAuth', () => {
     expect(result.current.status).toBe('unauthenticated');
   });
 
+  it('login whose account check fails for another reason shows that error, not the cookie one', async () => {
+    mockFetchMe
+      .mockRejectedValueOnce(
+        new AuthApiError('Missing or invalid session cookie', 401),
+      )
+      .mockRejectedValue(new AuthApiError('Could not load account', 500));
+    mockLogin.mockResolvedValue({ user: authUser });
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: QueryAuthWrapper,
+    });
+    await waitFor(() => expect(result.current.status).toBe('unauthenticated'));
+
+    await act(async () => {
+      await expect(result.current.login('alice', 'hunter2')).rejects.toThrow();
+    });
+
+    await waitFor(() =>
+      expect(result.current.error).toBe('Could not load account'),
+    );
+  });
+
   it('login surfaces the AuthApiError message without throwing to the caller silently swallowed', async () => {
     mockFetchMe.mockRejectedValue(
       new AuthApiError('Missing or invalid session cookie', 401),

@@ -61,8 +61,11 @@ function useAuthState(): UseAuthResult {
       const response = await apiLogin(username, password);
       // A login that succeeds without a readable cookie means the browser
       // dropped it as third-party (Safari/iOS) — see docs/adr/0007.
-      await fetchMe().catch(() => {
-        throw new AuthApiError(COOKIE_BLOCKED_MESSAGE, 401);
+      // Any other failure (a 500, the network) is reported as itself.
+      await fetchMe().catch((error: unknown) => {
+        throw error instanceof AuthApiError && error.status === 401
+          ? new AuthApiError(COOKIE_BLOCKED_MESSAGE, 401)
+          : error;
       });
       return response;
     },
