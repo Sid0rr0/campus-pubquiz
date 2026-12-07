@@ -1,4 +1,5 @@
 import type {
+  TeamBan,
   TeamCodeView,
   TeamDetail,
   TeamMergeCandidatesPayload,
@@ -162,4 +163,29 @@ export async function fetchTeamCode(
     return throwApiError(response, 'Could not load team code');
   }
   return (await response.json()) as TeamCodeView;
+}
+
+/** The running sessions the team is banned from. */
+export async function fetchTeamBans(
+  teamId: number,
+  signal?: AbortSignal,
+): Promise<TeamBan[]> {
+  const response = await fetch(`${getBackendUrl()}/teams/${teamId}/bans`, {
+    credentials: 'include',
+    signal,
+  });
+  if (!response.ok) return throwApiError(response, 'Could not load bans');
+  return (await response.json()) as TeamBan[];
+}
+
+/** Lifts the team's ban from one session; the team rejoins on its own. */
+export async function unbanTeam(
+  teamId: number,
+  gameSessionId: number,
+): Promise<void> {
+  const response = await fetch(
+    `${getBackendUrl()}/teams/${teamId}/bans/${gameSessionId}`,
+    { method: 'DELETE', credentials: 'include', headers: CSRF_HEADERS },
+  );
+  if (!response.ok) return throwApiError(response, 'Could not unban the team');
 }

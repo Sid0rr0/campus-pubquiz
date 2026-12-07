@@ -23,7 +23,7 @@ interface TeamsPanelProps {
   teams: AdminTeamView[];
   showAnswerStatus: boolean;
   answeredTeamIds: number[];
-  onKickTeam: (teamId: number) => void;
+  onKickTeam: (teamId: number, ban: boolean) => void;
   onSetPlayerCount: (teamId: number, playerCount: number) => void;
   /** The rounds a team's joker may be moved to (none: the list is left out). */
   jokerRounds: JokerPickRound[];
@@ -239,9 +239,13 @@ function TeamRow({
             </Button>
           }
           title={`Kick ${team.teamName}?`}
-          description="They'll be removed from the session and can rejoin with the join code."
+          description="Kick removes them from the session; they can rejoin with the join code. Kick and ban keeps them out until you unban them on their team page, and their ungraded answers score 0."
           confirmLabel="Kick"
-          onConfirm={() => onKickTeam(team.teamId)}
+          onConfirm={() => onKickTeam(team.teamId, false)}
+          extraAction={{
+            label: 'Kick and ban',
+            onConfirm: () => onKickTeam(team.teamId, true),
+          }}
         />
       </div>
       {team.joker && (

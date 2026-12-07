@@ -1,12 +1,15 @@
 import {
   type JoinPlayersPayload,
+  type KickTeamPayload,
   SEAT_TAKEN_REFUSAL_MARKER,
   type SessionState,
   SOCKET_EVENTS,
   type TeamJoker,
   type OwnTeamView,
 } from '@campus-pubquiz/types';
+import type { AnswerService } from '@/answer/answer.service';
 import type { CarriedCoinService } from '@/coins/carried-coin.service';
+import type { BlockGradingService } from '@/game/state/block-grading.service';
 import { PlayerCountService } from '@/player-count/player-count.service';
 import { SessionRefusal } from '@/game/state/errors/session-refusal.error';
 import { type JokerChanges, withJoker } from '@/game/state/joker-changes';
@@ -55,6 +58,8 @@ export class TeamRosterChanges {
     private readonly playerCountService: PlayerCountService,
     private readonly jokerChanges: JokerChanges,
     private readonly carriedCoinService: Pick<CarriedCoinService, 'decide'>,
+    private readonly answerService: Pick<AnswerService, 'zeroUngradedForTeam'>,
+    private readonly grading: Pick<BlockGradingService, 'gradesChanged'>,
   ) {}
 
   /**
@@ -199,12 +204,30 @@ export class TeamRosterChanges {
     return await this.teamRemoved(session, input.teamId, 'left');
   }
 
-  /** The quiz master kicks a team, even one with no socket. */
-  kick(
+  /**
+   * The quiz master kicks a team, even one with no socket. A ban also keeps
+   * it out of the session and grades its ungraded answers 0, so the grading
+   * refresh and the admin answer lists of those questions follow.
+   */
+  async kick(
     session: SessionState,
-    teamId: number,
+    { teamId, ban }: KickTeamPayload,
   ): Promise<SessionChange<SessionOutcome>> {
-    return this.teamRemoved(session, teamId, 'kicked');
+    if (!ban) return this.teamRemoved(session, teamId, 'kicked');
+    const { gameSessionId } = session.seededGame;
+    await this.teamService.ban(gameSessionId, teamId);
+    const zeroedQuestionIds = await this.answerService.zeroUngradedForTeam(
+      gameSessionId,
+      teamId,
+    );
+    const kicked = await this.teamRemoved(session, teamId, 'kicked');
+    return {
+      session: await this.grading.gradesChanged(
+        kicked.session,
+        zeroedQuestionIds,
+      ),
+      outcome: { ...kicked.outcome, answerListQuestionIds: zeroedQuestionIds },
+    };
   }
 
   /**

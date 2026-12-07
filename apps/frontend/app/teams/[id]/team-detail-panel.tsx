@@ -9,6 +9,7 @@ import { fetchTeamDetail, TeamsApiError } from '@/app/lib/teams-api';
 import { apiErrorMessage } from '@/app/lib/api-error-message';
 import { queryKeys } from '@/app/lib/query-keys';
 import { SummaryTiles } from '@/app/teams/[id]/summary-tiles';
+import { TeamBansPanel } from '@/app/teams/[id]/team-bans-panel';
 import { TeamMergePanel } from '@/app/teams/[id]/team-merge-panel';
 import { TeamSessionsTable } from '@/app/teams/[id]/team-sessions-table';
 
@@ -90,6 +91,7 @@ export function TeamDetailPanel({ teamId }: TeamDetailPanelProps) {
         </Button>
         <TeamMergePanel teamId={teamId} />
       </div>
+      <TeamBansPanel teamId={teamId} />
       <TeamCodeModal
         teamId={isCodeOpen ? teamId : null}
         teamName={data.name}

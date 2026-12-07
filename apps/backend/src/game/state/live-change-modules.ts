@@ -95,6 +95,8 @@ export class LiveChangeModules {
       playerCountService,
       this.joker,
       carriedCoinService,
+      answerService,
+      grading,
     );
     this.teamViews = new TeamViewProjection(
       answerService,

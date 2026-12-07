@@ -10,12 +10,15 @@ import type {
 import { clueToRecord, clueWorth, QUESTION_KINDS } from '@campus-pubquiz/types';
 import { readQuestionPayload } from '@/db/question-payload';
 import { Answer } from '@/db/entities/answer.entity';
+import { SessionTeamBan } from '@/db/entities/session-team-ban.entity';
 import { Team } from '@/db/entities/team.entity';
 import { AnswerRepository } from '@/db/repositories/answer.repository';
+import { SessionTeamBanRepository } from '@/db/repositories/session-team-ban.repository';
 import { TeamRepository } from '@/db/repositories/team.repository';
 import { PurchaseService } from '@/purchase/purchase.service';
 import {
   type AnswerAdjustments,
+  BANNED_GRADE,
   gradeByHand,
   gradeOnKeyFix,
   gradeOnSubmit,
@@ -114,6 +117,8 @@ export class AnswerService {
   constructor(
     @InjectRepository(Answer) private readonly answers: AnswerRepository,
     @InjectRepository(Team) private readonly teams: TeamRepository,
+    @InjectRepository(SessionTeamBan)
+    private readonly bans: SessionTeamBanRepository,
     private readonly purchases: PurchaseService,
   ) {}
 
@@ -359,7 +364,8 @@ export class AnswerService {
    * `quickfireTimerSeconds` is given; match-or-human grades new matches correct
    * and clears only automatic grades; batch re-runs only when
    * `hasBatchRun`). `previous` is the question as it stood before the edit.
-   * Returns whether the question was rescored at all, and its answers.
+   * Returns whether the question was rescored at all, and its answers (a
+   * banned team's left out, so the closest-guess reveal never names it).
    */
   async regradeForKeyFix(
     gameSessionId: number,
@@ -369,17 +375,18 @@ export class AnswerService {
     hasBatchRun: boolean,
   ): Promise<{ rescored: boolean; answers: AnswerView[] }> {
     const rows = await this.findForQuestion(gameSessionId, question.id);
+    const gradable = await this.withoutBanned(gameSessionId, rows);
     const { rescored, writes } = gradeOnKeyFix({
       question,
       previous,
-      rows: await this.policyRows(gameSessionId, question.id, rows),
+      rows: await this.policyRows(gameSessionId, question.id, gradable),
       quickfireTimerSeconds,
       hasBatchRun,
     });
-    await this.applyWrites(rows, writes);
+    await this.applyWrites(gradable, writes);
     return {
       rescored,
-      answers: await this.viewsOf(gameSessionId, question.id, rows),
+      answers: await this.viewsOf(gameSessionId, question.id, gradable),
     };
   }
 
@@ -433,15 +440,46 @@ export class AnswerService {
    * graded when its block locks (the policy writes nothing once the stored
    * answers show the batch already ran, so a backend restart, which forgets
    * the in-memory summaries, never wipes the quiz master's overrides).
-   * Returns the answers either way.
+   * Returns the answers either way, a banned team's left out.
    */
   async gradeAtLock(
     gameSessionId: number,
     question: GradableQuestion,
   ): Promise<AnswerView[]> {
     const rows = await this.findForQuestion(gameSessionId, question.id);
-    await this.applyWrites(rows, lockBatchWrites(question, rows));
-    return await this.viewsOf(gameSessionId, question.id, rows);
+    const gradable = await this.withoutBanned(gameSessionId, rows);
+    await this.applyWrites(gradable, lockBatchWrites(question, gradable));
+    return await this.viewsOf(gameSessionId, question.id, gradable);
+  }
+
+  /**
+   * A team was banned: grades every answer of its in the session still
+   * without a grade incorrect for 0, closest guesses awaiting their batch
+   * included. Returns the questions it graded.
+   */
+  async zeroUngradedForTeam(
+    gameSessionId: number,
+    teamId: number,
+  ): Promise<number[]> {
+    const rows = await this.answers.find({
+      gameSession: gameSessionId,
+      team: teamId,
+      gradedAt: null,
+    });
+    await this.applyWrites(
+      rows,
+      rows.map(() => BANNED_GRADE),
+    );
+    return rows.map((row) => row.question.id);
+  }
+
+  /** `rows` without a banned team's: automatic grading (lock batch, key fix, speed score) leaves those alone. */
+  private async withoutBanned(
+    gameSessionId: number,
+    rows: Answer[],
+  ): Promise<Answer[]> {
+    const banned = await this.bans.bannedTeamIds(gameSessionId);
+    return rows.filter((row) => !banned.has(row.team.id));
   }
 
   /** Every answer to one question, with its team and the question (one extra query, not one per answer), ordered by team name. */
@@ -474,7 +512,10 @@ export class AnswerService {
     question: GradableQuestion,
     questionTimerSeconds: number | null,
   ): Promise<void> {
-    const rows = await this.findForQuestion(gameSessionId, question.id);
+    const rows = await this.withoutBanned(
+      gameSessionId,
+      await this.findForQuestion(gameSessionId, question.id),
+    );
     await this.applyWrites(
       rows,
       speedScore(

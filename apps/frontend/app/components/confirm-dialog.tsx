@@ -20,6 +20,8 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   cancelLabel?: string;
   onConfirm: () => void;
+  /** A second, stronger confirm beside the first (Kick and ban beside Kick). */
+  extraAction?: { label: string; onConfirm: () => void };
 }
 
 /** A destructive/irreversible action gated behind an "are you sure?" dialog — shared by Close Session, End Quiz, Kick team, and Delete quiz. */
@@ -32,6 +34,7 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = 'Cancel',
   onConfirm,
+  extraAction,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -65,6 +68,18 @@ export function ConfirmDialog({
                 {confirmLabel}
               </Button>
             </AlertDialog.Action>
+            {extraAction && (
+              <AlertDialog.Action asChild>
+                <Button
+                  type="button"
+                  variant="solid-flat"
+                  size="sm"
+                  onClick={extraAction.onConfirm}
+                >
+                  {extraAction.label}
+                </Button>
+              </AlertDialog.Action>
+            )}
           </div>
         </AlertDialog.Content>
       </AlertDialog.Portal>

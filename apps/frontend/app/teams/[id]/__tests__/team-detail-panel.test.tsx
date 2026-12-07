@@ -17,6 +17,7 @@ vi.mock('@/app/lib/teams-api', async (importOriginal) => {
     ...actual,
     fetchTeamDetail: mockFetchTeamDetail,
     fetchTeamCode: mockFetchTeamCode,
+    fetchTeamBans: vi.fn().mockResolvedValue([]),
   };
 });
 

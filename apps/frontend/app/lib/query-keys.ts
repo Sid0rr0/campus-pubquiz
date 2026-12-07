@@ -37,6 +37,7 @@ export const queryKeys = {
     }) => ['teams', 'list', params] as const,
     code: (teamId: number) => ['teams', 'code', teamId] as const,
     detail: (teamId: number) => ['teams', 'detail', teamId] as const,
+    bans: (teamId: number) => ['teams', 'bans', teamId] as const,
     mergeCandidates: (teamId: number) =>
       ['teams', 'merge', teamId, 'candidates'] as const,
     mergePair: (teamId: number, otherTeamId: number) =>

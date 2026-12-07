@@ -7,6 +7,7 @@ import {
 import {
   fetchMergeCandidates,
   fetchMergePair,
+  fetchTeamBans,
   fetchTeamCode,
   fetchTeamDetail,
   fetchTeamNight,
@@ -14,6 +15,7 @@ import {
   fetchTeams,
   mergeTeams,
   TeamsApiError,
+  unbanTeam,
 } from '@/app/lib/teams-api';
 
 const get = { credentials: 'include' } as const;
@@ -102,6 +104,22 @@ describeApiClient(
       init: get,
       fallback: 'Could not load team code',
       okBody: { code: 'ZEBRA1' },
+    },
+    {
+      name: 'fetchTeamBans',
+      call: () => fetchTeamBans(4),
+      url: `${BASE}/teams/4/bans`,
+      init: get,
+      fallback: 'Could not load bans',
+      okBody: [{ gameSessionId: 3, sessionName: 'Freshers night' }],
+    },
+    {
+      name: 'unbanTeam',
+      call: () => unbanTeam(4, 3),
+      url: `${BASE}/teams/4/bans/3`,
+      init: { method: 'DELETE', credentials: 'include', headers: CSRF },
+      fallback: 'Could not unban the team',
+      expected: undefined,
     },
   ],
   { toleratesBadJson: true },

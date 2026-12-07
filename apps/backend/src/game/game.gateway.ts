@@ -11,7 +11,11 @@ import {
 } from '@nestjs/websockets';
 import type { GameServer, GameSocket } from '@/game/socket/game-socket.types';
 import type { z } from 'zod';
-import { isSeatTakenRefusal, type AckResult } from '@campus-pubquiz/types';
+import {
+  isSeatTakenRefusal,
+  TEAM_BANNED_REFUSAL,
+  type AckResult,
+} from '@campus-pubquiz/types';
 import { SessionService } from '@/auth/session.service';
 import { GameStateService } from '@/game/state/game-state.service';
 import { corsOriginValidator } from '@/config/cors.config';
@@ -388,10 +392,17 @@ export class GameGateway
    * Counts a refused join against its socket and disconnects it at the limit.
    * A seat-taken refusal isn't counted: it only comes after the join proved
    * which team it is, and the phone retries it on its own while its old
-   * socket dies.
+   * socket dies. A ban refusal isn't counted either: it is the quiz master's
+   * call, not a guess.
    */
   private cutOffAfterRefusedJoins(client: GameSocket, ack: AckResult): void {
-    if (ack.success || isSeatTakenRefusal(ack.error)) return;
+    if (
+      ack.success ||
+      isSeatTakenRefusal(ack.error) ||
+      ack.error === TEAM_BANNED_REFUSAL
+    ) {
+      return;
+    }
     const data = client.data;
     data.refusedJoins = (data.refusedJoins ?? 0) + 1;
     if (data.refusedJoins >= MAX_REFUSED_JOINS) {

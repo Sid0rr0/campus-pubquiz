@@ -18,7 +18,7 @@ laptop. This document describes the system as currently built.
     - [The snapshot](#the-snapshot)
     - [Events](#events)
   - [Answer Lifecycle](#answer-lifecycle)
-  - [Teams: Join, Reconnect, and Kick](#teams-join-reconnect-and-kick)
+  - [Teams: Join, Reconnect, Kick and Ban](#teams-join-reconnect-kick-and-ban)
   - [Question Types](#question-types)
   - [Quiz Authoring and CSV Import](#quiz-authoring-and-csv-import)
   - [Persistence and Restart Resilience](#persistence-and-restart-resilience)
@@ -1485,7 +1485,7 @@ stays folded at the bottom of the page for the rest of the session. Dismissing i
 remembered on that phone and session in `localStorage` (the card still works when
 storage is blocked). A team that already has a count never sees the prompt.
 
-## Teams: Join, Reconnect, and Kick
+## Teams: Join, Reconnect, Kick and Ban
 
 A `Team` is a **persistent entity independent of any single game session** —
 it has a unique name, an opaque `token` (the reconnect credential held in
@@ -1529,6 +1529,22 @@ table (`GameSessionTeam`).
   connected team's socket gets `TEAM_KICKED` and is closed; its phone then
   forgets its stored token, name and team code, so it can rejoin under the
   same name only with the team's recovery code.
+- **Ban** — the Kick dialog's second button, "Kick and ban", sends
+  `KICK_TEAM` with `ban: true`. It kicks the team as above, stores a
+  `session_team_bans` row and grades every answer of the team in the session
+  still without a grade (closest guesses waiting for the lock batch included)
+  `incorrect` for 0. Answers graded before the ban keep their points. From then
+  on the lock batch, a key fix and quickfire speed scoring skip the team's
+  answers, so a banned team never wins a closest guess and a key fix can't
+  give it points back; a hand grade still works. The team stays on the boards
+  flagged left, like a kicked team. A banned team's join is refused with
+  "The quiz master removed your team from this session" (`TEAM_BANNED_REFUSAL`),
+  which doesn't count toward the 5 refused joins. Staff lift a ban from
+  `/teams/[id]`'s "Banned from" list (`GET /teams/:id/bans` lists the bans in
+  sessions not ended or closed, `DELETE /teams/:id/bans/:gameSessionId` lifts
+  one); the team then rejoins on its own, and its zeroed answers stay zeroed.
+  A ban covers one `Team` row, so the same people can join under a new name.
+  A merge counts and moves bans like every other team table.
 - **Reconnecting bar** — while a joined phone's socket is retrying, `/play`
   shows a full-width magenta bar fixed to the top ("Connection lost —
   reconnecting…", `role="alert"`). After `RECONNECT_HELP_DELAY_MS` (10 s)
@@ -2481,7 +2497,7 @@ to confirm Deactivate and Deny). The first
   the "Game code" field behind the join form's "Have a game code?" toggle,
   closed by default; a `?code=` missing from the list opens it prefilled; the
   field and the list share one code, so Join sends whichever was used last), or reconnect via a saved token/recovery code — see
-  [Teams](#teams-join-reconnect-and-kick). Names are unique per team, not per
+  [Teams](#teams-join-reconnect-kick-and-ban). Names are unique per team, not per
   session. The team code also opens the public team page with no login — see
   [Team page](#team-page).
 

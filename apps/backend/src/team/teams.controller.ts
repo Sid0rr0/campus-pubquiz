@@ -3,7 +3,9 @@ import {
   Body,
   ConflictException,
   Controller,
+  Delete,
   Get,
+  HttpCode,
   NotFoundException,
   Param,
   ParseIntPipe,
@@ -12,6 +14,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type {
+  TeamBan,
   TeamCodeView,
   TeamDetail,
   TeamMergeCandidatesPayload,
@@ -119,6 +122,20 @@ export class TeamsController {
       }
       throw error;
     }
+  }
+
+  @Get(':id/bans')
+  bans(@Param('id', ParseIntPipe) id: number): Promise<TeamBan[]> {
+    return this.teamService.bansOf(id);
+  }
+
+  @Delete(':id/bans/:gameSessionId')
+  @HttpCode(204)
+  async unban(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('gameSessionId', ParseIntPipe) gameSessionId: number,
+  ): Promise<void> {
+    await this.teamService.unban(gameSessionId, id);
   }
 
   @Get(':id/code')

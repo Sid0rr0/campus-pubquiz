@@ -7,6 +7,7 @@ import { GameSessionTeam } from '@/db/entities/game-session-team.entity';
 import { Question } from '@/db/entities/question.entity';
 import { Quiz } from '@/db/entities/quiz.entity';
 import { Round } from '@/db/entities/round.entity';
+import { SessionTeamBan } from '@/db/entities/session-team-ban.entity';
 import { Team } from '@/db/entities/team.entity';
 import { SessionPlayerCount } from '@/db/entities/session-player-count.entity';
 import { SessionPlayerCountRepository } from '@/db/repositories/session-player-count.repository';
@@ -51,6 +52,7 @@ describe('TeamService (Postgres integration)', () => {
       teams,
       em.getRepository<GameSession, GameSessionRepository>(GameSession),
       gameSessionTeams,
+      em.getRepository(SessionTeamBan),
       buildHistory(),
       buildEndedSessionsRead(em),
     );
@@ -102,6 +104,36 @@ describe('TeamService (Postgres integration)', () => {
     await em.flush();
     return session.id;
   }
+
+  describe('bans', () => {
+    it('lists the sessions a team is banned from that are still running, by session name or quiz title', async () => {
+      const team = await teamService.join(sessionId, 'Rowdies', {
+        joinCode: 'ABCDEF',
+      });
+      const renamedId = await createSecondSession('RENAME');
+      const endedId = await createSecondSession('ENDEDS');
+      const closedId = await createSecondSession('CLOSED');
+      const renamed = await em.findOneOrFail(GameSession, renamedId);
+      renamed.name = 'Freshers night';
+      (await em.findOneOrFail(GameSession, endedId)).status = 'ended';
+      (await em.findOneOrFail(GameSession, closedId)).closedAt = new Date();
+      await em.flush();
+      for (const id of [sessionId, renamedId, endedId, closedId]) {
+        await teamService.ban(id, team.id);
+      }
+      await teamService.ban(sessionId, team.id);
+
+      await expect(teamService.bansOf(team.id)).resolves.toEqual([
+        { gameSessionId: sessionId, sessionName: 'Team Test Quiz' },
+        { gameSessionId: renamedId, sessionName: 'Freshers night' },
+      ]);
+
+      await teamService.unban(sessionId, team.id);
+      await expect(teamService.bansOf(team.id)).resolves.toEqual([
+        { gameSessionId: renamedId, sessionName: 'Freshers night' },
+      ]);
+    });
+  });
 
   describe('creating a team', () => {
     it('refuses a name another phone registered between the lookup and the insert', async () => {

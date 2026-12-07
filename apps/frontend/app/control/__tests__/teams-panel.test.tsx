@@ -350,7 +350,36 @@ describe('TeamsPanel', () => {
 
     await userEvent.click(confirmButton);
 
-    expect(onKickTeam).toHaveBeenCalledWith(2);
+    expect(onKickTeam).toHaveBeenCalledWith(2, false);
+  });
+
+  it('bans a team from the Kick dialog, saying its ungraded answers score 0', async () => {
+    const onKickTeam = vi.fn();
+    render(
+      <TeamsPanel
+        teams={TEAMS}
+        showAnswerStatus={false}
+        answeredTeamIds={[]}
+        onKickTeam={onKickTeam}
+        onSetPlayerCount={vi.fn()}
+        jokerRounds={[]}
+        onSetJoker={vi.fn()}
+      />,
+    );
+    const teamItem = screen.getByText('Beer Necessities').closest('li');
+    await userEvent.click(
+      within(teamItem as HTMLElement).getByRole('button', { name: /^kick$/i }),
+    );
+
+    const dialog = screen.getByRole('alertdialog', {
+      name: /kick beer necessities\?/i,
+    });
+    expect(dialog).toHaveTextContent(/ungraded answers score 0/i);
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: /^kick and ban$/i }),
+    );
+
+    expect(onKickTeam).toHaveBeenCalledWith(2, true);
   });
 
   it('does not kick a team when the confirmation is cancelled', async () => {

@@ -295,6 +295,13 @@ export function gradeOnKeyFix(input: KeyFixInput): KeyFixResult {
   return KEY_FIX[modeOf(input.question)](input);
 }
 
+/** What a ban does to each of the team's answers still without a grade, whatever its grading mode: incorrect for 0. */
+export const BANNED_GRADE: GradeWrite = {
+  kind: 'set',
+  points: 0,
+  verdict: 'incorrect',
+};
+
 const GRADES_AT_LOCK: Record<GradingMode, boolean> = {
   auto: false,
   'match-or-human': false,

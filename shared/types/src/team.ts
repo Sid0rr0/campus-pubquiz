@@ -62,6 +62,13 @@ export interface TeamStatsSummary {
   averagePlayerCount: number | null;
 }
 
+/** A session a team is banned from that hasn't ended, behind `GET /teams/:id/bans`. */
+export interface TeamBan {
+  gameSessionId: number;
+  /** The session's own name, else its quiz's title. */
+  sessionName: string;
+}
+
 /** One team's history, behind `/teams/:id`. Never carries feedback or the team code. */
 export interface TeamDetail {
   id: number;

@@ -1,4 +1,5 @@
 import { Answer } from '@/db/entities/answer.entity';
+import { SessionTeamBan } from '@/db/entities/session-team-ban.entity';
 import { Team } from '@/db/entities/team.entity';
 import { Purchase } from '@/db/entities/purchase.entity';
 import { PurchaseService } from '@/purchase/purchase.service';
@@ -831,6 +832,50 @@ describe('AnswerService (Postgres integration) - manual and closest-guess gradin
       expect(answers.every((a) => a.gradedAt !== null)).toBe(true);
     });
 
+    it('leaves a banned team’s answers alone: its score is frozen against key fixes', async () => {
+      const mcQuestion = state.em.create(Question, {
+        round: state.round,
+        orderIndex: 1,
+        type: 'multiple_choice',
+        prompt: 'Capital of France?',
+        answer: 'London',
+        points: 2,
+        payload: { options: ['Paris', 'London'] },
+      });
+      await state.em.flush();
+      const banned = await insertTeam('Banned', 'token-banned');
+      const fair = await insertTeam('Fair', 'token-fair');
+      for (const team of [banned, fair]) {
+        await state.answerService.submit(
+          state.session.id,
+          gradable(mcQuestion),
+          team.id,
+          'Paris',
+        );
+      }
+      state.em.create(SessionTeamBan, {
+        gameSession: state.session,
+        team: banned,
+      });
+      await state.em.flush();
+
+      await regradeAuto(state.answerService, state.session.id, {
+        id: mcQuestion.id,
+        type: 'multiple_choice',
+        answer: 'Paris',
+        points: 2,
+      });
+
+      const answers = await state.answerService.listForQuestion(
+        state.session.id,
+        mcQuestion.id,
+      );
+      expect(answers.find((a) => a.teamId === banned.id)?.pointsAwarded).toBe(
+        0,
+      );
+      expect(answers.find((a) => a.teamId === fair.id)?.pointsAwarded).toBe(2);
+    });
+
     it('leaves closest_guess answers alone: only the batch grades them', async () => {
       const guessQuestion = state.em.create(Question, {
         round: state.round,
@@ -1372,6 +1417,7 @@ describe('AnswerService (Postgres integration) - manual and closest-guess gradin
       const freshService = new AnswerService(
         freshEm.getRepository<Answer, AnswerRepository>(Answer),
         freshEm.getRepository<Team, TeamRepository>(Team),
+        freshEm.getRepository(SessionTeamBan),
         new PurchaseService(
           freshEm.getRepository<Purchase, PurchaseRepository>(Purchase),
         ),

@@ -9,6 +9,7 @@ import { Purchase } from '@/db/entities/purchase.entity';
 import { Question } from '@/db/entities/question.entity';
 import { Quiz } from '@/db/entities/quiz.entity';
 import { Round } from '@/db/entities/round.entity';
+import { SessionTeamBan } from '@/db/entities/session-team-ban.entity';
 import { Team } from '@/db/entities/team.entity';
 import { AnswerRepository } from '@/db/repositories/answer.repository';
 import { TeamRepository } from '@/db/repositories/team.repository';
@@ -114,6 +115,7 @@ export function setupAnswerServiceTest(): AnswerServiceTestContext {
     state.answerService = new AnswerService(
       state.em.getRepository<Answer, AnswerRepository>(Answer),
       state.em.getRepository<Team, TeamRepository>(Team),
+      state.em.getRepository(SessionTeamBan),
       new PurchaseService(
         state.em.getRepository<Purchase, PurchaseRepository>(Purchase),
       ),

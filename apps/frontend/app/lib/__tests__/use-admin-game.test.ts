@@ -71,8 +71,8 @@ describe('useAdminGame', () => {
       {
         name: 'kickTeam',
         event: SOCKET_EVENTS.KICK_TEAM,
-        payload: { teamId: 7 },
-        call: (game) => game.kickTeam(7),
+        payload: { teamId: 7, ban: true },
+        call: (game) => game.kickTeam(7, true),
       },
       {
         name: 'setTeamPlayerCount',

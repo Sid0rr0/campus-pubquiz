@@ -16,6 +16,7 @@ import { SessionPlayerCount } from '@/db/entities/session-player-count.entity';
 import { SessionTeamJoker } from '@/db/entities/session-team-joker.entity';
 import { ShowdownRound } from '@/db/entities/showdown-round.entity';
 import { ShowdownRoundTeam } from '@/db/entities/showdown-round-team.entity';
+import { SessionTeamBan } from '@/db/entities/session-team-ban.entity';
 import { Team } from '@/db/entities/team.entity';
 import type { BonusAwardRepository } from '@/db/repositories/bonus-award.repository';
 import type { CoinAwardRepository } from '@/db/repositories/coin-award.repository';
@@ -380,6 +381,7 @@ describe('TeamMergeService (Postgres integration)', () => {
       em.getRepository<Team, TeamRepository>(Team),
       em.getRepository<GameSession, GameSessionRepository>(GameSession),
       em.getRepository(GameSessionTeam),
+      em.getRepository(SessionTeamBan),
       history,
       buildEndedSessionsRead(em),
     );
@@ -402,6 +404,7 @@ describe('TeamMergeService (Postgres integration)', () => {
       em.getRepository<Team, TeamRepository>(Team),
       em.getRepository<GameSession, GameSessionRepository>(GameSession),
       em.getRepository(GameSessionTeam),
+      em.getRepository(SessionTeamBan),
       history,
       buildEndedSessionsRead(em),
     );

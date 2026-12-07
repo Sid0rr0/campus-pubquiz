@@ -213,9 +213,9 @@ export const SOCKET_EVENT_DECLARATIONS = {
     schema: kickTeamPayloadSchema,
     allowedRoom: SOCKET_ROOMS.ADMIN,
     rejection: 'Only admin clients may remove a team',
-    logFields: ['teamId'],
-    change: (changes, session, { teamId }) =>
-      changes.roster.kick(session, teamId),
+    logFields: ['teamId', 'ban'],
+    change: (changes, session, payload) =>
+      changes.roster.kick(session, payload),
   }),
   leaveSession: declareSocketEvent({
     event: SOCKET_EVENTS.LEAVE_SESSION,

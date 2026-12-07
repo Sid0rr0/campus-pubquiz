@@ -44,7 +44,7 @@ export interface UseAdminGameResult {
   presenterContext: PresenterContextPayload | null;
   sendAction: (action: GameAction) => Promise<AckResult>;
   gradeAnswer: (answerId: number, pointsAwarded: number) => Promise<AckResult>;
-  kickTeam: (teamId: number) => Promise<AckResult>;
+  kickTeam: (teamId: number, ban?: boolean) => Promise<AckResult>;
   /** Sets or corrects a team's player count; a rejection is a toast and the returned result. */
   setTeamPlayerCount: (
     teamId: number,
@@ -164,8 +164,8 @@ export function useAdminGame(
   );
 
   const kickTeam = useCallback(
-    (teamId: number) => {
-      const payload: KickTeamPayload = { teamId };
+    (teamId: number, ban?: boolean) => {
+      const payload: KickTeamPayload = { teamId, ban };
       return emitAction(SOCKET_EVENTS.KICK_TEAM, payload);
     },
     // Stryker disable next-line ArrayDeclaration: equivalent — `emitAction` never changes, so `kickTeam` is the same function either way

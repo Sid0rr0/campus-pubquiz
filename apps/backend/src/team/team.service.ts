@@ -2,18 +2,22 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@mikro-orm/nestjs';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
-import type {
-  TeamCodeView,
-  TeamListItem,
-  TeamRosterEntry,
-  TeamsListedPayload,
-  TeamsSortOrder,
+import {
+  TEAM_BANNED_REFUSAL,
+  type TeamBan,
+  type TeamCodeView,
+  type TeamListItem,
+  type TeamRosterEntry,
+  type TeamsListedPayload,
+  type TeamsSortOrder,
 } from '@campus-pubquiz/types';
 import { GameSession } from '@/db/entities/game-session.entity';
 import { GameSessionTeam } from '@/db/entities/game-session-team.entity';
+import { SessionTeamBan } from '@/db/entities/session-team-ban.entity';
 import { Team } from '@/db/entities/team.entity';
 import { GameSessionRepository } from '@/db/repositories/game-session.repository';
 import { GameSessionTeamRepository } from '@/db/repositories/game-session-team.repository';
+import { SessionTeamBanRepository } from '@/db/repositories/session-team-ban.repository';
 import { TeamRepository } from '@/db/repositories/team.repository';
 import { generateJoinCode } from '@/db/join-code.util';
 import { EndedSessionsRead } from '@/ended-sessions-read/ended-sessions-read';
@@ -52,6 +56,13 @@ const MAX_TEAM_CODE_ATTEMPTS = 5;
 /** Wrong team codes allowed per team within one lockout window. */
 const MAX_WRONG_TEAM_CODES = 10;
 const TEAM_CODE_LOCKOUT_MS = 10 * 60 * 1000;
+
+export class TeamBannedError extends Error {
+  constructor() {
+    super(TEAM_BANNED_REFUSAL);
+    this.name = 'TeamBannedError';
+  }
+}
 
 export class InvalidJoinCodeError extends Error {
   constructor() {
@@ -113,6 +124,8 @@ export class TeamService {
     private readonly gameSessions: GameSessionRepository,
     @InjectRepository(GameSessionTeam)
     private readonly gameSessionTeams: GameSessionTeamRepository,
+    @InjectRepository(SessionTeamBan)
+    private readonly bans: SessionTeamBanRepository,
     private readonly teamHistory: TeamHistoryService,
     private readonly endedSessions: EndedSessionsRead,
   ) {}
@@ -339,6 +352,40 @@ export class TeamService {
     });
   }
 
+  /** Bans a team from the session; banning it again changes nothing. */
+  async ban(gameSessionId: number, teamId: number): Promise<void> {
+    const now = new Date();
+    await this.bans.upsert(
+      {
+        gameSession: gameSessionId,
+        team: teamId,
+        createdAt: now,
+        updatedAt: now,
+      },
+      { onConflictFields: ['gameSession', 'team'], onConflictAction: 'ignore' },
+    );
+  }
+
+  /** Lifts a team's ban from the session; the team rejoins on its own. */
+  async unban(gameSessionId: number, teamId: number): Promise<void> {
+    await this.bans.nativeDelete({ gameSession: gameSessionId, team: teamId });
+  }
+
+  /** The sessions a team is banned from that haven't ended or been closed, oldest ban first. */
+  async bansOf(teamId: number): Promise<TeamBan[]> {
+    const bans = await this.bans.find(
+      {
+        team: teamId,
+        gameSession: { status: { $ne: 'ended' }, closedAt: null },
+      },
+      { populate: ['gameSession.quiz'], orderBy: { id: 'asc' } },
+    );
+    return bans.map(({ gameSession }) => ({
+      gameSessionId: gameSession.id,
+      sessionName: gameSession.name ?? gameSession.quiz.title,
+    }));
+  }
+
   private async isOnRoster(
     gameSessionId: number,
     teamId: number,
@@ -378,10 +425,14 @@ export class TeamService {
     throw new Error('Could not find an unused team code');
   }
 
+  /** Adds a team to the roster; refused while the team is banned from the session. */
   private async addToRoster(
     gameSessionId: number,
     teamId: number,
   ): Promise<void> {
+    if (await this.bans.isBanned(gameSessionId, teamId)) {
+      throw new TeamBannedError();
+    }
     // upsert() issues a raw INSERT ... ON CONFLICT, bypassing the
     // @Property({ onCreate/onUpdate }) hooks on TimestampedEntity — set the
     // timestamps explicitly or the not-null columns get sent as null.

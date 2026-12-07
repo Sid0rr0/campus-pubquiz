@@ -139,6 +139,7 @@ export const gradeAnswerPayloadSchema = z.object({
 
 export const kickTeamPayloadSchema = z.object({
   teamId: positiveInt,
+  ban: z.boolean().optional(),
 });
 
 export const leaveSessionPayloadSchema = z.object({

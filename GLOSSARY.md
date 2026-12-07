@@ -297,13 +297,17 @@ The mean of a team's placings across the ended sessions it played, leaving out t
 _Avoid_: average position, average rank
 
 **Took part**:
-A team took part in a session if it has an answer or bonus award stored for it. While the session is still running, a team on the roster counts too (the lobby and live leaderboard list quiet teams); once it has ended, a roster team with no answer and no bonus did not take part, so it is left out of the final board, the stats and sessions played. A team that was kicked or departed counts the same way. Used by every screen about a session.
+A team took part in a session if it has an answer or bonus award stored for it. While the session is still running, a team on the roster counts too (the lobby and live leaderboard list quiet teams); once it has ended, a roster team with no answer and no bonus did not take part, so it is left out of the final board, the stats and sessions played. A team that was kicked, banned or departed counts the same way. Used by every screen about a session.
 
 **Sessions played**:
 The ended sessions a team took part in. Shown the same in the team directory and on the team page. Quickfire nights count.
 
 **Quickfire-only team**:
 A team that took part in at least one ended session, all of them quickfire quizzes. A team with no ended session yet, or with any pub quiz night, is not one. The team directory lists either the other teams or, when asked, only the quickfire-only teams; it never lists both at once.
+
+**Ban**:
+Keeping a team out of one session: the team is kicked, can't rejoin that session until staff lift the ban, and every answer of its still waiting for a grade (closest guesses included) is graded incorrect for 0. Answers graded before the ban keep their points, and a key fix no longer changes any of its answers. A ban covers one team, so the same people can still join under a new team name.
+_Avoid_: block, blacklist, kick (a kicked team can rejoin at once)
 
 **Merge**:
 Making two teams that are the same real team into one, after the team joined a later night under another name. The **kept team** carries on with both teams' sessions and either team's name; the **duplicate team** stops existing. Two teams that took part in the same session can't be merged, and a merge can't be undone.

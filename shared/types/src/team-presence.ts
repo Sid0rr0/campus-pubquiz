@@ -33,7 +33,13 @@ export interface JoinAcceptedPayload {
 
 export interface KickTeamPayload {
   teamId: number;
+  /** Also ban the team from the session: it can't rejoin until staff lift the ban, and its ungraded answers are graded 0. */
+  ban?: boolean;
 }
+
+/** What the server refuses a banned team's join with. */
+export const TEAM_BANNED_REFUSAL =
+  'The quiz master removed your team from this session';
 
 /**
  * A team's own explicit "log out" — the app has no dedicated rename feature,
