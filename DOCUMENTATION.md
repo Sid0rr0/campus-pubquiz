@@ -1532,11 +1532,13 @@ table (`GameSessionTeam`).
 - **Ban** — the Kick dialog's second button, "Kick and ban", sends
   `KICK_TEAM` with `ban: true`. It kicks the team as above, stores a
   `session_team_bans` row and grades every answer of the team in the session
-  still without a grade (closest guesses waiting for the lock batch included)
-  `incorrect` for 0. Answers graded before the ban keep their points. From then
-  on the lock batch, a key fix and quickfire speed scoring skip the team's
-  answers, so a banned team never wins a closest guess and a key fix can't
-  give it points back; a hand grade still works. The team stays on the boards
+  still without a grade `incorrect` for 0. Answers graded before the ban keep
+  their points. From then on the lock batch, a key fix and quickfire speed
+  scoring skip the team's answers, so a banned team never wins a closest guess
+  and a key fix can't give it points back; a hand grade still works. A closest
+  guess waiting for the lock batch is graded `incorrect` for 0 at the lock, not
+  at the ban, so a ban lifted before the lock leaves it in the batch (a grade
+  stored earlier would make the batch think it had already run). The team stays on the boards
   flagged left, like a kicked team. A banned team's join is refused with
   "The quiz master removed your team from this session" (`TEAM_BANNED_REFUSAL`),
   which doesn't count toward the 5 refused joins. Staff lift a ban from

@@ -123,6 +123,28 @@ describe('GameGateway — banning a team from the session', () => {
     ).toEqual([{ teamName: 'Fair Team', value: '1500' }]);
   });
 
+  it('still runs the lock batch for every team when a ban is lifted before the lock', async () => {
+    await submit(0, closestGuessId, '1000');
+    await submit(1, closestGuessId, '1500');
+    await kick(0, true);
+    await game.inRequestContext(() =>
+      game.teamService.unban(game.gameSessionId, game.teams[0].teamId),
+    );
+
+    await game.act('ADVANCE'); // -> q2
+    await game.act('ADVANCE'); // -> locking
+    await game.act('ADVANCE'); // -> break_intro, the batch runs
+
+    expect(await answerOf(closestGuessId, 0)).toMatchObject({
+      pointsAwarded: 5,
+      verdict: 'correct',
+    });
+    expect(await answerOf(closestGuessId, 1)).toMatchObject({
+      pointsAwarded: 0,
+      verdict: 'incorrect',
+    });
+  });
+
   it('refuses the banned team’s rejoin with the ban text, without counting it toward the disconnect', async () => {
     await kick(0, true);
 

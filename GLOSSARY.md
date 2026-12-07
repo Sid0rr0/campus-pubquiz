@@ -306,7 +306,7 @@ The ended sessions a team took part in. Shown the same in the team directory and
 A team that took part in at least one ended session, all of them quickfire quizzes. A team with no ended session yet, or with any pub quiz night, is not one. The team directory lists either the other teams or, when asked, only the quickfire-only teams; it never lists both at once.
 
 **Ban**:
-Keeping a team out of one session: the team is kicked, can't rejoin that session until staff lift the ban, and every answer of its still waiting for a grade (closest guesses included) is graded incorrect for 0. Answers graded before the ban keep their points, and a key fix no longer changes any of its answers. A ban covers one team, so the same people can still join under a new team name.
+Keeping a team out of one session: the team is kicked, can't rejoin that session until staff lift the ban, and every answer of its still waiting for a grade is graded incorrect for 0 (a closest guess at the lock, if the team is still banned then). Answers graded before the ban keep their points, and a key fix no longer changes any of its answers. A ban covers one team, so the same people can still join under a new team name.
 _Avoid_: block, blacklist, kick (a kicked team can rejoin at once)
 
 **Merge**:

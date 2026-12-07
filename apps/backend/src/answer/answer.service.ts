@@ -23,6 +23,7 @@ import {
   gradeOnKeyFix,
   gradeOnSubmit,
   gradeOnWiderMarginBought,
+  gradesAtLock,
   gradingStateOf,
   lockBatchWrites,
   speedScore,
@@ -440,32 +441,44 @@ export class AnswerService {
    * graded when its block locks (the policy writes nothing once the stored
    * answers show the batch already ran, so a backend restart, which forgets
    * the in-memory summaries, never wipes the quiz master's overrides).
-   * Returns the answers either way, a banned team's left out.
+   * A team still banned at the lock has its answer graded incorrect for 0,
+   * outside the batch. Returns the answers either way, a banned team's left out.
    */
   async gradeAtLock(
     gameSessionId: number,
     question: GradableQuestion,
   ): Promise<AnswerView[]> {
     const rows = await this.findForQuestion(gameSessionId, question.id);
-    const gradable = await this.withoutBanned(gameSessionId, rows);
+    const banned = await this.bans.bannedTeamIds(gameSessionId);
+    const gradable = rows.filter((row) => !banned.has(row.team.id));
+    const bannedUngraded = rows.filter(
+      (row) => banned.has(row.team.id) && row.gradedAt === null,
+    );
     await this.applyWrites(gradable, lockBatchWrites(question, gradable));
+    await this.applyWrites(
+      bannedUngraded,
+      bannedUngraded.map(() => BANNED_GRADE),
+    );
     return await this.viewsOf(gameSessionId, question.id, gradable);
   }
 
   /**
    * A team was banned: grades every answer of its in the session still
-   * without a grade incorrect for 0, closest guesses awaiting their batch
-   * included. Returns the questions it graded.
+   * without a grade incorrect for 0. Returns the questions it graded. Answers
+   * waiting for the lock batch are left for gradeAtLock, which zeroes them
+   * only if the team is still banned then: a grade here would make the batch
+   * think it already ran once the ban is lifted.
    */
   async zeroUngradedForTeam(
     gameSessionId: number,
     teamId: number,
   ): Promise<number[]> {
-    const rows = await this.answers.find({
-      gameSession: gameSessionId,
-      team: teamId,
-      gradedAt: null,
-    });
+    const rows = (
+      await this.answers.find(
+        { gameSession: gameSessionId, team: teamId, gradedAt: null },
+        { populate: ['question'] },
+      )
+    ).filter((row) => !gradesAtLock(row.question));
     await this.applyWrites(
       rows,
       rows.map(() => BANNED_GRADE),
