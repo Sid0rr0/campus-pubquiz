@@ -20,6 +20,7 @@ import {
   RulesContent,
   type RulesSettings,
 } from '@/app/components/rules-content';
+import { PowerUpOverviewContent } from '@/app/components/power-up-overview-content';
 import { useOnLiveForwardMove } from '@/app/lib/live-change';
 import { vibrate } from '@/app/lib/vibrate';
 import { EntranceLine } from '@/app/components/round-title-entrance';
@@ -32,7 +33,11 @@ interface GameStatusScreensProps {
   phoneScreen: PhoneScreen;
   quizStructure: QuizStructureSummary;
   joinCode: string;
-  settings: RulesSettings;
+  settings: RulesSettings &
+    Pick<
+      PlayersStatePayload['settings'],
+      'powerUpsEnabled' | 'startingCoins' | 'powerUps'
+    >;
   activeShowdown: ActiveShowdownView | null;
   showdownRevealStep: number;
   myTeamId: number | null;
@@ -240,6 +245,11 @@ const STATUS_SCREENS: {
         settings={settings}
         hasCarriedCoin={hasCarriedCoin}
       />
+    </div>
+  ),
+  power_up_overview: ({ settings, coins }) => (
+    <div className="mt-6">
+      <PowerUpOverviewContent settings={settings} coins={coins} />
     </div>
   ),
   round_overview: () => (

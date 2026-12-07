@@ -128,6 +128,41 @@ describe('getNextGameState — backward (PREVIOUS) transitions', () => {
     });
   });
 
+  it('steps back from the round overview and from round 0 intro onto the power-up overview when power-ups are offered', () => {
+    const context: GameContext = {
+      ...twoRoundsWithBreakAfterSecond,
+      showPowerUpOverview: true,
+    };
+    const roundIntro: GameProgress = { ...lobby, status: 'round_intro' };
+    expect(getNextGameState(roundIntro, 'PREVIOUS', context).status).toBe(
+      'power_up_overview',
+    );
+    const roundOverview: GameProgress = { ...lobby, status: 'round_overview' };
+    expect(
+      getNextGameState(roundOverview, 'PREVIOUS', {
+        ...context,
+        showRoundOverview: true,
+      }),
+    ).toMatchObject({ status: 'power_up_overview', roundIndex: 0 });
+  });
+
+  it('steps back from the power-up overview to the rules screen', () => {
+    const powerUps: GameProgress = { ...lobby, status: 'power_up_overview' };
+    const next = getNextGameState(powerUps, 'PREVIOUS', {
+      ...twoRoundsWithBreakAfterSecond,
+      showPowerUpOverview: true,
+    });
+    expect(next).toEqual({
+      status: 'rules',
+      roundIndex: 0,
+      questionIndex: 0,
+      isLeaderboardVisible: false,
+      isJoinOverlayVisible: false,
+      revealIndex: 0,
+      furthestOpenIndex: 0,
+    });
+  });
+
   it('steps back from the joker pick to round_overview', () => {
     const jokerPick: GameProgress = { ...lobby, status: 'joker_pick' };
     const context: GameContext = {

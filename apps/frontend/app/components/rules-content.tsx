@@ -20,7 +20,7 @@ export type RulesSettings = Pick<
   | 'extraPlayerPenaltyPoints'
   | 'jokersEnabled'
 > &
-  Partial<Pick<SessionSettings, 'powerUpsEnabled' | 'startingCoins'>>;
+  Partial<Pick<SessionSettings, 'powerUpsEnabled'>>;
 
 const JOKER_RULE =
   "Joker: pick one round to score double. You'll choose after the round overview.";
@@ -112,7 +112,6 @@ export function RulesContent({
     extraPlayerPenaltyPoints,
     jokersEnabled,
     powerUpsEnabled,
-    startingCoins = 0,
   } = settings;
   const bonusRules = BONUS_CATEGORIES.filter(
     (category) =>
@@ -138,13 +137,8 @@ export function RulesContent({
     ...(jokersEnabled && quizStructure?.hasJokerPick !== false
       ? [JOKER_RULE]
       : []),
-    ...(powerUpsEnabled
-      ? [
-          `Power-ups are on: you start with ${startingCoins} ${pluralize(startingCoins, 'coin')}. If your team rated all rounds of the last pub quiz, you get ${CARRIED_COINS} bonus coins. Earn more with shots and selfies.`,
-        ]
-      : hasCarriedCoin
-        ? [CARRIED_COIN_RULE]
-        : []),
+    // With power-ups on, the coins line is on the power-up overview instead.
+    ...(!powerUpsEnabled && hasCarriedCoin ? [CARRIED_COIN_RULE] : []),
   ];
 
   return (

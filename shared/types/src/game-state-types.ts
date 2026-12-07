@@ -1,6 +1,7 @@
 export type GameStatus =
   | 'lobby'
   | 'rules'
+  | 'power_up_overview'
   | 'round_overview'
   | 'joker_pick'
   | 'round_intro'
@@ -55,6 +56,12 @@ export interface GameContext {
    * (today's direct rules -> round_intro jump).
    */
   showRoundOverview?: boolean;
+  /**
+   * Whether ADVANCE from 'rules' first stops on a 'power_up_overview' screen
+   * (every power-up the session offers): power-ups on with at least one
+   * offered. Optional; undefined behaves as false.
+   */
+  showPowerUpOverview?: boolean;
   /**
    * Whether ADVANCE from 'round_overview' stops on a 'joker_pick' screen
    * (every team picks its joker round) before round 0's own 'round_intro' —

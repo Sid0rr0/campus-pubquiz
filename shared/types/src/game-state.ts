@@ -14,6 +14,7 @@ import {
   previousFromReveal,
   previousFromRevealIntro,
   previousFromRoundIntro,
+  statusBeforeRoundOverview,
 } from './game-state-backward-transitions';
 import {
   getBlockPositionForQuestion,
@@ -221,6 +222,15 @@ function advanceFromRules(
   progress: GameProgress,
   context: GameContext,
 ): GameProgress {
+  return context.showPowerUpOverview
+    ? toQuizStart(progress, 'power_up_overview')
+    : advancePastPowerUpOverview(progress, context);
+}
+
+function advancePastPowerUpOverview(
+  progress: GameProgress,
+  context: GameContext,
+): GameProgress {
   return toQuizStart(
     progress,
     context.showRoundOverview ? 'round_overview' : 'round_intro',
@@ -285,6 +295,7 @@ function advanceFromLocking(
 
 const ADVANCE_FROM: Partial<Record<GameStatus, Transition>> = {
   rules: advanceFromRules,
+  power_up_overview: advancePastPowerUpOverview,
   round_overview: advanceFromRoundOverview,
   joker_pick: (progress) => toQuizStart(progress, 'round_intro'),
   round_intro: advanceFromRoundIntro,
@@ -313,9 +324,15 @@ const ADVANCE_FROM: Partial<Record<GameStatus, Transition>> = {
 const PREVIOUS_FROM: Partial<Record<GameStatus, Transition>> = {
   // Undoes START_QUIZ: no question has opened yet, so nothing is lost.
   rules: (progress) => toQuizStart(progress, 'lobby'),
-  round_overview: (progress) => ({
+  power_up_overview: (progress) => ({
     ...progress,
     status: 'rules',
+    questionIndex: 0,
+    revealIndex: 0,
+  }),
+  round_overview: (progress, context) => ({
+    ...progress,
+    status: statusBeforeRoundOverview(context),
     questionIndex: 0,
     revealIndex: 0,
   }),

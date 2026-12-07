@@ -65,6 +65,35 @@ describe('getNextGameState — forward (ADVANCE) transitions', () => {
     });
   });
 
+  it('shows the power-up overview between the rules and the round overview when power-ups are offered', () => {
+    const context: GameContext = {
+      ...twoRoundsWithBreakAfterSecond,
+      showPowerUpOverview: true,
+      showRoundOverview: true,
+    };
+    const rules: GameProgress = { ...lobby, status: 'rules' };
+    const overview = getNextGameState(rules, 'ADVANCE', context);
+    expect(overview).toMatchObject({
+      status: 'power_up_overview',
+      roundIndex: 0,
+      questionIndex: 0,
+    });
+    expect(getNextGameState(overview, 'ADVANCE', context).status).toBe(
+      'round_overview',
+    );
+  });
+
+  it("goes from the power-up overview straight to round 0's intro with the round overview off", () => {
+    const powerUps: GameProgress = { ...lobby, status: 'power_up_overview' };
+    const context: GameContext = {
+      ...twoRoundsWithBreakAfterSecond,
+      showPowerUpOverview: true,
+    };
+    expect(getNextGameState(powerUps, 'ADVANCE', context).status).toBe(
+      'round_intro',
+    );
+  });
+
   it("shows round 0's intro card when advancing past round_overview", () => {
     const roundOverview: GameProgress = { ...lobby, status: 'round_overview' };
     const context: GameContext = {

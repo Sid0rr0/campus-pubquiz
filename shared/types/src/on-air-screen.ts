@@ -23,6 +23,7 @@ import type { ActiveShowdownView } from './showdown';
 export type OnAirScreen =
   | { kind: 'lobby' }
   | { kind: 'rules' }
+  | { kind: 'power_up_overview' }
   | { kind: 'round_overview' }
   | { kind: 'joker_pick' }
   | { kind: 'round_title'; roundIndex: number }
@@ -286,7 +287,7 @@ export function describeOnAirScreen(input: OnAirInput): OnAirDescription {
   };
 }
 
-const PRE_QUIZ_SCREENS = 4;
+const PRE_QUIZ_SCREENS = 5;
 const ROUND_SPAN = 1_000;
 const REGION_SPAN = 10_000;
 /** Regions of one question's slot, in the order the quiz walks them. */
@@ -310,8 +311,9 @@ function walkStep(revealIndex: number, isCardOnAir: boolean): number {
 const PRE_QUIZ_POSITION: Partial<Record<GameStatus, number>> = {
   lobby: 0,
   rules: 1,
-  round_overview: 2,
-  joker_pick: 3,
+  power_up_overview: 2,
+  round_overview: 3,
+  joker_pick: 4,
   ended: ENDED_POSITION,
 };
 
@@ -448,6 +450,7 @@ export type PhoneScreen =
   | { kind: 'block'; mode: BlockMode; onScreenQuestionId: number | null }
   | { kind: 'lobby' }
   | { kind: 'rules' }
+  | { kind: 'power_up_overview' }
   | { kind: 'round_overview' }
   /** The joker pick: `isOpen` while teams may still choose, false once it has closed (the phone then shows the result). */
   | { kind: 'joker_pick'; isOpen: boolean }
@@ -537,11 +540,12 @@ function getPhoneScreen(input: PlayersScreenInput): PhoneScreen {
 
 type PassThroughScreen = Extract<
   OnAirScreen,
-  { kind: 'lobby' | 'rules' | 'round_overview' | 'ended' }
+  { kind: 'lobby' | 'rules' | 'power_up_overview' | 'round_overview' | 'ended' }
 >;
 const PASS_THROUGH_KINDS: ReadonlySet<OnAirScreen['kind']> = new Set([
   'lobby',
   'rules',
+  'power_up_overview',
   'round_overview',
   'ended',
 ]);

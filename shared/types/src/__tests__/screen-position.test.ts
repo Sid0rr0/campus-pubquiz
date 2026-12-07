@@ -18,6 +18,7 @@ import { lobby } from './game-state-fixtures';
 
 /** A block spanning two rounds, a plain block, a quickfire round, and a last block; with the round overview on. */
 const seededQuiz: GameContext = {
+  showPowerUpOverview: true,
   showRoundOverview: true,
   jokersEnabled: true,
   rounds: [
@@ -151,6 +152,7 @@ describe('screenPositionOf', () => {
       new Set([
         'lobby',
         'rules',
+        'power_up_overview',
         'round_overview',
         'joker_pick',
         'round_intro',

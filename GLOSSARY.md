@@ -183,7 +183,7 @@ A saved quiz's display screens, stepped through by staff without a session, to c
 _Avoid_: rehearsal, test session, dry run
 
 **Phone screen**:
-The screen a team's phone shows, named by the server in the players view as a `phoneScreen` with a kind (`leaderboard`, `block`, `lobby`, `rules`, `round_overview`, `joker_pick`, `round_title`, `ended`, `showdown_guessing`, `showdown_reveal`). `/play` draws by that kind rather than working it out from the game state. The `block` kind is the block browser, shown while the block is answerable and through break and reveal, and carries its mode (`answering` while the block is answerable, `locked` in break and break review, `revealing` from the reveal intro through reveal) and the question the big screen is revealing; the block browser draws from the mode alone. It does not say which team a phone belongs to: on `showdown_guessing` the phone picks the guess form or the "Tiebreaker in progress" message from its own team id.
+The screen a team's phone shows, named by the server in the players view as a `phoneScreen` with a kind (`leaderboard`, `block`, `lobby`, `rules`, `power_up_overview`, `round_overview`, `joker_pick`, `round_title`, `ended`, `showdown_guessing`, `showdown_reveal`). `/play` draws by that kind rather than working it out from the game state. The `block` kind is the block browser, shown while the block is answerable and through break and reveal, and carries its mode (`answering` while the block is answerable, `locked` in break and break review, `revealing` from the reveal intro through reveal) and the question the big screen is revealing; the block browser draws from the mode alone. It does not say which team a phone belongs to: on `showdown_guessing` the phone picks the guess form or the "Tiebreaker in progress" message from its own team id.
 
 **Reveal kind**:
 How the screens reveal a revealed question: `answer` (the question with its correct answer, laid out by its answer kind), `closest_guess` (the step-by-step closest-guess reveal) or `closest_guess_pending` (display and players views: a `closest_guess` question whose answer step isn't on air yet, so no answer). Decided once by the Screen projection from the question type registry.
@@ -240,6 +240,10 @@ _Avoid_: lifeline, boost, cheat
 **Power-up offer**:
 What a team can buy right now and, for each power-up it can't, why not: bought now, held back only by coins or Ask the room's readiness, or not available now. One shared module answers it for both the phone's power-ups list and the server's refusal of a buy, so the two never disagree. It covers the question power-ups and the extra joker.
 _Avoid_: shop, power-up rules
+
+**Power-up overview**:
+The screen after the rules that lists every power-up the session offers, with what it does and what it costs, plus how coins are started, carried and earned. The big screen and the phones both show it; a phone also shows its team's coins. It appears only in a session played with power-ups that offers at least one, and Advance and Previous skip it otherwise. It is the `power_up_overview` status.
+_Avoid_: power-ups slide, shop
 
 **Coin**:
 What a team spends on power-ups. Coins are never points: they count towards no score, placing or league. A team starts a session played with power-ups with the session's starting coins, plus any carried coins, and earns more from coin awards; coins left at the end of the session are lost. A team's coins never go below zero. A team's balance comes from the **Coin ledger**.
@@ -403,7 +407,7 @@ The game is always in exactly one status, but most of the app only needs a yes/n
 One block, in order:
 
 ```text
-lobby → rules → round_overview
+lobby → rules → power_up_overview (only with power-ups offered) → round_overview
   → joker_pick (only with Jokers on)
   → round_intro → question_open … → locking        ← answering
   → answers_intro → answers (only with Early answer reveal)  ← revealing, not graded
@@ -419,7 +423,7 @@ lobby → rules → round_overview
 - **revealing** — are correct answers being shown? (answers_intro, answers, reveal_intro, reveal)
 - **block started** — do the current block's questions exist for teams yet? (answering plus graded)
 
-`joker_pick`, like `lobby`, `rules` and `round_overview`, is in no group: it comes before any block exists.
+`joker_pick`, like `lobby`, `rules`, `power_up_overview` and `round_overview`, is in no group: it comes before any block exists.
 
 ## Moving through the quiz
 

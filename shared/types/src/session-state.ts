@@ -1,4 +1,5 @@
 import { playsJokers } from './doubled-rounds';
+import { offeredPowerUps } from './power-ups';
 import type { ScoringRecords } from './scoring-records';
 import type { GameContext, GameProgress } from './game-state-types';
 import type { TeamJoker } from './joker';
@@ -292,6 +293,8 @@ export function getGameContext(session: SessionState): GameContext {
       quickfire: round.quickfire ?? false,
     })),
     showRoundOverview: session.seededGame.settings.showRoundOverview,
+    showPowerUpOverview:
+      offeredPowerUps(session.seededGame.settings).length > 0,
     jokersEnabled: playsJokers(session.seededGame),
     autoplayMedia: session.seededGame.settings.autoplayMedia,
     earlyAnswerReveal: session.seededGame.settings.earlyAnswerReveal,

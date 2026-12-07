@@ -12,7 +12,13 @@ import {
   illegal,
   type GameContext,
   type GameProgress,
+  type GameStatus,
 } from './game-state-types';
+
+/** What came before the round overview: the power-up overview when shown, else the rules. */
+export function statusBeforeRoundOverview(context: GameContext): GameStatus {
+  return context.showPowerUpOverview ? 'power_up_overview' : 'rules';
+}
 
 /**
  * Steps back to the previous question, or — at a round's first question —
@@ -45,7 +51,8 @@ export function previousFromQuestionOpen(
 
 /**
  * Steps back from a round's intro card to whatever preceded it: the rules
- * screen (or round_overview, when context.showRoundOverview; or the joker
+ * screen (or the power-up overview when shown; or round_overview, when
+ * context.showRoundOverview; or the joker
  * pick, reopened, when context.jokersEnabled) before round 0,
  * the previous round's last question if it ran in the same open block (no
  * break, and not quickfire — a quickfire round's questions are never
@@ -63,7 +70,7 @@ export function previousFromRoundIntro(
         ? 'joker_pick'
         : context.showRoundOverview
           ? 'round_overview'
-          : 'rules',
+          : statusBeforeRoundOverview(context),
       questionIndex: 0,
       revealIndex: 0,
     };

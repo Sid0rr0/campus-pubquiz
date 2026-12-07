@@ -50,6 +50,25 @@ function session(progress: Partial<GameProgress>): SessionState {
 }
 
 describe('describeScreen — the words for the screen on air', () => {
+  it('lists every offered power-up on the power-up overview', () => {
+    const offered = session({ status: 'power_up_overview' });
+    offered.seededGame.settings = {
+      ...DEFAULT_SESSION_SETTINGS,
+      powerUpsEnabled: true,
+      powerUps: {
+        ...DEFAULT_SESSION_SETTINGS.powerUps,
+        first_letter: { cost: 2, maxUses: 0 },
+        letter_count: { cost: 1, maxUses: 0 },
+        pin_one: { cost: 2, maxUses: 0 },
+        wider_margin: { cost: 2, maxUses: 0 },
+      },
+    };
+    expect(describeScreen(offered)).toEqual({
+      heading: 'Power-ups',
+      body: '50/50 · Ask the room · Extra joker',
+    });
+  });
+
   it('lists every round title on the round overview', () => {
     expect(describeScreen(session({ status: 'round_overview' }))).toEqual({
       heading: 'Round overview',

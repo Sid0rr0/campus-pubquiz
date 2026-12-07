@@ -12,6 +12,7 @@ import { GuideContent } from '@/app/guide/guide-content';
 const STATUS_NAMES: GameStatus[] = [
   'lobby',
   'rules',
+  'power_up_overview',
   'round_overview',
   'round_intro',
   'question_open',

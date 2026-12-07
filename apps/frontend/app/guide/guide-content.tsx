@@ -51,8 +51,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     title: 'Starting a session',
     paragraphs: [
-      'Set rules, bonus categories and leagues in Session Settings (lobby), then press Start Quiz.',
-      'Advance shows the rules, the round overview, then the first round title card; Previous on the rules returns to the lobby.',
+      'Set rules, bonus categories and leagues in Session Settings (lobby), then Start Quiz.',
+      "Advance shows the rules, power-ups (if on), the round overview, then round 1's title card; Previous on the rules returns to the lobby.",
     ],
   },
   {

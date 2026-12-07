@@ -114,6 +114,7 @@ export function drawJoker(
 const STATUSES_BEFORE_JOKER_PICK: readonly GameStatus[] = [
   'lobby',
   'rules',
+  'power_up_overview',
   'round_overview',
 ];
 

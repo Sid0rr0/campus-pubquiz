@@ -38,7 +38,10 @@ function getAdvanceSlotLabel(
   if (progressStatus === 'rules') {
     return 'Begin Quiz';
   }
-  if (progressStatus === 'round_overview') {
+  if (
+    progressStatus === 'power_up_overview' ||
+    progressStatus === 'round_overview'
+  ) {
     return 'Continue';
   }
   if (progressStatus === 'joker_pick') {

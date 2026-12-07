@@ -10,6 +10,7 @@ import {
   extraJokerRoundId,
   fiftyFiftyLeaveCount,
   isPinOffPlace,
+  offeredPowerUps,
   optionsAfterPurchases,
   POWER_UP_LABELS,
   powerUpApplies,
@@ -36,6 +37,22 @@ describe('defaultPowerUpSettings', () => {
     expect(DEFAULT_SESSION_SETTINGS.powerUps).toEqual(
       defaultPowerUpSettings(false),
     );
+  });
+});
+
+describe('offeredPowerUps', () => {
+  it('lists the power-ups with uses left in table order, extra joker included, and none with power-ups off', () => {
+    const powerUps = defaultPowerUpSettings(true);
+    powerUps.fifty_fifty.maxUses = 0;
+    powerUps.ask_the_room.maxUses = 0;
+    expect(offeredPowerUps({ powerUpsEnabled: true, powerUps })).toEqual([
+      'first_letter',
+      'letter_count',
+      'pin_one',
+      'wider_margin',
+      'extra_joker',
+    ]);
+    expect(offeredPowerUps({ powerUpsEnabled: false, powerUps })).toEqual([]);
   });
 });
 

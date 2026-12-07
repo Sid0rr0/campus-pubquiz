@@ -18,6 +18,7 @@ import {
 } from '@/app/components/closest-guess-reveal-screen';
 import { Leaderboard } from '@/app/components/leaderboard';
 import { SideBar } from '@/app/components/side-bar';
+import { PowerUpOverviewContent } from '@/app/components/power-up-overview-content';
 import { RulesContent } from '@/app/components/rules-content';
 import { BreakIntroScreen } from '@/app/display/break-intro-screen';
 import { BreakReviewScreen } from '@/app/display/break-review-screen';
@@ -148,6 +149,16 @@ function RulesView({
   );
 }
 
+function PowerUpOverviewView({
+  settings,
+}: ScreenViewProps<'power_up_overview'>): ReactNode {
+  return (
+    <div className="flex flex-1 items-center justify-center px-16 py-10">
+      <PowerUpOverviewContent settings={settings} />
+    </div>
+  );
+}
+
 function JokerPickView({
   screen,
   live,
@@ -260,6 +271,7 @@ const SCREEN_VIEWS: {
   lobby: LobbyScreen,
   join_overlay: JoinOverlayScreen,
   rules: RulesView,
+  power_up_overview: PowerUpOverviewView,
   round_overview: RoundOverviewScreen,
   joker_pick: JokerPickView,
   round_title: RoundTitleView,

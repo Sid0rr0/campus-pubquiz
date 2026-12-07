@@ -88,6 +88,7 @@ export function createAnswerer(
 export const HEADING_BY_SCREEN: Record<OnAirScreen['kind'], RegExp> = {
   lobby: /^Lobby$/,
   rules: /^Rules$/,
+  power_up_overview: /^Power-ups$/,
   round_overview: /^Round overview$/,
   joker_pick: /^Joker pick$/,
   round_title: /^Round \d+ title$/,

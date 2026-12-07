@@ -78,14 +78,47 @@ describe('DisplayPage — rules and round intro', () => {
     },
   );
 
-  it('highlights the coin amounts in the power-ups rules', () => {
+  it('lists the offered power-ups with cost and use limit on the power-up overview, coins first', () => {
     mockUseGame.mockReturnValue({
       snapshot: roomView(SOCKET_ROOMS.DISPLAY, {
         settings: {
           powerUpsEnabled: true,
           startingCoins: 2,
-          enabledBonusCategories: ['shot'],
+          powerUps: {
+            ...DEFAULT_SESSION_SETTINGS.powerUps,
+            fifty_fifty: { cost: 2, maxUses: 2 },
+            first_letter: { cost: 2, maxUses: 0 },
+            extra_joker: { cost: 6, maxUses: 1 },
+          },
         },
+        progress: { status: 'power_up_overview' },
+      }),
+      connectionError: null,
+      sendAction: vi.fn(),
+    });
+    render(<DisplayPage />);
+
+    expect(screen.getByText(/if your team rated/i).textContent).toBe(
+      'You start with 2 coins. If your team rated all rounds of the last pub quiz, you get 2 bonus coins. Earn more with shots and selfies.',
+    );
+    const fiftyFifty = screen.getByRole('listitem', { name: /50\/50/ });
+    expect(fiftyFifty).toHaveTextContent(
+      '50/50 · 2 coins · up to 2×Removes half the options, never the right one.',
+    );
+    expect(
+      screen.getByRole('listitem', { name: /extra joker/i }),
+    ).toHaveTextContent(
+      'Extra joker · 6 coinsDoubles the next round, if bought before its intro.',
+    );
+    expect(
+      screen.queryByRole('listitem', { name: /first letter/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('leaves the coins line off the rules screen, now on the power-up overview', () => {
+    mockUseGame.mockReturnValue({
+      snapshot: roomView(SOCKET_ROOMS.DISPLAY, {
+        settings: { powerUpsEnabled: true, startingCoins: 2 },
         progress: { status: 'rules' },
       }),
       connectionError: null,
@@ -93,40 +126,8 @@ describe('DisplayPage — rules and round intro', () => {
     });
     render(<DisplayPage />);
 
-    expect(screen.getByText('2 coins').tagName).toBe('STRONG');
-    expect(screen.getByText('1 point + 2 coins').tagName).toBe('STRONG');
+    expect(screen.queryByText(/you start with/i)).not.toBeInTheDocument();
   });
-
-  it.each([
-    [
-      true,
-      2,
-      'Power-ups are on: you start with 2 coins. If your team rated all rounds of the last pub quiz, you get 2 bonus coins. Earn more with shots and selfies.',
-    ],
-    [
-      true,
-      1,
-      'Power-ups are on: you start with 1 coin. If your team rated all rounds of the last pub quiz, you get 2 bonus coins. Earn more with shots and selfies.',
-    ],
-    [false, 2, null],
-  ])(
-    'with power-ups %s and %s starting coins the rules screen shows %s',
-    (powerUpsEnabled, startingCoins, line) => {
-      mockUseGame.mockReturnValue({
-        snapshot: roomView(SOCKET_ROOMS.DISPLAY, {
-          settings: { powerUpsEnabled, startingCoins },
-          progress: { status: 'rules' },
-        }),
-        connectionError: null,
-        sendAction: vi.fn(),
-      });
-      render(<DisplayPage />);
-
-      expect(screen.queryByText(/power-ups are on/i)?.textContent ?? null).toBe(
-        line,
-      );
-    },
-  );
 
   it.each([
     [false, true],

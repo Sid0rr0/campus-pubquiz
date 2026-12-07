@@ -32,6 +32,7 @@ export type DisplayScreen =
   /** `sideCounts`: with Versus on, the teams on each side in side order. */
   | { kind: 'lobby'; sideCounts?: SideCount[] }
   | { kind: 'rules' }
+  | { kind: 'power_up_overview' }
   | { kind: 'round_overview' }
   /** Every round of the quiz, the pick's deadline and the ids of the teams that have picked; never which round any team picked. */
   | {
@@ -266,6 +267,7 @@ function showdownScreen({ snapshot }: DisplayScreenInput): DisplayScreen {
 const SCREEN_BUILDERS: ScreenBuilders = {
   lobby: lobbyScreen,
   rules: () => ({ kind: 'rules' }),
+  power_up_overview: () => ({ kind: 'power_up_overview' }),
   round_overview: () => ({ kind: 'round_overview' }),
   join_overlay: () => ({ kind: 'join_overlay' }),
   joker_pick: jokerPickScreen,

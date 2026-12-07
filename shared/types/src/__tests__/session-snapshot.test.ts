@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_SESSION_SETTINGS,
+  type SessionSettings,
+} from '../session-settings';
 import type { ScoringAnswer } from '../fun-facts';
 import type { LeaderboardEntry } from '../room-views';
 import {
@@ -454,6 +458,24 @@ describe('Not-doubled rounds', () => {
     expect(
       buildAdminFields(session).settableJokerRounds.map((r) => r.roundId),
     ).toEqual([10, 30]);
+  });
+
+  it('shows the power-up overview only with power-ups on and at least one offered', () => {
+    const contextWith = (settings: Partial<SessionSettings>) =>
+      getGameContext(sessionOver(rounds, progressAt('rules'), settings))
+        .showPowerUpOverview;
+    const noneOffered = Object.fromEntries(
+      Object.keys(DEFAULT_SESSION_SETTINGS.powerUps).map((id) => [
+        id,
+        { cost: 2, maxUses: 0 },
+      ]),
+    ) as SessionSettings['powerUps'];
+
+    expect(contextWith({ powerUpsEnabled: true })).toBe(true);
+    expect(contextWith({ powerUpsEnabled: false })).toBe(false);
+    expect(contextWith({ powerUpsEnabled: true, powerUps: noneOffered })).toBe(
+      false,
+    );
   });
 
   it('plays without a joker pick when every round has a Clue question', () => {

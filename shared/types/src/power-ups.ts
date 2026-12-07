@@ -49,6 +49,16 @@ export const POWER_UP_LABELS: Record<PowerUpId, string> = {
   extra_joker: 'Extra joker',
 };
 
+/** The power-ups a session offers, in table order: none with power-ups off, else every one with uses. */
+export function offeredPowerUps(settings: {
+  powerUpsEnabled: boolean;
+  powerUps: PowerUpSettings;
+}): PowerUpId[] {
+  return settings.powerUpsEnabled
+    ? POWER_UP_IDS.filter((id) => settings.powerUps[id].maxUses > 0)
+    : [];
+}
+
 export const DEFAULT_STARTING_COINS = 2;
 
 /** The coins a shot or selfie bonus award brings with it. */
@@ -198,17 +208,19 @@ const BEFORE_FIRST_INTRO: readonly string[] = [
   // Stryker disable next-line StringLiteral: extraJokerRoundId returns null for the lobby before this list is read
   'lobby',
   'rules',
+  'power_up_overview',
   'round_overview',
   'joker_pick',
 ];
 
-/** The title a phone may be told for a round it can double: the real one once the round overview is on air, "" before that (lobby, rules) and with the overview off, so a team never learns a topic it was not shown. */
+/** The title a phone may be told for a round it can double: the real one once the round overview is on air, "" before that (lobby, rules, power-up overview) and with the overview off, so a team never learns a topic it was not shown. */
 export function visibleRoundTitle(
   settings: { showRoundOverview: boolean },
   status: GameStatus,
   title: string,
 ): string {
-  return settings.showRoundOverview && !['lobby', 'rules'].includes(status)
+  return settings.showRoundOverview &&
+    !['lobby', 'rules', 'power_up_overview'].includes(status)
     ? title
     : '';
 }

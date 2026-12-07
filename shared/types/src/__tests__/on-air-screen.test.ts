@@ -157,15 +157,18 @@ describe('describeOnAirScreen screen and key', () => {
     return { screen, screenKey };
   }
 
-  it.each(['lobby', 'rules', 'round_overview', 'joker_pick'] as const)(
-    'names %s as itself, keyed by its status',
-    (status) => {
-      expect(describeAt(status)).toEqual({
-        screen: { kind: status },
-        screenKey: status,
-      });
-    },
-  );
+  it.each([
+    'lobby',
+    'rules',
+    'power_up_overview',
+    'round_overview',
+    'joker_pick',
+  ] as const)('names %s as itself, keyed by its status', (status) => {
+    expect(describeAt(status)).toEqual({
+      screen: { kind: status },
+      screenKey: status,
+    });
+  });
 
   it('names the round title card and keys it by round', () => {
     expect(describeAt('round_intro', { roundIndex: 2 })).toEqual({
@@ -376,9 +379,9 @@ describe('screenPositionOf slots', () => {
     const locking = screenPositionOf(at('locking', { questionIndex: 1 }));
     const review = screenPositionOf(at('break', { questionIndex: 1 }));
 
-    expect(open).toBe(70_004);
-    expect(locking).toBe(80_004);
-    expect(review).toBe(90_005);
+    expect(open).toBe(70_005);
+    expect(locking).toBe(80_005);
+    expect(review).toBe(90_006);
   });
 });
 
@@ -530,7 +533,7 @@ describe('describePlayersScreen', () => {
     });
   });
 
-  it.each(['lobby', 'rules', 'round_overview'] as const)(
+  it.each(['lobby', 'rules', 'power_up_overview', 'round_overview'] as const)(
     'names %s as itself',
     (status) => {
       expect(phoneAt(status)).toEqual({ kind: status });

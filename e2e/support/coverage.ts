@@ -13,6 +13,7 @@ import { test } from '@playwright/test';
 export const STATUSES = [
   'lobby',
   'rules',
+  'power_up_overview',
   'round_overview',
   'joker_pick',
   'round_intro',

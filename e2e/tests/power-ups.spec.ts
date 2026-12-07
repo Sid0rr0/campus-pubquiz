@@ -84,6 +84,7 @@ ask(
     ];
     const buyer = await joinPhone('Team D');
     await control.startQuiz();
+    await control.advance('power_up_overview');
     await control.advance('round_intro');
     await control.advance('question_open');
     await buyer.expectQuestion(multipleChoice.prompt);
@@ -131,6 +132,7 @@ coinAwardTest(
     const phone = await joinPhone('Team A');
     await control.expectTeams([phone.teamName]);
     await control.startQuiz();
+    await control.advance('power_up_overview');
     await control.advance('round_intro');
     await control.advance('question_open');
     await expectCoins(phone, 0);
@@ -164,6 +166,7 @@ questionPowerUpsTest(
   async ({ control, display, joinPhone }) => {
     const phone = await joinPhone('Team A');
     await control.startQuiz();
+    await control.advance('power_up_overview');
     await control.advance('round_intro');
 
     // 1. 50/50 removes two options and never the right one.
@@ -324,6 +327,12 @@ named(
   async ({ control, display, joinPhone }) => {
     const phone = await joinPhone('Team A');
     await control.startQuiz();
+    await control.advance('power_up_overview');
+    await display.expectText('Extra joker · 6 coins');
+    await phone.expectText('You have 6 coins');
+    await snap(display, 'power_up_overview');
+    await snap(phone, 'power_up_overview');
+    await snap(control, 'power_up_overview');
     await control.advance('round_overview');
 
     // 1. The offer names the next round and its price; buying takes all the coins.
@@ -454,6 +463,7 @@ limitsTest(
 
     await control.startQuiz();
     await snap(phone, 'rules');
+    await control.advance('power_up_overview');
     await control.advance('round_intro');
     await control.advance('question_open');
     await phone.expectQuestion(multipleChoice.prompt);

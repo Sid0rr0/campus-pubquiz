@@ -6,6 +6,8 @@ import {
   getQuizStructureSummary,
   getHostOnlyText,
   nextPressAction,
+  offeredPowerUps,
+  POWER_UP_LABELS,
   type OnAirScreen,
   type PresenterContextPayload,
   type PreviewedMove,
@@ -125,6 +127,12 @@ function revealText(
 const SCREEN_TEXTS: ScreenTexts = {
   lobby: () => ({ heading: 'Lobby', body: 'Teams joining' }),
   rules: () => ({ heading: 'Rules' }),
+  power_up_overview: ({ seededGame }) => ({
+    heading: 'Power-ups',
+    body: offeredPowerUps(seededGame.settings)
+      .map((id) => POWER_UP_LABELS[id])
+      .join(' · '),
+  }),
   round_overview: ({ seededGame }) => ({
     heading: 'Round overview',
     body: seededGame.rounds.map((round) => round.title).join(' · '),

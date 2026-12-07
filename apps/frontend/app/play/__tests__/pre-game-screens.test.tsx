@@ -56,6 +56,32 @@ describe('PlayPage — pre-game screens', () => {
     expect(screen.getByText(/no cheating/i)).toBeInTheDocument();
   });
 
+  it("shows the power-up overview with the team's own coins", () => {
+    window.localStorage.setItem('campus-pubquiz-team-name', 'The Quizzards');
+    mockUseTeamLink.mockReturnValue(
+      teamLinkResult({
+        session: {
+          progress: { status: 'power_up_overview' },
+          settings: { powerUpsEnabled: true, startingCoins: 2 },
+        },
+        join: {
+          team: {
+            teamId: 'team-1',
+            teamName: 'The Quizzards',
+            teamToken: 'token-1',
+            coins: 4,
+          },
+        },
+      }),
+    );
+    renderWithQuery(<PlayPage />);
+
+    expect(screen.getByText('You have 4 coins')).toBeInTheDocument();
+    expect(
+      screen.getByRole('listitem', { name: /ask the room/i }),
+    ).toBeInTheDocument();
+  });
+
   it('shows the session-specific rules instead of the hardcoded defaults', () => {
     window.localStorage.setItem('campus-pubquiz-team-name', 'The Quizzards');
     mockUseTeamLink.mockReturnValue(
