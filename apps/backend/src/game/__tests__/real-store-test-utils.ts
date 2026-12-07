@@ -723,8 +723,19 @@ export function setupRealStoreGatewayTest(): RealStoreHarness {
     const openFirstQuestion = async (admin: MockSocket) => {
       const adminSocket = asSocket(admin);
       await gateway.handleAdminAction(adminSocket, { action: 'START_QUIZ' });
-      await gateway.handleAdminAction(adminSocket, { action: 'ADVANCE' }); // -> round_intro
-      await gateway.handleAdminAction(adminSocket, { action: 'ADVANCE' }); // -> first question
+      // Past the rules, the power-up overview (when power-ups are offered) and the round intro.
+      for (let step = 0; step < 5; step++) {
+        if (
+          moduleRef
+            .get(SessionWrite)
+            .read(adminSocket.data.joinCode ?? quiz.joinCode).progress
+            .status === 'question_open'
+        ) {
+          return;
+        }
+        await gateway.handleAdminAction(adminSocket, { action: 'ADVANCE' });
+      }
+      throw new Error('openFirstQuestion never reached question_open');
     };
 
     let actingAdmin: MockSocket | undefined;

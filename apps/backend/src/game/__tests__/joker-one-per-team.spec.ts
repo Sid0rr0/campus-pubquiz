@@ -15,6 +15,7 @@ import {
   type JoinedTeam,
   type QuizRoundSpec,
   type RealStoreGateway,
+  advanceUntil,
 } from '@/game/__tests__/real-store-test-utils';
 
 const THREE_ROUNDS: QuizRoundSpec[] = [1, 2, 3].map((number) => ({
@@ -46,7 +47,7 @@ describe('GameGateway — every team keeps exactly one joker', () => {
   /** Starts the quiz and advances to the joker pick. */
   async function openPick(game: RealStoreGateway) {
     await game.act('START_QUIZ');
-    await game.act('ADVANCE'); // -> round_overview
+    await advanceUntil(game, 'round_overview'); // past the power-up overview when offered
     return game.act('ADVANCE'); // -> joker_pick
   }
 
@@ -116,7 +117,7 @@ describe('GameGateway — every team keeps exactly one joker', () => {
       await game.joinTeam('Charlie');
 
       expect((await adminJokers(game)).Charlie).toBeNull();
-      await game.act('ADVANCE'); // -> round_overview
+      await advanceUntil(game, 'round_overview'); // past the power-up overview when offered
       await game.act('ADVANCE'); // -> joker_pick
       await game.act('ADVANCE'); // closes the pick
       expect((await adminJokers(game)).Charlie).toEqual([

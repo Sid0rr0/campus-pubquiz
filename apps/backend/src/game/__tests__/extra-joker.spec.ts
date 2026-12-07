@@ -97,7 +97,7 @@ describe('GameGateway — buying an extra joker', () => {
     it('sends the round number and title with the round overview on air', async () => {
       const game = await night({ showRoundOverview: true });
       const [alpha] = game.teams;
-      await game.act('ADVANCE'); // rules -> round_overview
+      await advanceUntil(game, 'round_overview'); // past the power-up overview when offered
 
       await buy(game, alpha, 0);
 
@@ -206,7 +206,7 @@ describe('GameGateway — buying an extra joker', () => {
         jokersEnabled: true,
       });
       const [alpha] = game.teams;
-      await game.act('ADVANCE'); // -> round_overview
+      await advanceUntil(game, 'round_overview'); // past the power-up overview when offered
       await game.act('ADVANCE'); // -> joker_pick
       await game.gateway.handlePickJoker(asSocket(alpha.socket), {
         roundId: game.rounds[1].id,
@@ -300,7 +300,7 @@ describe('GameGateway — buying an extra joker', () => {
       });
       const [alpha] = game.teams;
       await buy(game, alpha, 0);
-      await game.act('ADVANCE'); // -> round_overview
+      await advanceUntil(game, 'round_overview'); // past the power-up overview when offered
       await game.act('ADVANCE'); // -> joker_pick
       return { game, alpha };
     }
@@ -347,7 +347,7 @@ describe('GameGateway — buying an extra joker', () => {
       });
       await game.act('START_QUIZ');
       await buy(game, game.teams[0], 0);
-      await game.act('ADVANCE'); // -> round_overview
+      await advanceUntil(game, 'round_overview'); // past the power-up overview when offered
       await game.act('ADVANCE'); // -> joker_pick
       await game.act('ADVANCE'); // the pick closes, Alpha is dealt a joker
 
