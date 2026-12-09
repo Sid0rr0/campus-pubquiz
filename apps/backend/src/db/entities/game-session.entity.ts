@@ -29,6 +29,7 @@ export class GameSession extends BaseEntity {
     | 'openedQuestionIds'
     | 'revealedQuickfireQuestionIds'
     | 'highestClueShown'
+    | 'questionOpenedAt'
     | 'closedAt';
 
   @ManyToOne(() => Quiz, { deleteRule: 'cascade' })
@@ -91,6 +92,10 @@ export class GameSession extends BaseEntity {
   /** Question id -> the highest clue shown for a Clue question — see SessionState.highestClueShown. */
   @Property({ type: 'json', default: '{}' })
   highestClueShown: Record<number, number> = {};
+
+  /** Question id -> epoch ms it first opened; see SessionState.questionOpenedAt. */
+  @Property({ type: 'json', default: '{}' })
+  questionOpenedAt: Record<number, number> = {};
 
   /** When an admin closed this session (see GameStateService.closeSession); null while open. Closed sessions are not reloaded on boot. */
   @Property({ type: 'timestamptz', nullable: true })

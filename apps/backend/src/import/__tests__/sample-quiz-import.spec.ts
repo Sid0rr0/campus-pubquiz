@@ -38,6 +38,15 @@ describe('sample-quiz-import.csv', () => {
     ]);
   });
 
+  it('marks only Music & Movies as a speed round', () => {
+    expect(
+      preview.rounds.map(({ title, speedRound }) => [title, speedRound]),
+    ).toEqual([
+      ['General Knowledge', undefined],
+      ['Music & Movies', true],
+    ]);
+  });
+
   it('covers every question type once or more', () => {
     const types = preview.rounds.flatMap((round) =>
       round.questions.map((question) => question.type),

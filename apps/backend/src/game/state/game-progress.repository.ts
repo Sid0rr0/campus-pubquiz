@@ -11,6 +11,7 @@ export type PersistedGameProgress = SavedPhaseTimer & {
   openedQuestionIds: number[];
   revealedQuickfireQuestionIds: number[];
   highestClueShown: Record<number, number>;
+  questionOpenedAt: Record<number, number>;
 };
 
 @Injectable()
@@ -40,6 +41,7 @@ export class GameProgressRepository {
     session.openedQuestionIds = data.openedQuestionIds;
     session.revealedQuickfireQuestionIds = data.revealedQuickfireQuestionIds;
     session.highestClueShown = data.highestClueShown;
+    session.questionOpenedAt = data.questionOpenedAt;
     await this.gameSessions.getEntityManager().flush();
   }
 
@@ -75,6 +77,7 @@ export class GameProgressRepository {
       openedQuestionIds: session.openedQuestionIds ?? [],
       revealedQuickfireQuestionIds: session.revealedQuickfireQuestionIds,
       highestClueShown: session.highestClueShown,
+      questionOpenedAt: session.questionOpenedAt,
     };
   }
 }

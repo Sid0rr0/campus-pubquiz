@@ -11,6 +11,10 @@ import { readQuestionPayload } from '@/db/question-payload';
 import { GameSessionTeam } from '@/db/entities/game-session-team.entity';
 import { GameSessionTeamRepository } from '@/db/repositories/game-session-team.repository';
 import { doubledRoundsQuery } from '@/standings/doubled-rounds-query';
+import {
+  COUNTED_ANSWER_POINTS_SQL,
+  speedBonusQuery,
+} from '@/standings/speed-bonus-query';
 import { DISPLAY_NAME_SQL } from '@/ended-sessions-read/session-display-name';
 
 type Knex = ReturnType<GameSessionTeamRepository['getKnex']>;
@@ -324,6 +328,11 @@ export class EndedSessionsRead {
 
     let answersQuery = knex('answers as a')
       .join('teams as t', 't.id', 'a.team_id')
+      .leftJoin(
+        speedBonusQuery(knex, { gameSessionIds: [gameSessionId] }).as('sb'),
+        'sb.answer_id',
+        'a.id',
+      )
       .where('a.game_session_id', gameSessionId);
     if (teamId !== undefined) {
       answersQuery = answersQuery.where('a.team_id', teamId);
@@ -333,7 +342,7 @@ export class EndedSessionsRead {
       'a.team_id as teamId',
       't.name as teamName',
       'a.verdict as verdict',
-      'a.points_awarded as pointsAwarded',
+      knex.raw(`${COUNTED_ANSWER_POINTS_SQL} as "pointsAwarded"`),
       'a.graded_at as gradedAt',
       'a.response_ms as responseMs',
       'a.value as value',

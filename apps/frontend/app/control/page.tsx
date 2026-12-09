@@ -115,6 +115,7 @@ function AdminPageContent() {
     connectionError,
     sendAction,
     gradeAnswer,
+    setSpeedBonus,
     kickTeam,
     setTeamPlayerCount,
     setTeamSide,
@@ -200,6 +201,7 @@ function AdminPageContent() {
             onSelect={detail.select}
             answerList={answerList}
             onGrade={gradeAnswer}
+            onSetSpeedBonus={setSpeedBonus}
             onAwardBonus={awardBonus}
           />
         )}
@@ -442,6 +444,7 @@ function SessionWorkspace({
   onSelect,
   answerList,
   onGrade,
+  onSetSpeedBonus,
   onAwardBonus,
 }: {
   view: NonNullable<AdminSnapshot>;
@@ -453,6 +456,7 @@ function SessionWorkspace({
   onSelect: (item: DetailItem | null) => void;
   answerList: AnswerList;
   onGrade: AdminSession['gradeAnswer'];
+  onSetSpeedBonus: AdminSession['setSpeedBonus'];
   onAwardBonus: AdminSession['awardBonus'];
 }) {
   const {
@@ -498,6 +502,7 @@ function SessionWorkspace({
             liveAnswers={answerList}
             teams={teams}
             onGrade={onGrade}
+            onSetSpeedBonus={onSetSpeedBonus}
           />
         )}
         <section className="flex flex-col gap-3">

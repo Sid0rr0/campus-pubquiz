@@ -23,7 +23,8 @@ export class Round extends BaseEntity {
     | 'author'
     | 'note'
     | 'showNoteOnScreen'
-    | 'notDoubled';
+    | 'notDoubled'
+    | 'speedRound';
 
   @ManyToOne(() => Quiz, { deleteRule: 'cascade' })
   quiz!: Quiz;
@@ -56,6 +57,10 @@ export class Round extends BaseEntity {
   /** Whether the quiz author marked the round not doubled: no team can play its joker on it or buy an extra joker for it. Off by default. */
   @Property({ default: false })
   notDoubled: boolean = false;
+
+  /** Whether the quiz author marked the round a Speed round: the three fastest correct answers to each question earn a Speed bonus. Off by default; never set in a quickfire quiz. */
+  @Property({ default: false })
+  speedRound: boolean = false;
 
   @OneToMany(() => Question, (question) => question.round)
   questions = new Collection<Question>(this);

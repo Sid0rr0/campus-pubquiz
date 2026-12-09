@@ -331,6 +331,7 @@ describe('QuizEditorPanel', () => {
         roundNote: '',
         showRoundNote: '',
         notDoubled: '',
+        speedRound: '',
         showNote: '',
       },
       'free_text',

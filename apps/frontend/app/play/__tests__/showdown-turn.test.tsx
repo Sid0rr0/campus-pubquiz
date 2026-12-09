@@ -39,6 +39,7 @@ function renderScreens(
       settings={{} as never}
       activeShowdown={showdown}
       showdownRevealStep={0}
+      speedRoundNumbers={[]}
       teamName="Team A"
       myTeamId={myTeamId}
       phoneLeaderboard={{

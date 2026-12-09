@@ -16,6 +16,7 @@ import {
   buyPowerUpPayloadSchema,
   createShowdownRoundPayloadSchema,
   gradeAnswerPayloadSchema,
+  setSpeedBonusPayloadSchema,
   joinPlayersPayloadSchema,
   kickTeamPayloadSchema,
   leaveSessionPayloadSchema,
@@ -207,6 +208,15 @@ export const SOCKET_EVENT_DECLARATIONS = {
     logFields: ['answerId', 'pointsAwarded'],
     change: (changes, session, { answerId, pointsAwarded }) =>
       changes.answers.grade(session, answerId, pointsAwarded),
+  }),
+  setSpeedBonus: declareSocketEvent({
+    event: SOCKET_EVENTS.SET_SPEED_BONUS,
+    schema: setSpeedBonusPayloadSchema,
+    allowedRoom: SOCKET_ROOMS.ADMIN,
+    rejection: 'Only admin clients may change a speed bonus',
+    logFields: ['answerId', 'speedBonus'],
+    change: (changes, session, { answerId, speedBonus }) =>
+      changes.answers.setSpeedBonus(session, answerId, speedBonus),
   }),
   kickTeam: declareSocketEvent({
     event: SOCKET_EVENTS.KICK_TEAM,

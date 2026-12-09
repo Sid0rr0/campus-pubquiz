@@ -58,6 +58,7 @@ export function adminGameResult(
     presenterContext: null,
     sendAction: vi.fn(ok),
     gradeAnswer: vi.fn(ok),
+    setSpeedBonus: vi.fn(ok),
     kickTeam: vi.fn(ok),
     setTeamPlayerCount: vi.fn(ok),
     setTeamSide: vi.fn(ok),

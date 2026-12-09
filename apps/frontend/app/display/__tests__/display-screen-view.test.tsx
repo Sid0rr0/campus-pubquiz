@@ -194,6 +194,28 @@ describe('DisplayScreenView — without a live context', () => {
     expectNoLiveParts();
   });
 
+  it("explains the race on a speed round's title, and only there", () => {
+    drawWithoutLiveContext({
+      rounds: [TWO_ROUNDS[0], { ...TWO_ROUNDS[1], speedRound: true }],
+      progress: { status: 'round_intro', roundIndex: 1 },
+    });
+
+    expect(
+      screen.getByText(
+        /Speed round: The 3 fastest right answers to each question get \+0\.5/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('draws no speed round line on an ordinary round title', () => {
+    drawWithoutLiveContext({
+      rounds: TWO_ROUNDS,
+      progress: { status: 'round_intro', roundIndex: 1 },
+    });
+
+    expect(screen.queryByText(/Speed round/)).not.toBeInTheDocument();
+  });
+
   it('draws an open question and keeps the answered count line in place, empty', () => {
     const { container } = drawWithoutLiveContext({
       rounds: TWO_ROUNDS,

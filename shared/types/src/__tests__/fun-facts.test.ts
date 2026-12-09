@@ -195,6 +195,20 @@ describe('describeFunFacts', () => {
       expect(kinds(session)).not.toContain('fastest_correct_answer');
     });
 
+    it('races the questions of a speed round too', () => {
+      const session = sessionOf(THREE_ROUNDS, AFTER_ROUND_TWO, {
+        answers: [answer(1, 0, 'correct', { responseMs: 1500 })],
+      });
+      session.seededGame.rounds[0].speedRound = true;
+
+      expect(describeFunFacts(session)).toContainEqual(
+        expect.objectContaining({
+          kind: 'fastest_correct_answer',
+          responseMs: 1500,
+        }),
+      );
+    });
+
     it('ignores a round that does not say whether it is quickfire', () => {
       const session = sessionOf(quickfireRounds, afterSecondQuickfire, {
         answers: [answer(1, 0, 'correct', { responseMs: 2000 })],

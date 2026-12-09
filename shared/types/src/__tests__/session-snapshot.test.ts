@@ -445,6 +445,15 @@ describe('Not-doubled rounds', () => {
     ]);
   });
 
+  it('tells the phone the numbers of the Speed rounds', () => {
+    const marked = [mixed[0], { ...mixed[1], speedRound: true }, mixed[2]];
+
+    expect(
+      buildPlayersFields(sessionOver(marked, progressAt('rules')))
+        .speedRoundNumbers,
+    ).toEqual([2]);
+  });
+
   it('says the offered round cannot be doubled when it has a Clue question', () => {
     expect(
       buildPlayersFields(sessionOver(allClues, progressAt('rules')))

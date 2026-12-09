@@ -78,6 +78,8 @@ export interface QuestionKind<T extends QuestionType = QuestionType> {
   gradingSettings: readonly GradingSettingName[];
   /** The scoring modes the type accepts, its default first; empty for a type without a scoring mode. */
   scoringModes: readonly ScoringMode[];
+  /** Whether a right answer in a Speed round can earn a Speed bonus: false where closeness or the clue already rewards it. Its own field, never derived from `revealKind` or `hasClues`. */
+  earnsSpeedBonus: boolean;
   /** Whether a correct rate means anything: false for a one-winner type, whose rate says nothing about how hard it was. Its own field, never derived from `gradingMode`. */
   hasCorrectRate: boolean;
   /**
@@ -96,6 +98,7 @@ export const QUESTION_KINDS: {
   free_text: {
     type: 'free_text',
     hasClues: false,
+    earnsSpeedBonus: true,
     hasCorrectRate: true,
     briefWrongAnswers: 'typed',
     powerUps: ['first_letter', 'letter_count'],
@@ -117,6 +120,7 @@ export const QUESTION_KINDS: {
   multiple_choice: {
     type: 'multiple_choice',
     hasClues: false,
+    earnsSpeedBonus: true,
     hasCorrectRate: true,
     briefWrongAnswers: 'options',
     powerUps: ['fifty_fifty', 'ask_the_room'],
@@ -137,6 +141,7 @@ export const QUESTION_KINDS: {
   sort: {
     type: 'sort',
     hasClues: false,
+    earnsSpeedBonus: true,
     hasCorrectRate: true,
     briefWrongAnswers: 'none',
     powerUps: ['pin_one'],
@@ -158,6 +163,7 @@ export const QUESTION_KINDS: {
   match: {
     type: 'match',
     hasClues: false,
+    earnsSpeedBonus: true,
     hasCorrectRate: true,
     briefWrongAnswers: 'none',
     powerUps: ['pin_one'],
@@ -179,6 +185,7 @@ export const QUESTION_KINDS: {
   closest_guess: {
     type: 'closest_guess',
     hasClues: false,
+    earnsSpeedBonus: false,
     hasCorrectRate: false,
     briefWrongAnswers: 'spread',
     powerUps: [],
@@ -200,6 +207,7 @@ export const QUESTION_KINDS: {
   number: {
     type: 'number',
     hasClues: false,
+    earnsSpeedBonus: true,
     hasCorrectRate: true,
     briefWrongAnswers: 'typed',
     powerUps: ['wider_margin'],
@@ -220,6 +228,7 @@ export const QUESTION_KINDS: {
   clues: {
     type: 'clues',
     hasClues: true,
+    earnsSpeedBonus: false,
     hasCorrectRate: true,
     briefWrongAnswers: 'typed',
     powerUps: [],

@@ -266,6 +266,21 @@ describe('assembleImportPreview', () => {
     expect(preview.rounds[0].notDoubled).toBe(true);
   });
 
+  it('takes the first non-blank speed_round per round, from any row', () => {
+    const rows: SheetRow[] = [
+      makeRow({ rowNumber: 2, round: 'History' }),
+      makeRow({ rowNumber: 3, round: 'History', speedRound: '1' }),
+      makeRow({ rowNumber: 4, round: 'Music', speedRound: '0' }),
+    ];
+
+    const preview = assembleImportPreview('Trivia Night', rows);
+
+    expect(preview.rounds.map((round) => round.speedRound)).toEqual([
+      true,
+      undefined,
+    ]);
+  });
+
   it('refuses a not_doubled cell that is not 1, 0 or blank', () => {
     const rows: SheetRow[] = [makeRow({ rowNumber: 2, notDoubled: 'yes' })];
 

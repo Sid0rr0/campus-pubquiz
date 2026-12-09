@@ -350,6 +350,7 @@ describe('sheet row meta', () => {
     category: '',
     show_round_note: '',
     not_doubled: '',
+    speed_round: '',
     show_note: '',
   };
 
@@ -426,6 +427,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
     roundNote: '',
     showRoundNote: '',
     notDoubled: '',
+    speedRound: '',
     showNote: '',
   };
 
@@ -440,6 +442,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
       round_note: undefined,
       show_round_note: '',
       not_doubled: '',
+      speed_round: '',
       show_note: '',
       show_note: '',
     });
@@ -468,6 +471,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
         roundNote: ' Read slowly ',
         showRoundNote: ' 1 ',
         notDoubled: ' 1 ',
+        speedRound: ' 1 ',
         showNote: ' 1 ',
       },
       'free_text',
@@ -481,6 +485,7 @@ describe('decodeSheetRow: cells are trimmed, blanks mean unset', () => {
       round_note: 'Read slowly',
       show_round_note: '1',
       not_doubled: '1',
+      speed_round: '1',
       show_note: '1',
     });
     expect(question).toMatchObject({
@@ -558,6 +563,7 @@ describe('encodeSheetRow: round-level cells', () => {
       breakAfter: '',
       showRoundNote: '',
       notDoubled: '',
+      speedRound: '',
       showNote: '',
     });
   });
@@ -579,6 +585,7 @@ describe('encodeSheetRow: round-level cells', () => {
       breakAfter: '1',
       showRoundNote: '1',
       notDoubled: '',
+      speedRound: '',
     });
     expect(encodeSheetRow(round, question, false)).toMatchObject({
       category: '',
@@ -587,6 +594,7 @@ describe('encodeSheetRow: round-level cells', () => {
       breakAfter: '',
       showRoundNote: '',
       notDoubled: '',
+      speedRound: '',
       showNote: '',
     });
   });

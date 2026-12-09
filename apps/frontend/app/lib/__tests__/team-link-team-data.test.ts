@@ -19,6 +19,7 @@ const GRADED = {
   gradedAt: '2026-10-01T10:00:00.000Z',
   clue: null,
   clueValue: null,
+  speedBonus: false,
   verdict: 'correct',
 } as const;
 
@@ -26,6 +27,7 @@ const PARIS_GRADE = {
   pointsAwarded: 2,
   gradedAt: GRADED.gradedAt,
   verdict: 'correct',
+  speedBonus: false,
 };
 
 const WAITING = {
@@ -35,6 +37,7 @@ const WAITING = {
   gradedAt: null,
   clue: null,
   clueValue: null,
+  speedBonus: false,
   verdict: null,
 } as const;
 

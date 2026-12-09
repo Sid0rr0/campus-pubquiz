@@ -197,6 +197,25 @@ describe('AnswerService (Postgres integration) - submit and list', () => {
     expect(row.responseMs).toBe(1000);
   });
 
+  it('keeps responseMs when the same answer is sent again, so only a change costs speed', async () => {
+    const team = await insertTeam('The Quizzards', 'token-1');
+    for (const responseMs of [4200, 9000]) {
+      await state.answerService.submit(
+        state.session.id,
+        gradable(state.question),
+        team.id,
+        'Banana',
+        responseMs,
+      );
+    }
+
+    const row = await state.em.findOneOrFail(Answer, {
+      gameSession: state.session.id,
+      question: state.question.id,
+    });
+    expect(row.responseMs).toBe(4200);
+  });
+
   it('lists a non-matching audio answer with zero points and a null gradedAt before grading', async () => {
     const audioQuestion = state.em.create(Question, {
       round: state.round,

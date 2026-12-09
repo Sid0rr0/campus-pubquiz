@@ -7,6 +7,7 @@ import {
   getBlockInPlay,
   countedPoints,
   powerUpApplies,
+  SPEED_BONUS_POINTS,
   type DoubledRoundView,
   type SessionState,
   type OwnTeamView,
@@ -154,7 +155,13 @@ function redactGrades(
   );
   return answers.map((answer) =>
     inPlay.has(answer.questionId)
-      ? { ...answer, pointsAwarded: 0, verdict: null, gradedAt: null }
+      ? {
+          ...answer,
+          pointsAwarded: 0,
+          verdict: null,
+          gradedAt: null,
+          speedBonus: false,
+        }
       : answer,
   );
 }
@@ -172,15 +179,18 @@ function jokerExtrasOf(
       .filter((round) => doubled.includes(round.id))
       .flatMap((round) => round.questions.map((question) => question.id)),
   );
+  // A doubled round doubles the Speed bonus too.
+  const earned = (answer: OwnTeamView['answers'][number]) =>
+    answer.pointsAwarded + (answer.speedBonus ? SPEED_BONUS_POINTS : 0);
   return Object.fromEntries(
     answers
       .filter(
         (answer) =>
-          answer.pointsAwarded > 0 && doubledQuestionIds.has(answer.questionId),
+          earned(answer) > 0 && doubledQuestionIds.has(answer.questionId),
       )
       .map((answer) => [
         answer.questionId,
-        countedPoints(answer.pointsAwarded, true) - answer.pointsAwarded,
+        countedPoints(earned(answer), true) - earned(answer),
       ]),
   );
 }

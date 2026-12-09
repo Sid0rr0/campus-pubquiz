@@ -21,6 +21,7 @@ import type { LeaderboardBoard, StateSnapshotPayload } from './room-views';
 import { getDisplayRevealNotes, getDisplayRoundNote } from './round-note';
 import type { SessionState } from './session-state';
 import type { ActiveShowdownView } from './showdown';
+import { speedBonusTeamNames } from './speed-bonus';
 
 /**
  * The screen /display draws, with the content it draws. It has the On-air
@@ -53,6 +54,8 @@ export type DisplayScreen =
       author: string;
       /** '' unless the round shows its note on screen. */
       note: string;
+      /** Whether the round is a Speed round: the title card explains the race. */
+      isSpeedRound: boolean;
     }
   | { kind: 'question'; question: QuestionView }
   | { kind: 'locking'; lockAt: number }
@@ -86,6 +89,8 @@ export type DisplayScreen =
       question: PlayersRevealQuestionView;
       /** '' unless the question shows its notes on screen and its answer is on air. */
       notes: string;
+      /** The teams holding a Speed bonus on the question, fastest first; empty when none does. */
+      speedBonusTeams: string[];
     }
   | {
       kind: 'leaderboard';
@@ -178,6 +183,7 @@ function roundTitleScreen(
     category: round.category ?? '',
     author: round.author ?? '',
     note: getDisplayRoundNote(session, onAir),
+    isSpeedRound: round.speedRound ?? false,
   };
 }
 
@@ -357,11 +363,18 @@ function revealScreen(
   onAir: OnAirOf<'reveal' | 'answers'>,
 ): DisplayScreen {
   const question = questionById(revealQuestions, onAir.questionId);
-  return question
-    ? {
-        kind: onAir.kind,
+  if (!question) return BLANK;
+  const notes = getDisplayRevealNotes(session.seededGame.rounds, question);
+  // The early answer reveal shows no grading, so no speed bonus either.
+  return onAir.kind === 'answers'
+    ? { kind: 'answers', question, notes }
+    : {
+        kind: 'reveal',
         question,
-        notes: getDisplayRevealNotes(session.seededGame.rounds, question),
-      }
-    : BLANK;
+        notes,
+        speedBonusTeams: speedBonusTeamNames(
+          session.scoringRecords.answers,
+          question.id,
+        ),
+      };
 }

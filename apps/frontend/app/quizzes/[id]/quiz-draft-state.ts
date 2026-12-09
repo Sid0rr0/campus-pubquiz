@@ -94,6 +94,8 @@ export interface EditorRound {
   showNoteOnScreen: boolean;
   /** Whether no team can double this round (no joker, no extra joker). Hidden, and meaningless, in a quickfire quiz. */
   notDoubled: boolean;
+  /** Whether the round is a Speed round. Hidden in a quickfire quiz, and never saved there. */
+  speedRound: boolean;
   questions: EditorQuestion[];
 }
 
@@ -139,6 +141,7 @@ export function makeRound(id: string, title = ''): EditorRound {
     note: '',
     showNoteOnScreen: false,
     notDoubled: false,
+    speedRound: false,
     questions: [],
   };
 }
@@ -251,6 +254,7 @@ export function roundFromPreview(
     note: round.note ?? '',
     showNoteOnScreen: round.showNoteOnScreen ?? false,
     notDoubled: round.notDoubled ?? false,
+    speedRound: round.speedRound ?? false,
     questions: round.questions.map((question, index) =>
       questionFromPreview(makeQuestionId(index), question),
     ),
@@ -591,6 +595,8 @@ export function toSaveRequest(
           }
         : {}),
       ...(round.notDoubled ? { notDoubled: true } : {}),
+      // A CSV can carry the mark into a quickfire quiz, whose editor hides it.
+      ...(round.speedRound && mode === 'pub' ? { speedRound: true } : {}),
       questions: round.questions.map(questionToPreview),
     })),
   };

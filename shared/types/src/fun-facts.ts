@@ -16,6 +16,7 @@ import type { QuestionType } from './question-types';
 import { compareTeamNames } from './ranking-rule';
 import type { ScoringAnswer, ScoringRecords } from './scoring-records';
 import type { SessionState } from './session-state';
+import { earnsSpeedBonus } from './speed-bonus';
 
 /** The question a fun fact is about, as the big screen words it ("Round 2 · Q3"). */
 export interface FunFactQuestion {
@@ -124,7 +125,8 @@ export type FunFact =
 const HALF = 0.5;
 
 interface RevealedQuestion extends FunFactQuestion {
-  isQuickfire: boolean;
+  /** Whether response time is a race: a quickfire question, or one in a Speed round that earns a Speed bonus. */
+  isRace: boolean;
   type: QuestionType;
   points: number;
   /** A Clue question's clue count; 0 for every other type. */
@@ -139,7 +141,8 @@ function listQuestions(session: SessionState): RevealedQuestion[] {
       questionNumberInRound: questionIndex + 1,
       prompt: question.prompt,
       answer: formatAnswer(question.answer, question),
-      isQuickfire: round.quickfire ?? false,
+      isRace:
+        (round.quickfire ?? false) || earnsSpeedBonus(round, question.type),
       type: question.type,
       points: question.points,
       clueCount: QUESTION_KINDS[question.type].hasClues
@@ -174,13 +177,13 @@ function fastestCorrectAnswer(
   revealed: readonly RevealedQuestion[],
   answers: readonly ScoringAnswer[],
 ): FunFact | null {
-  const quickfireById = new Map(
-    revealed.filter((q) => q.isQuickfire).map((q) => [q.questionId, q]),
+  const raceById = new Map(
+    revealed.filter((q) => q.isRace).map((q) => [q.questionId, q]),
   );
   const timed = answers.flatMap((a) =>
     a.verdict === 'correct' &&
     a.responseMs !== null &&
-    quickfireById.has(a.questionId)
+    raceById.has(a.questionId)
       ? [{ ...a, responseMs: a.responseMs }]
       : [],
   );
@@ -193,7 +196,7 @@ function fastestCorrectAnswer(
     kind: 'fastest_correct_answer',
     teamName: fastest.teamName,
     responseMs: fastest.responseMs,
-    question: toFunFactQuestion(quickfireById.get(fastest.questionId)!),
+    question: toFunFactQuestion(raceById.get(fastest.questionId)!),
   };
 }
 

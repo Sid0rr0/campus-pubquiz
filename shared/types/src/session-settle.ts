@@ -72,13 +72,15 @@ export function settleSession({
       now,
     );
 
+  const opened = openedImpliedAt(session, progress);
   return withClueShown({
     ...session,
     progress,
-    openedQuestionIds: growIds(
-      session.openedQuestionIds,
-      openedImpliedAt(session, progress),
-    ),
+    openedQuestionIds: growIds(session.openedQuestionIds, opened),
+    questionOpenedAt: {
+      ...Object.fromEntries(opened.map((id) => [id, now])),
+      ...session.questionOpenedAt,
+    },
     revealedQuickfireQuestionIds: growIds(
       session.revealedQuickfireQuestionIds,
       revealedQuickfireImpliedAt(session, progress),

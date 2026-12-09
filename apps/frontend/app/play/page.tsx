@@ -732,6 +732,7 @@ function StatusSection({
         jokerPick={view.jokerPick}
         myJoker={myJoker}
         onPickJoker={pickJoker}
+        speedRoundNumbers={view.speedRoundNumbers}
         isJokerBadgeShown={
           isJokerTitleCard && progress.status !== 'round_intro'
         }

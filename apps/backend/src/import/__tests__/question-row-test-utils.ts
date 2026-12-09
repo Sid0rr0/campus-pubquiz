@@ -18,6 +18,7 @@ export function makeRow(overrides: Partial<SheetRow> = {}): SheetRow {
     roundNote: '',
     showRoundNote: '',
     notDoubled: '',
+    speedRound: '',
     showNote: '',
     ...overrides,
   };

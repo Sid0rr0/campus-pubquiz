@@ -34,6 +34,8 @@ export interface SeededRound {
   showNoteOnScreen?: boolean;
   /** Whether the quiz author marked the round not doubled — see Round.notDoubled. Read through `canBeDoubled`. */
   notDoubled?: boolean;
+  /** Whether the round is a Speed round — see Round.speedRound. */
+  speedRound?: boolean;
   // Carries the correct answer internally so reveal can show it; only
   // answer-free QuestionView projections leave the server.
   questions: SeededQuestion[];
@@ -133,6 +135,13 @@ export interface SessionState {
    * Live editing protects these questions — see live-edit-guard.
    */
   openedQuestionIds: number[];
+  /**
+   * Question id -> epoch ms the question first opened, for good: Previous and
+   * reopening never move it. Stamped in settleSession alongside
+   * openedQuestionIds; persisted with the progress. Answer response times run
+   * from it.
+   */
+  questionOpenedAt: Record<number, number>;
   /**
    * Ids of the quickfire questions whose reveal has aired, for good: their
    * answers were on the big screen, so Previous reopening their locking
@@ -265,6 +274,7 @@ export function freshSessionState(
     phaseStartedAt: null,
     phaseElapsedByKey: {},
     openedQuestionIds: [],
+    questionOpenedAt: {},
     revealedQuickfireQuestionIds: [],
     highestClueShown: {},
     leaderboard: [],

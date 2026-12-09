@@ -320,6 +320,8 @@ export interface PlayersStatePayload
    * any team's choice.
    */
   jokerRounds: JokerPickRound[];
+  /** The 1-based numbers of the quiz's Speed rounds, for the ⚡ tag on their title cards and questions. */
+  speedRoundNumbers: number[];
   /**
    * The round an extra joker can be bought for right now (`extraJokerRoundId`),
    * its title left out ("") when the round overview is off so the offer stays

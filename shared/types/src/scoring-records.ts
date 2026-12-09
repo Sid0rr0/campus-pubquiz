@@ -9,7 +9,10 @@ export interface ScoringAnswer {
   teamName: string;
   /** Null while the answer is ungraded. */
   verdict: Verdict | null;
+  /** Its Speed bonus included. */
   pointsAwarded: number;
+  /** Whether the answer holds a Speed bonus; absent reads as no. */
+  speedBonus?: boolean;
   /** Final submission time minus the question's open time; null when untracked. */
   responseMs: number | null;
   /** Clue question only: the clue (1-based) on air when the answer was locked in; null or absent otherwise. */

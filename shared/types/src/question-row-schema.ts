@@ -29,7 +29,7 @@ import {
  * options/answer cells are each kind's `csv` codec
  * (`QUESTION_KINDS[type].csv`), and the decoded question is validated by the
  * kind's schema; this file owns the columns every type shares, what only a
- * sheet row has (round name, break_after, category, author, round_note, show_round_note, not_doubled) and the mapping
+ * sheet row has (round name, break_after, category, author, round_note, show_round_note, not_doubled, speed_round) and the mapping
  * of issue paths back to sheet column names.
  */
 
@@ -74,6 +74,9 @@ export const sheetRowMetaSchema = z.object({
   }),
   not_doubled: z.enum(['', '0', '1'], {
     error: 'not_doubled must be "1", "0", or blank',
+  }),
+  speed_round: z.enum(['', '0', '1'], {
+    error: 'speed_round must be "1", "0", or blank',
   }),
   // Stryker disable next-line StringLiteral: emptying the first member leaves the enum identical
   show_note: z.enum(['', '0', '1'], {
@@ -150,6 +153,7 @@ export function decodeSheetRow(
       round_note: blankToUndefined(row.roundNote),
       show_round_note: row.showRoundNote.trim(),
       not_doubled: row.notDoubled.trim(),
+      speed_round: row.speedRound.trim(),
       show_note: row.showNote.trim(),
     },
     question: {
@@ -186,7 +190,7 @@ function invalidKeyMessage(key: string, type: QuestionType): string {
 /**
  * Encodes one question of `round` as the sheet row `decodeSheetRow` reads
  * back as the same question. Round-level cells (break_after, category,
- * author, round_note, show_round_note, not_doubled) are written only on the round's last row — the importer lets any
+ * author, round_note, show_round_note, not_doubled, speed_round) are written only on the round's last row — the importer lets any
  * row carry them, and the last is where authors conventionally put them.
  * Fields with no column (questionId, round quickfire) are not written; the
  * margin and match scoring mode travel in the notes group.
@@ -201,6 +205,7 @@ export function encodeSheetRow(
     | 'note'
     | 'showNoteOnScreen'
     | 'notDoubled'
+    | 'speedRound'
   >,
   question: ImportQuestionPreview,
   isLastInRound: boolean,
@@ -232,6 +237,7 @@ const NO_ROUND_CELLS = {
   roundNote: '',
   showRoundNote: '',
   notDoubled: '',
+  speedRound: '',
 };
 
 /** The round's own cells, written on its last question's row only. */
@@ -244,6 +250,7 @@ function roundCells(
     | 'note'
     | 'showNoteOnScreen'
     | 'notDoubled'
+    | 'speedRound'
   >,
 ): typeof NO_ROUND_CELLS {
   return {
@@ -253,6 +260,7 @@ function roundCells(
     roundNote: round.note ?? '',
     showRoundNote: round.showNoteOnScreen ? '1' : '',
     notDoubled: round.notDoubled ? '1' : '',
+    speedRound: round.speedRound ? '1' : '',
   };
 }
 

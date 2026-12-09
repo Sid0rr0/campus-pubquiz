@@ -510,6 +510,7 @@ describe('buildQuizPreview, answer_after_question', () => {
       category: 'Film',
       author: 'Sam',
       note: 'Host only text',
+      isSpeedRound: false,
     });
     expect(steps[3].screen).toMatchObject({ kind: 'round_title', note: '' });
   });

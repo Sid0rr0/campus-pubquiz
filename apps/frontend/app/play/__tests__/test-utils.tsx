@@ -30,7 +30,12 @@ export function myAnswer(
   return {
     value,
     grade: grade
-      ? { gradedAt: '2024-01-01T00:00:00.000Z', verdict: null, ...grade }
+      ? {
+          gradedAt: '2024-01-01T00:00:00.000Z',
+          verdict: null,
+          speedBonus: false,
+          ...grade,
+        }
       : null,
     clue,
   };

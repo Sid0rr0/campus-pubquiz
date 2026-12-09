@@ -201,6 +201,7 @@ export class QuizService {
         ...(round.note ? { note: round.note } : {}),
         ...(round.showNoteOnScreen ? { showNoteOnScreen: true } : {}),
         ...(round.notDoubled ? { notDoubled: true } : {}),
+        ...(round.speedRound ? { speedRound: true } : {}),
         questions: round.questions
           .getItems()
           .map((question) =>
@@ -327,15 +328,9 @@ export class QuizService {
       const roundNow = new Date();
       const roundRow = await roundRepo.upsert(
         {
+          ...roundRowFields(round),
           quiz: quizId,
-          title: round.title,
           orderIndex: roundIndex,
-          breakAfter: round.breakAfter,
-          category: round.category ?? null,
-          author: round.author ?? null,
-          note: round.note?.trim() || null,
-          showNoteOnScreen: round.showNoteOnScreen ?? false,
-          notDoubled: round.notDoubled ?? false,
           createdAt: roundNow,
           updatedAt: roundNow,
         },
@@ -350,6 +345,7 @@ export class QuizService {
             'note',
             'showNoteOnScreen',
             'notDoubled',
+            'speedRound',
             'updatedAt',
           ],
         },
@@ -476,4 +472,18 @@ export class QuizService {
       }
     }
   }
+}
+
+/** A draft round's own columns, with the defaults a missing optional field stores. */
+function roundRowFields(round: SyncContext['rounds'][number]) {
+  return {
+    title: round.title,
+    breakAfter: round.breakAfter,
+    category: round.category ?? null,
+    author: round.author ?? null,
+    note: round.note?.trim() || null,
+    showNoteOnScreen: round.showNoteOnScreen ?? false,
+    notDoubled: round.notDoubled ?? false,
+    speedRound: round.speedRound ?? false,
+  };
 }

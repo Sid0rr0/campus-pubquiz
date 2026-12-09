@@ -37,6 +37,8 @@ const answers: AnswerView[] = [
     verdict: null,
     clue: null,
     clueValue: null,
+    responseMs: null,
+    speedBonus: null,
     powerUps: [],
   },
 ];

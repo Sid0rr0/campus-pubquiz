@@ -63,6 +63,48 @@ interface AnswerRowProps {
   questionOptions?: string[];
   maxPoints: number;
   onGrade: (answerId: number, points: number) => void;
+  /** Speed round question only: the answer's place in the order answers came in (1 = first); null otherwise or without a time. */
+  speedPlace: number | null;
+  onSetSpeedBonus: (answerId: number, speedBonus: boolean) => void;
+}
+
+/** A speed round answer's place and time, and its ⚡: yellow while it holds a Speed bonus, grey otherwise, pressable on a right answer only. */
+function SpeedBonusControl({
+  teamName,
+  answer,
+  place,
+  onSetSpeedBonus,
+}: {
+  teamName: string;
+  answer: AnswerView;
+  place: number | null;
+  onSetSpeedBonus: AnswerRowProps['onSetSpeedBonus'];
+}) {
+  const isLit = answer.speedBonus === true;
+  return (
+    <>
+      {place !== null && answer.responseMs !== null && (
+        <span
+          data-testid="answer-speed-place"
+          className="shrink-0 text-xs font-extrabold tabular-nums text-foreground/55"
+        >
+          #{place} · {(answer.responseMs / 1000).toFixed(1)}s
+        </span>
+      )}
+      <Button
+        type="button"
+        variant="icon"
+        size="icon-md"
+        disabled={answer.verdict !== 'correct'}
+        aria-pressed={isLit}
+        aria-label={`Speed bonus for ${teamName}`}
+        onClick={() => onSetSpeedBonus(answer.answerId, !isLit)}
+        className={isLit ? 'text-yellow' : 'text-foreground/25 grayscale'}
+      >
+        ⚡
+      </Button>
+    </>
+  );
 }
 
 /** The clue a Clue question's answer was locked in on; nothing for any other answer. */
@@ -81,6 +123,8 @@ function AnswerRow({
   questionOptions,
   maxPoints,
   onGrade,
+  speedPlace,
+  onSetSpeedBonus,
 }: AnswerRowProps) {
   const hasAnswered = answer !== null;
   const isClueQuestion = QUESTION_KINDS[questionType].hasClues;
@@ -119,6 +163,14 @@ function AnswerRow({
           : 'No answer yet'}
       </span>
       <ClueBadge clue={answer?.clue} />
+      {answer !== null && answer.speedBonus !== null && (
+        <SpeedBonusControl
+          teamName={teamName}
+          answer={answer}
+          place={speedPlace}
+          onSetSpeedBonus={onSetSpeedBonus}
+        />
+      )}
       {isAwaitingBatch ? (
         <span className="text-sm font-extrabold text-foreground/55">
           Graded when the block locks
@@ -224,12 +276,14 @@ interface AnswersPanelProps {
   liveAnswers: AnswersUpdatedPayload;
   teams: TeamView[];
   onGrade: (answerId: number, points: number) => void;
+  onSetSpeedBonus: (answerId: number, speedBonus: boolean) => void;
 }
 
 export function AnswersPanel({
   liveAnswers,
   teams,
   onGrade,
+  onSetSpeedBonus,
 }: AnswersPanelProps) {
   const { question, answers } = liveAnswers;
   const answersByTeamId = new Map(
@@ -237,10 +291,18 @@ export function AnswersPanel({
   );
   const correctCount = countCorrectAnswers(liveAnswers);
   const answeredCount = answers.length;
-  const sortedTeams = [...teams].sort(
-    (a, b) =>
-      gradingSortRank(answersByTeamId.get(a.teamId) ?? null) -
-      gradingSortRank(answersByTeamId.get(b.teamId) ?? null),
+  // A speed round question keeps the server's order, the order answers came
+  // in, with teams yet to answer last; any other sorts by grading state.
+  const isSpeedQuestion = answers.some((answer) => answer.speedBonus !== null);
+  const arrival = new Map(
+    answers.map((answer, index) => [answer.teamId, index]),
+  );
+  const sortedTeams = [...teams].sort((a, b) =>
+    isSpeedQuestion
+      ? (arrival.get(a.teamId) ?? answers.length) -
+        (arrival.get(b.teamId) ?? answers.length)
+      : gradingSortRank(answersByTeamId.get(a.teamId) ?? null) -
+        gradingSortRank(answersByTeamId.get(b.teamId) ?? null),
   );
 
   return (
@@ -261,6 +323,10 @@ export function AnswersPanel({
             questionOptions={question.options}
             maxPoints={question.points}
             onGrade={onGrade}
+            speedPlace={
+              arrival.has(team.teamId) ? arrival.get(team.teamId)! + 1 : null
+            }
+            onSetSpeedBonus={onSetSpeedBonus}
           />
         ))}
       </ul>

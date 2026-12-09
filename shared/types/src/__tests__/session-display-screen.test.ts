@@ -265,7 +265,18 @@ describe('the Display screen content', () => {
       category: 'Music',
       author: 'Sam',
       note: '',
+      isSpeedRound: false,
     });
+  });
+
+  it("marks a speed round's title card", () => {
+    const screen = describeSessionDisplayScreen(
+      sessionWith([round(1, [10], { speedRound: true })], {
+        status: 'round_intro',
+      }),
+    );
+
+    expect(screen).toMatchObject({ kind: 'round_title', isSpeedRound: true });
   });
 
   it('leaves the category and author empty when the round has none', () => {

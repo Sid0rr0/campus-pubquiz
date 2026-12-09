@@ -94,3 +94,4 @@ export * from './session-snapshot';
 export * from './screen-projection';
 export * from './quiz-preview';
 export * from './post-break-board';
+export * from './speed-bonus';

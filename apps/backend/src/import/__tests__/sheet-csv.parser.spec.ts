@@ -34,6 +34,7 @@ describe('parseSheetCsv', () => {
         roundNote: '',
         showRoundNote: '',
         notDoubled: '',
+        speedRound: '',
         showNote: '',
       },
       {
@@ -53,6 +54,7 @@ describe('parseSheetCsv', () => {
         roundNote: '',
         showRoundNote: '',
         notDoubled: '',
+        speedRound: '',
         showNote: '',
       },
     ]);
@@ -259,7 +261,7 @@ describe('parseSheetCsv', () => {
 
     expect(() => parseSheetCsv(csv)).toThrow(
       'Missing required column(s): type, question, answer. ' +
-        'Expected headers: round, type, question, options, answer, points, media_url, answer_media_url, notes, break_after, category, author, round_note, show_round_note, not_doubled, show_note.',
+        'Expected headers: round, type, question, options, answer, points, media_url, answer_media_url, notes, break_after, category, author, round_note, show_round_note, not_doubled, speed_round, show_note.',
     );
   });
 

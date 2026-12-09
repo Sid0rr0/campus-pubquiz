@@ -49,6 +49,8 @@ export interface MyAnswerGrade {
   gradedAt: string;
   /** How the answer was judged — the same verdict the quiz master sees. */
   verdict: Verdict | null;
+  /** Whether the answer holds a Speed bonus. */
+  speedBonus: boolean;
 }
 
 /** The clue a Clue question answer was locked in on and what it is worth there. */
@@ -68,13 +70,22 @@ export interface MyAnswer {
 function toMyAnswer(
   answer: Pick<
     TeamAnswerView,
-    'value' | 'pointsAwarded' | 'gradedAt' | 'verdict' | 'clue' | 'clueValue'
+    | 'value'
+    | 'pointsAwarded'
+    | 'gradedAt'
+    | 'verdict'
+    | 'clue'
+    | 'clueValue'
+    | 'speedBonus'
   >,
 ): MyAnswer {
   const { value, pointsAwarded, gradedAt, verdict, clue, clueValue } = answer;
   return {
     value,
-    grade: gradedAt === null ? null : { pointsAwarded, gradedAt, verdict },
+    grade:
+      gradedAt === null
+        ? null
+        : { pointsAwarded, gradedAt, verdict, speedBonus: answer.speedBonus },
     clue: clue && clueValue != null ? { clue, value: clueValue } : null,
   };
 }

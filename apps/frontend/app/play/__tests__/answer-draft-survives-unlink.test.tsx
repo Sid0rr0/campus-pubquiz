@@ -23,6 +23,8 @@ function browser(isAnswerable: boolean) {
         verdict: null,
         jokerExtra: null,
         isDoubledRound: false,
+        isSpeedRound: false,
+        speedBonus: false,
         purchases: [],
         isAnsweringNow: isAnswerable,
       }}

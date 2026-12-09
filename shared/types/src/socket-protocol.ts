@@ -13,6 +13,7 @@ import type {
 import type {
   AnswersUpdatedPayload,
   GradeAnswerPayload,
+  SetSpeedBonusPayload,
   SubmitAnswerPayload,
 } from './answers';
 import type {
@@ -55,6 +56,10 @@ export interface ClientToServerProtocol {
   [SOCKET_EVENTS.SUBMIT_ANSWER]: { payload: SubmitAnswerPayload; ack: void };
   [SOCKET_EVENTS.JOIN_PLAYERS]: { payload: JoinPlayersPayload; ack: void };
   [SOCKET_EVENTS.GRADE_ANSWER]: { payload: GradeAnswerPayload; ack: void };
+  [SOCKET_EVENTS.SET_SPEED_BONUS]: {
+    payload: SetSpeedBonusPayload;
+    ack: void;
+  };
   [SOCKET_EVENTS.KICK_TEAM]: { payload: KickTeamPayload; ack: void };
   [SOCKET_EVENTS.LEAVE_SESSION]: { payload: LeaveSessionPayload; ack: void };
   [SOCKET_EVENTS.AWARD_BONUS]: { payload: AwardBonusPayload; ack: void };

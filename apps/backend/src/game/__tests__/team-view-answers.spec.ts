@@ -120,6 +120,7 @@ describe('GameGateway — the team view carries answers and Ask the room readine
         gradedAt: null,
         clue: null,
         clueValue: null,
+        speedBonus: false,
       },
     ]);
     await expectLiveEqualsResync(game, team);

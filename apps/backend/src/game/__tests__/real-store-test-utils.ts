@@ -105,6 +105,7 @@ export interface QuizRoundSpec {
   note?: string;
   /** Whether the round note also shows on the big screen. */
   showNoteOnScreen?: boolean;
+  speedRound?: boolean;
   questions: QuizQuestionSpec[];
 }
 
@@ -530,6 +531,7 @@ export function setupRealStoreGatewayTest(): RealStoreHarness {
         breakAfter: spec.breakAfter ?? false,
         note: spec.note,
         showNoteOnScreen: spec.showNoteOnScreen ?? false,
+        speedRound: spec.speedRound ?? false,
       });
       const questions = spec.questions.map((question, questionIndex) =>
         em.create(Question, {

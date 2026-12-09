@@ -349,6 +349,44 @@ describe('validateQuizDraft - valid draft and structural fields', () => {
       ]);
     });
 
+    it('rejects a speed round setting that is not a boolean', () => {
+      const request = makeRequest({
+        rounds: [makeRound({ speedRound: 'yes' as unknown as boolean })],
+      });
+
+      expect(validateQuizDraft(request)).toEqual([
+        {
+          roundIndex: 0,
+          questionIndex: null,
+          field: 'speedRound',
+          message: 'Speed round must be true or false',
+        },
+      ]);
+    });
+
+    it('rejects a speed round in a quickfire quiz, and accepts one in a pub quiz', () => {
+      const rounds = [
+        makeRound({
+          speedRound: true,
+          questions: [makeQuestion({ type: 'number', answer: '8' })],
+        }),
+      ];
+
+      expect(
+        validateQuizDraft(makeRequest({ mode: 'quickfire', rounds })),
+      ).toEqual([
+        {
+          roundIndex: 0,
+          questionIndex: null,
+          field: 'speedRound',
+          message: 'A quickfire quiz has no speed rounds',
+        },
+      ]);
+      expect(validateQuizDraft(makeRequest({ mode: 'pub', rounds }))).toEqual(
+        [],
+      );
+    });
+
     it('rejects a note that is not text', () => {
       const request = makeRequest({
         rounds: [makeRound({ note: 5 as unknown as string })],

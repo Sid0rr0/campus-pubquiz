@@ -60,6 +60,7 @@ describe('AnswersPanel — power-ups', () => {
         })}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -101,6 +102,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -114,6 +116,7 @@ describe('AnswersPanel', () => {
         liveAnswers={liveAnswers()}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -152,6 +155,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -189,6 +193,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -217,6 +222,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -231,6 +237,7 @@ describe('AnswersPanel', () => {
         liveAnswers={liveAnswers()}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -244,6 +251,7 @@ describe('AnswersPanel', () => {
         liveAnswers={liveAnswers()}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -265,6 +273,7 @@ describe('AnswersPanel', () => {
         liveAnswers={liveAnswers()}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -283,6 +292,7 @@ describe('AnswersPanel', () => {
         liveAnswers={liveAnswers()}
         teams={TEAMS}
         onGrade={onGrade}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -313,6 +323,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -329,6 +340,7 @@ describe('AnswersPanel', () => {
         liveAnswers={liveAnswers()}
         teams={[TEAMS[0]]}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -356,6 +368,7 @@ describe('AnswersPanel', () => {
           }}
           teams={[TEAMS[0]]}
           onGrade={onGrade}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -389,6 +402,7 @@ describe('AnswersPanel', () => {
         }}
         teams={[TEAMS[0]]}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -411,6 +425,7 @@ describe('AnswersPanel', () => {
           liveAnswers={liveAnswers()}
           teams={[TEAMS[0]]}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       expect(screen.queryByLabelText(CUSTOM_INPUT)).not.toBeInTheDocument();
@@ -428,6 +443,7 @@ describe('AnswersPanel', () => {
           liveAnswers={liveAnswers()}
           teams={[TEAMS[0]]}
           onGrade={onGrade}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       await user.click(screen.getByRole('button', { name: CUSTOM_BUTTON }));
@@ -446,6 +462,7 @@ describe('AnswersPanel', () => {
           liveAnswers={liveAnswers()}
           teams={[TEAMS[0]]}
           onGrade={onGrade}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       await user.click(screen.getByRole('button', { name: CUSTOM_BUTTON }));
@@ -470,6 +487,7 @@ describe('AnswersPanel', () => {
           liveAnswers={liveAnswers()}
           teams={[TEAMS[0]]}
           onGrade={onGrade}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       await user.click(screen.getByRole('button', { name: CUSTOM_BUTTON }));
@@ -487,6 +505,7 @@ describe('AnswersPanel', () => {
           liveAnswers={liveAnswers()}
           teams={[TEAMS[0]]}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       await user.click(screen.getByRole('button', { name: CUSTOM_BUTTON }));
@@ -508,6 +527,7 @@ describe('AnswersPanel', () => {
           liveAnswers={liveAnswers()}
           teams={[TEAMS[0]]}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       await user.click(screen.getByRole('button', { name: CUSTOM_BUTTON }));
@@ -544,6 +564,7 @@ describe('AnswersPanel', () => {
           })}
           teams={[TEAMS[0]]}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       expect(
@@ -561,6 +582,7 @@ describe('AnswersPanel', () => {
           liveAnswers={liveAnswers()}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -594,6 +616,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={onGrade}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -639,6 +662,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={onGrade}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -676,6 +700,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -711,6 +736,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -745,6 +771,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -789,6 +816,7 @@ describe('AnswersPanel', () => {
         })}
         teams={TEAMS}
         onGrade={onGrade}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -834,6 +862,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -863,6 +892,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -903,6 +933,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       expect(teamNamesInOrder(container)).toEqual([
@@ -940,6 +971,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 
@@ -980,6 +1012,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
       expect(teamNamesInOrder(container)).toEqual([
@@ -1018,6 +1051,7 @@ describe('AnswersPanel', () => {
           })}
           teams={TEAMS}
           onGrade={vi.fn()}
+          onSetSpeedBonus={vi.fn()}
         />,
       );
 

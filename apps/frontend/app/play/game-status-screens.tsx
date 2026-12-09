@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { SPEED_ROUND_EXPLANATION } from '@campus-pubquiz/types';
 import { readStoredIdentity } from '@/app/lib/team-storage';
 import type {
   ActiveShowdownView,
@@ -61,6 +62,8 @@ interface GameStatusScreensProps {
   onPickJoker: (roundId: number) => Promise<AckResult>;
   /** Whether a title card carries the static joker badge: it is the team's joker round's card when it comes back (break round intro, reveal intro). */
   isJokerBadgeShown: boolean;
+  /** The 1-based numbers of the quiz's Speed rounds: their title cards explain the race. */
+  speedRoundNumbers: readonly number[];
   onSubmitShowdownGuess: (
     showdownRoundId: number,
     teamId: number,
@@ -183,6 +186,7 @@ function LobbyScreen({
 function RoundTitleScreen({
   phoneScreen,
   isJokerBadgeShown,
+  speedRoundNumbers,
 }: StatusScreenProps<'round_title'>) {
   return (
     <div
@@ -198,6 +202,12 @@ function RoundTitleScreen({
         <h1 className="font-display text-2xl">{phoneScreen.title}</h1>
       </EntranceLine>
       {isJokerBadgeShown && <JokerBadge />}
+      {speedRoundNumbers.includes(phoneScreen.roundNumber) && (
+        <p className="mt-2 mb-4 max-w-xs text-sm font-extrabold text-foreground">
+          <span aria-hidden="true">⚡ </span>Speed round:{' '}
+          {SPEED_ROUND_EXPLANATION}
+        </p>
+      )}
     </div>
   );
 }

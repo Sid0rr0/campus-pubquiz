@@ -40,6 +40,8 @@ export interface TeamAnswerView {
   clue: number | null;
   /** Clue question only: what a right answer is worth at that clue; null for every other type. */
   clueValue: number | null;
+  /** Whether the answer holds a Speed bonus; false until the block in play's results show. */
+  speedBonus: boolean;
 }
 
 /**
@@ -68,6 +70,10 @@ export interface AnswerView {
   clue: number | null;
   /** Clue question only: what a right answer is worth at that clue; null for every other type. */
   clueValue: number | null;
+  /** How long after the question first opened the team last changed its answer; null when untracked. */
+  responseMs: number | null;
+  /** Whether the answer holds a Speed bonus; null when its question earns none (not in a speed round, or a type that never does). */
+  speedBonus: boolean | null;
 }
 
 export interface AnswersUpdatedPayload {
@@ -79,4 +85,10 @@ export interface AnswersUpdatedPayload {
 export interface GradeAnswerPayload {
   answerId: number;
   pointsAwarded: number;
+}
+
+/** The quiz master gives (`speedBonus: true`) or takes away a right answer's Speed bonus. */
+export interface SetSpeedBonusPayload {
+  answerId: number;
+  speedBonus: boolean;
 }

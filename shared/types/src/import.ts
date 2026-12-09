@@ -25,6 +25,8 @@ export interface SheetRow {
   showRoundNote: string;
   /** Round-level: the `not_doubled` cell, '' / '0' / '1'. */
   notDoubled: string;
+  /** Round-level: the `speed_round` cell, '' / '0' / '1'. */
+  speedRound: string;
   /** The `show_note` cell, '' / '0' / '1': whether this question's notes show on the big screen at its reveal. */
   showNote: string;
 }
@@ -56,6 +58,8 @@ export interface ImportRoundPreview {
   showNoteOnScreen?: boolean;
   /** Whether no team can double this round — see Round.notDoubled. Absent means it can be doubled. */
   notDoubled?: boolean;
+  /** Whether the round is a Speed round — see Round.speedRound. Absent means it isn't. */
+  speedRound?: boolean;
   questions: ImportQuestionPreview[];
 }
 

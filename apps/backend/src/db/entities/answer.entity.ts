@@ -26,7 +26,8 @@ export class Answer extends BaseEntity {
     | 'gradedAt'
     | 'verdict'
     | 'responseMs'
-    | 'clue';
+    | 'clue'
+    | 'speedBonus';
 
   @ManyToOne(() => GameSession, { deleteRule: 'cascade' })
   gameSession!: GameSession;
@@ -55,8 +56,8 @@ export class Answer extends BaseEntity {
   @Property({ type: 'text', nullable: true })
   verdict: Verdict | null = null;
 
-  // Final (last-write-wins) submission time minus the question's open time
-  // (the session's phase start) — null for answers submitted before
+  // When the team last changed its answer minus when the question first opened
+  // (SessionState.questionOpenedAt) — null for answers submitted before
   // this column existed, or when the question had no tracked open time.
   @Property({ type: 'integer', nullable: true })
   responseMs: number | null = null;
@@ -65,4 +66,10 @@ export class Answer extends BaseEntity {
   // its value last changed (1-based); null for every other type.
   @Property({ type: 'integer', nullable: true })
   clue: number | null = null;
+
+  // Speed round only: null while the question's speed bonuses are automatic
+  // (worked out from the verdicts by speedBonusQuery); once the quiz master
+  // changes one, every answer to the question holds whether it has one.
+  @Property({ type: 'boolean', nullable: true })
+  speedBonus: boolean | null = null;
 }

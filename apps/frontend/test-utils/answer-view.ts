@@ -14,6 +14,8 @@ export function answerView(overrides: Partial<AnswerView> = {}): AnswerView {
     powerUps: [],
     clue: null,
     clueValue: null,
+    responseMs: null,
+    speedBonus: null,
     ...overrides,
   };
 }

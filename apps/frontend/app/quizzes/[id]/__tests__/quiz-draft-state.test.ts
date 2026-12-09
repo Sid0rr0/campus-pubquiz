@@ -80,6 +80,7 @@ describe('makeQuestion / makeRound', () => {
       note: '',
       showNoteOnScreen: false,
       notDoubled: false,
+      speedRound: false,
       questions: [],
     });
   });
@@ -1833,6 +1834,7 @@ describe('round settings in the editor draft', () => {
       note: '',
       showNoteOnScreen: false,
       notDoubled: false,
+      speedRound: false,
       questions: [],
     });
   });
@@ -1847,6 +1849,7 @@ describe('round settings in the editor draft', () => {
         note: 'Say hi',
         showNoteOnScreen: true,
         notDoubled: true,
+        speedRound: true,
       },
       () => 'q',
     );
@@ -1857,6 +1860,7 @@ describe('round settings in the editor draft', () => {
       note: 'Say hi',
       showNoteOnScreen: true,
       notDoubled: true,
+      speedRound: true,
     });
   });
 
@@ -1910,6 +1914,15 @@ describe('round settings in the editor draft', () => {
       breakAfter: true,
       questions: [],
     });
+  });
+
+  it('saves the speed round mark in a pub quiz only', () => {
+    const round: EditorRound = { ...makeRound('r1', 'R'), speedRound: true };
+
+    expect(toSaveRequest('T', [round], 'pub').rounds[0].speedRound).toBe(true);
+    expect(
+      toSaveRequest('T', [round], 'quickfire').rounds[0],
+    ).not.toHaveProperty('speedRound');
   });
 
   it('leaves the on-screen flag out of a saved note that is not shown', () => {

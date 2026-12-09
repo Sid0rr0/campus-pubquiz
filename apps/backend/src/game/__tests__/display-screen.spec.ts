@@ -89,6 +89,7 @@ describe('Screen projection — the Display screen', () => {
       category: 'Science',
       author: 'Ada',
       note: 'Pens down',
+      isSpeedRound: false,
     });
   });
 
@@ -101,6 +102,7 @@ describe('Screen projection — the Display screen', () => {
         category: '',
         author: '',
         note: '',
+        isSpeedRound: false,
       },
     );
   });

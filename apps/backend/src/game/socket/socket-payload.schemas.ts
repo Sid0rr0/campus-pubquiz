@@ -137,6 +137,11 @@ export const gradeAnswerPayloadSchema = z.object({
   pointsAwarded: halfPointNumber,
 });
 
+export const setSpeedBonusPayloadSchema = z.object({
+  answerId: positiveInt,
+  speedBonus: z.boolean(),
+});
+
 export const kickTeamPayloadSchema = z.object({
   teamId: positiveInt,
   ban: z.boolean().optional(),

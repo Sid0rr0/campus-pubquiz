@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   getLeaderboardRevealStepCount,
+  SPEED_BONUS_POINTS,
   versusSideColor,
 } from '@campus-pubquiz/types';
 import type {
@@ -180,6 +181,7 @@ function RoundTitleView({ screen }: ScreenViewProps<'round_title'>): ReactNode {
       roundTitle={screen.title}
       author={screen.author}
       note={screen.note}
+      isSpeedRound={screen.isSpeedRound}
     />
   );
 }
@@ -343,6 +345,9 @@ function RevealScreen({
         <AnswerRevealScreen
           question={revealQuestion}
           notes={screen.notes}
+          speedBonusTeams={
+            screen.kind === 'reveal' ? screen.speedBonusTeams : []
+          }
           autoplayMedia={autoplayMedia}
           media={media}
           live={live}
@@ -359,6 +364,7 @@ function RevealScreen({
 function AnswerRevealScreen({
   question: revealQuestion,
   notes,
+  speedBonusTeams,
   autoplayMedia,
   media,
   live,
@@ -368,6 +374,7 @@ function AnswerRevealScreen({
     { revealKind: 'answer' }
   >;
   notes: Extract<DisplayScreen, { kind: 'reveal' }>['notes'];
+  speedBonusTeams: string[];
   autoplayMedia: boolean;
   media: LiveMediaProps;
   live: DisplayScreenViewProps['live'];
@@ -387,6 +394,14 @@ function AnswerRevealScreen({
       </RevealEntranceConfig>
       {teamsCorrect && teamsCorrect.teamCount > 0 && (
         <TeamsCorrectCount {...teamsCorrect} />
+      )}
+      {speedBonusTeams.length > 0 && (
+        <p
+          data-testid="speed-bonus-teams"
+          className="font-display text-display-2xl text-yellow"
+        >
+          ⚡ +{SPEED_BONUS_POINTS} {speedBonusTeams.join(' · ')}
+        </p>
       )}
       <PowerUpCounts counts={live?.powerUpCounts ?? []} />
     </div>

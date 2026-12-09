@@ -372,6 +372,18 @@ export function findLiveEditViolations(
       ),
     );
 
+    if (
+      (currentRound.speedRound ?? false) !== (incomingRound.speedRound ?? false)
+    ) {
+      issues.push({
+        roundIndex,
+        questionIndex: null,
+        field: 'speedRound',
+        message:
+          'Cannot change Speed round on a round a live session has reached',
+      });
+    }
+
     const roundDescription = described[roundIndex];
     // Stryker disable next-line ConditionalExpression: equivalent, this loop only visits reached rounds, which are never 'free' (a free round pins no questions, so skipping it changes nothing)
     if (roundDescription.structureEditing === 'free') continue;

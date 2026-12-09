@@ -9,6 +9,8 @@ import {
 import {
   ROUND_CATEGORIES,
   ROUND_NOTE_MAX_LENGTH,
+  SPEED_BONUS_PLACES,
+  SPEED_BONUS_POINTS,
   type QuizDraftIssue,
 } from '@campus-pubquiz/types';
 import { Button } from '@/app/components/button';
@@ -135,25 +137,38 @@ export function QuizRoundEditor({
           <FieldErrors issues={fieldIssues(roundLevelIssues, 'title')} />
         </div>
         {!isQuickfire && (
-          <BreakAfterToggle
-            isLast={isLast}
-            isReached={isReached}
-            breakAfter={round.breakAfter}
-            onChange={(breakAfter) => onChange({ breakAfter })}
-          />
-        )}
-        {!isQuickfire && (
-          <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
-            <input
-              type="checkbox"
-              checked={round.notDoubled}
-              onChange={(event) =>
-                onChange({ notDoubled: event.target.checked })
-              }
-              className="h-4 w-4"
+          <>
+            <BreakAfterToggle
+              isLast={isLast}
+              isReached={isReached}
+              breakAfter={round.breakAfter}
+              onChange={(breakAfter) => onChange({ breakAfter })}
             />
-            Can&apos;t be doubled (no joker or extra joker)
-          </label>
+            <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
+              <input
+                type="checkbox"
+                checked={round.notDoubled}
+                onChange={(event) =>
+                  onChange({ notDoubled: event.target.checked })
+                }
+                className="h-4 w-4"
+              />
+              Can&apos;t be doubled (no joker or extra joker)
+            </label>
+            <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
+              <input
+                type="checkbox"
+                checked={round.speedRound}
+                disabled={isReached}
+                onChange={(event) =>
+                  onChange({ speedRound: event.target.checked })
+                }
+                className="h-4 w-4"
+              />
+              ⚡ Speed round ({SPEED_BONUS_PLACES} fastest right answers +
+              {SPEED_BONUS_POINTS})
+            </label>
+          </>
         )}
         <Button
           type="button"
@@ -227,6 +242,7 @@ export function QuizRoundEditor({
         </p>
       )}
       <FieldErrors issues={fieldIssues(roundLevelIssues, 'notDoubled')} />
+      <FieldErrors issues={fieldIssues(roundLevelIssues, 'speedRound')} />
       <FieldErrors issues={fieldIssues(roundLevelIssues, 'questions')} />
 
       <RoundQuestions

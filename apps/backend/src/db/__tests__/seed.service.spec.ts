@@ -205,6 +205,7 @@ describe('SeedService (Postgres integration)', () => {
         note: 'Say hi',
         showNoteOnScreen: true,
         notDoubled: true,
+        speedRound: true,
       });
       em.create(Question, {
         round: first,
@@ -258,6 +259,7 @@ describe('SeedService (Postgres integration)', () => {
         note: 'Say hi',
         showNoteOnScreen: true,
         notDoubled: true,
+        speedRound: true,
       });
       expect(rounds.map((round) => round.quickfire)).toEqual([true, true]);
       expect(Object.values(rounds[0].questionNotesById ?? {})).toContain(

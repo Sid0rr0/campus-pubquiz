@@ -36,8 +36,8 @@ export class AnswersChanges {
   /**
    * A team's answer arrived from `socketId`. Refuses it when the question is
    * no longer open or the socket doesn't own the team's seat (both checked
-   * before the answer is stored); otherwise measures the quickfire response time
-   * from the phase start, stores the answer and runs the answer refresh, which
+   * before the answer is stored); otherwise measures the response time from
+   * when the question first opened, stores the answer and runs the answer refresh, which
    * lists the submitting team so its phones get the saved answer in a team view.
    */
   async submit(
@@ -51,10 +51,9 @@ export class AnswersChanges {
     }
     requireSeat(session, socketId, NOT_YOUR_TEAM_ANSWER_ERROR, teamId);
 
-    const responseMs =
-      session.phaseStartedAt === null
-        ? null
-        : Date.now() - session.phaseStartedAt;
+    const openedAt =
+      session.questionOpenedAt[questionId] ?? session.phaseStartedAt;
+    const responseMs = openedAt === null ? null : Date.now() - openedAt;
     try {
       await this.answerService.submit(
         session.seededGame.gameSessionId,
@@ -87,30 +86,71 @@ export class AnswersChanges {
     answerId: number,
     pointsAwarded: number,
   ): Promise<SessionChange<SessionOutcome>> {
-    const { gameSessionId, rounds } = session.seededGame;
-    let questionId: number;
-    try {
-      questionId = await this.answerService.questionIdOf(
-        gameSessionId,
-        answerId,
-      );
-      const question = rounds
-        .flatMap((round) => round.questions)
-        .find(({ id }) => id === questionId);
-      if (question === undefined) {
-        throw new SessionRefusal(
-          'This answer is not to a question in the session',
-        );
-      }
+    const questionId = await this.refusingAnswerErrors(async () => {
+      const question = await this.questionOfAnswer(session, answerId);
       await this.answerService.grade(
-        gameSessionId,
+        session.seededGame.gameSessionId,
         answerId,
         question,
         pointsAwarded,
       );
+      return question.id;
+    });
+    return await this.refreshAnswers(session, questionId, 'hand grade');
+  }
+
+  /**
+   * The quiz master gives or takes away a right answer's Speed bonus. Refused
+   * while the question still takes answers, and for what the answer service
+   * refuses (not a speed round question, not a right answer); otherwise runs
+   * the answer refresh, as a hand grade does.
+   */
+  async setSpeedBonus(
+    session: SessionState,
+    answerId: number,
+    speedBonus: boolean,
+  ): Promise<SessionChange<SessionOutcome>> {
+    const questionId = await this.refusingAnswerErrors(async () => {
+      const question = await this.questionOfAnswer(session, answerId);
+      if (findQuestionOpenForAnswering(session, question.id)) {
+        throw new SessionRefusal(
+          'A speed bonus can change once the question is locked',
+        );
+      }
+      await this.answerService.setSpeedBonus(
+        session.seededGame.gameSessionId,
+        answerId,
+        question,
+        speedBonus,
+      );
+      return question.id;
+    });
+    return await this.refreshAnswers(session, questionId, 'hand grade');
+  }
+
+  /** The session's copy of the question a stored answer is to; refuses one outside the session. */
+  private async questionOfAnswer(session: SessionState, answerId: number) {
+    const { gameSessionId, rounds } = session.seededGame;
+    const questionId = await this.answerService.questionIdOf(
+      gameSessionId,
+      answerId,
+    );
+    const question = rounds
+      .flatMap((round) => round.questions)
+      .find(({ id }) => id === questionId);
+    if (question === undefined) {
+      throw new SessionRefusal(
+        'This answer is not to a question in the session',
+      );
+    }
+    return question;
+  }
+
+  /** Runs `step`, turning the answer module's own refusals into refusals for the quiz master; anything else (a lost database connection) is logged and answered generically. */
+  private async refusingAnswerErrors<T>(step: () => Promise<T>): Promise<T> {
+    try {
+      return await step();
     } catch (error) {
-      // Only the answer module's own refusals reach the quiz master; anything
-      // else (a lost database connection) is logged and answered generically.
       if (
         error instanceof AnswerGradeRefusedError ||
         error instanceof NotFoundError
@@ -119,7 +159,6 @@ export class AnswersChanges {
       }
       throw error;
     }
-    return await this.refreshAnswers(session, questionId, 'hand grade');
   }
 
   /**

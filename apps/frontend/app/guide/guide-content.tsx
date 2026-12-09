@@ -86,7 +86,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     title: 'Power-ups',
     paragraphs: [
       'The "Power-ups" tab (lobby Session Settings) lets teams spend coins: set starting coins and each power-up\'s cost and uses. Teams shows a Coins column.',
-      'Seven power-ups: 50/50 and Ask the room (multiple choice), First letter and Letter count (typed answers), Pin one (sort, match), Wider margin (Number), Extra joker (doubles the next round).',
+      'Seven power-ups: 50/50 and Ask the room (multiple choice), First letter and Letter count (typed answers), Pin one (sort, match), Wider margin (Number), Extra joker (next round doubled).',
       "Ask the room needs 3 other teams' option answers first. A team that rated every round of its last league night carries 2 coins in, even with power-ups off.",
       'Grading names the power-ups each answer used. Never refunded: after an answer-key fix, give the coin back with a coin award. Deleting a shot or selfie award removes its coin.',
     ],
@@ -95,14 +95,14 @@ const GUIDE_SECTIONS: GuideSection[] = [
     title: 'Quickfire quizzes',
     paragraphs: [
       'Each quickfire question is its own block: open, countdown, reveal; no break. Faster right answers score more, down to half the points.',
-      'Session Settings sets the "Quickfire question timer" (blank: no timer, full points); Advance starts the countdown early. No jokers, power-ups, coins or leagues.',
+      'Session Settings sets the "Quickfire question timer" (blank: no timer); Advance starts the countdown early. No jokers, power-ups, coins or leagues.',
     ],
   },
   {
     title: 'The Control layout',
     paragraphs: [
       'The phase timer sits beside "Quiz Master" in the sidebar.',
-      'The detail column mirrors the big screen: a question with its options (Number: margin too), a round title card (category, author, Round note) or a break card ("Break N", "(final)" on the last).',
+      'The detail column mirrors the big screen: the question (options, margin), a round title card (category, author, Round note) or a break card ("Break N").',
       'Click a question number, T or B to look ahead; the column follows the big screen again on arrival.',
       "The grading list sits full width below, for the detail column's question; a title or break card has none.",
     ],
@@ -125,7 +125,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     title: 'Media and sound',
     paragraphs: [
-      'Pause and "Play again" show for video or audio. With autoplay off, press Play. Unplayable videos are hidden; Control says so.',
+      'Pause and "Play again" show for video or audio; with autoplay off, press Play. Unplayable videos are hidden; Control says so.',
       'Display sound mutes the big screen.',
     ],
   },
@@ -133,6 +133,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
     title: 'Grading',
     paragraphs: [
       'Grade an answer as soon as it arrives; finish in the break: the quiz will not leave the break while an answer is ungraded.',
+      'Speed round: the 3 fastest right answers per question earn +0.5. Grading lists answers fastest first; ⚡ toggles a bonus on right ones.',
       'A graded answer a team changes is cleared for you to regrade. Grading by question type:',
     ],
     bullets: QUESTION_TYPE_BULLETS,
@@ -140,7 +141,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     title: 'The break and break review',
     paragraphs: [
-      'When a block ends, answers close and the big screen shows a break card and timer. Break End Time extends it.',
+      'When a block ends, answers close; the big screen shows a break card and timer. Break End Time extends it.',
       "Previous steps back through the block's questions, answers hidden: the break review.",
     ],
   },
@@ -172,8 +173,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Teams shows who's connected and answered. Kick removes a team; Kick and ban also blocks rejoining and zeroes its ungraded answers (unban: /teams).",
       'A stuck phone offers "Tap to reconnect" after 10 seconds; the big screen shows "Reconnecting…".',
       'Each team shows its player count, flagged over the player cap ("max players per team"); nothing is deducted, so give a negative bonus.',
-      'To correct a count, press Edit, enter 1 to 20 and Save.',
-      "Bonus points: in the team's menu choose Award bonus, pick category and points, press Award. With power-ups on, a shot or selfie also gives 2 coins, pre-filled in the Coins field (the total); edit it, or go negative to take.",
+      'To correct a count, press Edit, enter 1-20, Save.',
+      'Bonus points: team menu, Award bonus, pick category and points. With power-ups on, a shot or selfie also gives 2 coins (pre-filled Coins field; edit it, or go negative to take).',
       'A team forgot its code: Show team code (/teams, actions menu); it can rejoin with its name and code. If it joined anew, press "Merge with…" on its page after the night; a merge can\'t be undone.',
     ],
   },
@@ -186,7 +187,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     title: 'Remote and keyboard shortcuts',
     paragraphs: [
-      'Remote (Sessions page), for your phone: Previous, Advance, leaderboard controls, next-up preview and your notes.',
+      'Remote (Sessions page), for your phone: Previous, Advance, leaderboard, next-up preview and notes.',
       'These shortcuts work on Control except while typing in a form field:',
     ],
     bullets: SHORTCUT_BULLETS,
@@ -207,11 +208,11 @@ const GUIDE_SECTIONS: GuideSection[] = [
       "Pick the mode (Pub or Quickfire) first; it's permanent. Quickfire imports refuse other types; blank points become 1000.",
       'Round note: up to 500 characters, for Remote and the Control title card. "Show on screen" adds the big screen; phones never see it.',
       'Question notes: tick "Show on screen at reveal" to show them under the answer.',
-      'Media URL: picture, audio, YouTube or video link; paste Shorts as /shorts/ links.',
+      'Media URL: picture, audio, YouTube or video link (Shorts as /shorts/ links).',
       `Number: the margin row has a number field and % / absolute switch. CSV: {margin: "5%"}; {scoring: …} sets ${SCORING_NOTE}.`,
       'Video: "Hide video (sound only)" covers it until the reveal. CSV: {hideVideo: true}.',
       'Clip and Reveal times take seconds, M:SS or H:MM:SS. Blank Reveal times replay the clip; 0 plays it whole. CSV: {start: "1:22", end: "2:20", revealStart: "2:30"}.',
-      `CSV: one row per question; break_after = 1 on any round row ends its block. By hand, fill category, author, round_note, show_round_note (1 = on screen), not_doubled (1 = no joker), notes and show_note (1 shows them at reveal). The type column takes ${CSV_TYPE_IDENTIFIERS}.`,
+      `CSV: one row per question; break_after = 1 on any round row ends its block. By hand, fill category, author, round_note, show_round_note (1 = on screen), not_doubled (1 = no joker), speed_round (1 = speed), notes, show_note (1 = at reveal). The type column takes ${CSV_TYPE_IDENTIFIERS}.`,
     ],
     link: {
       href: '/sample-quiz-import.csv',

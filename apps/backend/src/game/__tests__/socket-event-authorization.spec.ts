@@ -115,6 +115,11 @@ const SENDERS: Record<keyof typeof D, EventSender> = {
       gateway.handleGradeAnswer(asSocket(socket), payload),
     payload: () => ({ answerId: 1, pointsAwarded: 1 }),
   },
+  setSpeedBonus: {
+    send: (gateway, socket, payload) =>
+      gateway.handleSetSpeedBonus(asSocket(socket), payload),
+    payload: () => ({ answerId: 1, speedBonus: true }),
+  },
   kickTeam: {
     send: (gateway, socket, payload) =>
       gateway.handleKickTeam(asSocket(socket), payload),

@@ -15,6 +15,7 @@ import {
   type CreateShowdownRoundPayload,
   type GameAction,
   type GradeAnswerPayload,
+  type SetSpeedBonusPayload,
   type KickTeamPayload,
   type PresenterContextPayload,
   type SetBreakEndTimePayload,
@@ -44,6 +45,8 @@ export interface UseAdminGameResult {
   presenterContext: PresenterContextPayload | null;
   sendAction: (action: GameAction) => Promise<AckResult>;
   gradeAnswer: (answerId: number, pointsAwarded: number) => Promise<AckResult>;
+  /** Gives or takes away a right answer's Speed bonus. */
+  setSpeedBonus: (answerId: number, speedBonus: boolean) => Promise<AckResult>;
   kickTeam: (teamId: number, ban?: boolean) => Promise<AckResult>;
   /** Sets or corrects a team's player count; a rejection is a toast and the returned result. */
   setTeamPlayerCount: (
@@ -163,6 +166,15 @@ export function useAdminGame(
     [emitAction],
   );
 
+  const setSpeedBonus = useCallback(
+    (answerId: number, speedBonus: boolean) => {
+      const payload: SetSpeedBonusPayload = { answerId, speedBonus };
+      return emitAction(SOCKET_EVENTS.SET_SPEED_BONUS, payload);
+    },
+    // Stryker disable next-line ArrayDeclaration: equivalent — `emitAction` never changes, so `setSpeedBonus` is the same function either way
+    [emitAction],
+  );
+
   const kickTeam = useCallback(
     (teamId: number, ban?: boolean) => {
       const payload: KickTeamPayload = { teamId, ban };
@@ -264,6 +276,7 @@ export function useAdminGame(
     presenterContext,
     sendAction,
     gradeAnswer,
+    setSpeedBonus,
     kickTeam,
     setTeamPlayerCount,
     setTeamSide,

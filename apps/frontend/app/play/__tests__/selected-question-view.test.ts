@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { selectedQuestionViewOf } from '@/app/play/selected-question-view';
 
-const question = { id: 2, roundNumber: 2 } as never;
+const question = { id: 2, roundNumber: 2, type: 'free_text' } as never;
 const purchase = (questionId: number) =>
   ({ questionId, effect: { kind: 'fifty_fifty' } }) as never;
 
@@ -15,12 +15,15 @@ const input = (overrides: Record<string, unknown> = {}) =>
         { id: 1, roundNumber: 1 },
         { id: 2, roundNumber: 2 },
       ],
+      speedRoundNumbers: [2],
     },
     myAnswers: { 2: { value: 'Paris', grade: null, clue: null } },
     myJokerExtras: { 2: 3 },
     myDoubledRounds: [{ roundId: 20, roundNumber: 2, title: 'Music' }],
     myPurchases: [purchase(2), purchase(1)],
-    openedQuestions: [{ id: 2, pointsAwarded: 3, verdict: 'correct' }],
+    openedQuestions: [
+      { id: 2, pointsAwarded: 3, verdict: 'correct', speedBonus: true },
+    ],
     selectedQuestion: question,
     ...overrides,
   }) as never;
@@ -39,11 +42,21 @@ describe('selectedQuestionViewOf', () => {
       clue: null,
       points: 3,
       verdict: 'correct',
+      speedBonus: true,
       jokerExtra: 3,
       isDoubledRound: true,
+      isSpeedRound: true,
       purchases: [purchase(2)],
       isAnsweringNow: true,
     });
+  });
+
+  it('tags no speed round question of a type that never earns the bonus', () => {
+    expect(
+      selectedQuestionViewOf(
+        input({ selectedQuestion: { id: 2, type: 'closest_guess' } }),
+      )?.isSpeedRound,
+    ).toBe(false);
   });
 
   it('carries the recorded clue of a Clue answer', () => {

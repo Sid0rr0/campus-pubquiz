@@ -1,9 +1,10 @@
-import type {
-  BlockQuestionView,
-  DoubledRoundView,
-  PlayersStatePayload,
-  PurchaseView,
-  QuestionView,
+import {
+  earnsSpeedBonus,
+  type BlockQuestionView,
+  type DoubledRoundView,
+  type PlayersStatePayload,
+  type PurchaseView,
+  type QuestionView,
 } from '@campus-pubquiz/types';
 import type { MyAnswer } from '@/app/lib/team-link';
 import type { OpenedQuestionEntry } from '@/app/play/opened-questions';
@@ -11,7 +12,7 @@ import type { OpenedQuestionEntry } from '@/app/play/opened-questions';
 interface SelectedQuestionViewInput {
   view: Pick<
     PlayersStatePayload,
-    'phoneScreen' | 'blockQuestions' | 'isAnswerable'
+    'phoneScreen' | 'blockQuestions' | 'isAnswerable' | 'speedRoundNumbers'
   >;
   myAnswers: Readonly<Partial<Record<number, MyAnswer>>>;
   myJokerExtras: Readonly<Record<number, number>>;
@@ -52,6 +53,15 @@ export function selectedQuestionViewOf({
     isDoubledRound: myDoubledRounds.some(
       (round) => round.roundNumber === roundNumber,
     ),
+    // The tag says a right answer can earn the bonus, so a type that never earns it gets none.
+    isSpeedRound: earnsSpeedBonus(
+      {
+        speedRound:
+          roundNumber !== undefined &&
+          view.speedRoundNumbers.includes(roundNumber),
+      },
+      selectedQuestion.type,
+    ),
     purchases: myPurchases.filter((purchase) => purchase.questionId === id),
     isAnsweringNow: isAnsweringNowOn(view),
   };
@@ -65,6 +75,7 @@ function resultOf(
   return {
     points: entry?.pointsAwarded ?? null,
     verdict: entry?.verdict ?? null,
+    speedBonus: entry?.speedBonus ?? false,
     jokerExtra: entry ? (jokerExtras[entry.id] ?? null) : null,
   };
 }

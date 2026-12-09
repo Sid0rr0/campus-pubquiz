@@ -249,6 +249,7 @@ export function buildPlayersFields(
   | 'jokerRounds'
   | 'extraJokerOffer'
   | 'notDoubledRounds'
+  | 'speedRoundNumbers'
 > {
   const { rounds, settings } = session.seededGame;
   const offered = extraJokerOfferedRound(session);
@@ -268,6 +269,9 @@ export function buildPlayersFields(
       canBeDoubled(round)
         ? []
         : [{ roundId: round.id, roundNumber: index + 1 }],
+    ),
+    speedRoundNumbers: rounds.flatMap((round, index) =>
+      round.speedRound ? [index + 1] : [],
     ),
     jokerRounds: isJokerLineupKnown(session)
       ? describeJokerPickRounds(session, false)

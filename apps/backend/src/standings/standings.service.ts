@@ -13,6 +13,10 @@ import {
   rankTeams,
 } from '@campus-pubquiz/types';
 import { doubledRoundsQuery } from '@/standings/doubled-rounds-query';
+import {
+  COUNTED_ANSWER_POINTS_SQL,
+  speedBonusQuery,
+} from '@/standings/speed-bonus-query';
 import { GameSessionTeam } from '@/db/entities/game-session-team.entity';
 import { EndedSessionsRead } from '@/ended-sessions-read/ended-sessions-read';
 import { GameSessionTeamRepository } from '@/db/repositories/game-session-team.repository';
@@ -82,6 +86,11 @@ function roundPointsQuery(knex: Knex, gameSessionIds?: readonly number[]) {
               .andOn('dr.team_id', 'a.team_id')
               .andOn('dr.round_id', 'q.round_id');
           },
+        )
+        .leftJoin(
+          speedBonusQuery(knex, { gameSessionIds }).as('sb'),
+          'sb.answer_id',
+          'a.id',
         ),
       gameSessionIds,
       'a.game_session_id',
@@ -92,9 +101,10 @@ function roundPointsQuery(knex: Knex, gameSessionIds?: readonly number[]) {
       // The doubled-rounds fragment matches on the answer's own round and has
       // one row per doubled round (joker or extra joker, never both counted),
       // so that round's answer points count double, never more (ADR 0004).
+      // An answer's points include its Speed bonus, so a doubled round doubles it.
       .select(
         knex.raw(
-          'sum(a.points_awarded * case when dr.round_id is null then 1 else ?::int end) as total',
+          `sum(${COUNTED_ANSWER_POINTS_SQL} * case when dr.round_id is null then 1 else ?::int end) as total`,
           [JOKER_MULTIPLIER],
         ),
       )
@@ -170,14 +180,19 @@ export class StandingsService {
           );
         })
         .join('teams as t', 't.id', 'a.team_id')
+        .leftJoin(
+          speedBonusQuery(knex, { gameSessionIds: [gameSessionId] }).as('sb'),
+          'sb.answer_id',
+          'a.id',
+        )
         .where('a.game_session_id', gameSessionId)
         .select('a.question_id as questionId', 'a.team_id as teamId')
         .select('t.name as teamName', 'a.verdict as verdict')
-        .select(
-          'a.points_awarded as pointsAwarded',
-          'a.response_ms as responseMs',
-          'a.clue as clue',
-        ) as Promise<ScoringAnswer[]>,
+        .select(knex.raw(`${COUNTED_ANSWER_POINTS_SQL} as "pointsAwarded"`))
+        .select(knex.raw('sb.answer_id is not null as "speedBonus"'))
+        .select('a.response_ms as responseMs', 'a.clue as clue') as Promise<
+        ScoringAnswer[]
+      >,
       knex('bonus_awards')
         .where('game_session_id', gameSessionId)
         .select('team_id as teamId', 'category', 'points')
@@ -337,13 +352,19 @@ export class StandingsService {
         .select('q.points as points', 'r.id as roundId') as Promise<
         (SessionResultQuestion & { gameSessionId: number })[]
       >,
-      knex('answers')
-        .whereIn('game_session_id', endedIds)
-        .select('game_session_id as gameSessionId')
-        .select('question_id as questionId', 'team_id as teamId')
-        .select('verdict', 'points_awarded as pointsAwarded') as Promise<
-        (SessionResultAnswer & { gameSessionId: number })[]
-      >,
+      knex('answers as a')
+        .leftJoin(
+          speedBonusQuery(knex, { gameSessionIds: endedIds }).as('sb'),
+          'sb.answer_id',
+          'a.id',
+        )
+        .whereIn('a.game_session_id', endedIds)
+        .select('a.game_session_id as gameSessionId')
+        .select('a.question_id as questionId', 'a.team_id as teamId')
+        .select('a.verdict as verdict')
+        .select(
+          knex.raw(`${COUNTED_ANSWER_POINTS_SQL} as "pointsAwarded"`),
+        ) as Promise<(SessionResultAnswer & { gameSessionId: number })[]>,
     ]);
 
     for (const gameSessionId of endedIds) {

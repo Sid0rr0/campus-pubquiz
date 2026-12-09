@@ -146,6 +146,7 @@ describe('CSV round-trip through the question kinds', () => {
       author: 'Sam',
       show_round_note: '',
       not_doubled: '',
+      speed_round: '',
       show_note: '',
     });
   });
@@ -212,6 +213,17 @@ describe('CSV round-trip through the question kinds', () => {
     expect(earlier.row).toMatchObject({ roundNote: '', showRoundNote: '' });
   });
 
+  it('carries the speed round mark on the last row of a round, blank when off', () => {
+    const marked = roundTrip(QUESTION_BY_TYPE.free_text, {
+      ...ROUND,
+      speedRound: true,
+    });
+
+    expect(marked.row.speedRound).toBe('1');
+    expect(marked.meta.speed_round).toBe('1');
+    expect(roundTrip(QUESTION_BY_TYPE.free_text).row.speedRound).toBe('');
+  });
+
   it('carries the not-doubled mark on the last row of a round, blank when off', () => {
     const marked = roundTrip(QUESTION_BY_TYPE.free_text, {
       ...ROUND,
@@ -243,6 +255,7 @@ describe('CSV round-trip through the question kinds', () => {
       category: '',
       show_round_note: '',
       not_doubled: '',
+      speed_round: '',
       show_note: '',
     });
     expect(noBreak.break_after).toBe('');

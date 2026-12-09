@@ -63,6 +63,26 @@ describe('DisplayPage — reveal moment', () => {
     });
   }
 
+  describe('speed bonus', () => {
+    it('names the speed bonus teams, fastest first, under the answer', () => {
+      showDisplayAt(atReveal({ speedBonusTeams: { 1: ['Bees', 'Ants'] } }));
+
+      render(<DisplayPage />);
+
+      expect(screen.getByTestId('speed-bonus-teams')).toHaveTextContent(
+        '⚡ +0.5 Bees · Ants',
+      );
+    });
+
+    it('draws no speed bonus line when no team holds one', () => {
+      showDisplayAt(atReveal());
+
+      render(<DisplayPage />);
+
+      expect(screen.queryByTestId('speed-bonus-teams')).not.toBeInTheDocument();
+    });
+  });
+
   describe('teams-correct count', () => {
     it('shows how many of the teams got the question right, with the close ones', () => {
       showDisplayAt(

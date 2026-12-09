@@ -55,6 +55,7 @@ export interface RoundDescription {
   /** Host-only round note; reaches the display view only with showNoteOnScreen. */
   note?: string;
   showNoteOnScreen?: boolean;
+  speedRound?: boolean;
   questions?: QuestionDescription[];
 }
 
@@ -96,6 +97,8 @@ export interface SessionDescription {
   highestClueShown?: Record<number, number>;
   /** The verdict of each team's answer, by question id (the teams-correct count of the reveal reads them from the Scoring records). */
   answerVerdicts?: Record<number, ScoringAnswer['verdict'][]>;
+  /** The teams holding a Speed bonus, fastest first, by question id: each a right answer in the Scoring records. */
+  speedBonusTeams?: Record<number, string[]>;
   /** `jokerPickEndsAt` defaults to a minute from now while the status is `joker_pick` (an open pick); pass `null` for a closed one. */
   timers?: Partial<
     Pick<
@@ -176,6 +179,7 @@ function buildRounds(descriptions: RoundDescription[]): SeededRound[] {
       author: round.author,
       note: round.note,
       showNoteOnScreen: round.showNoteOnScreen,
+      speedRound: round.speedRound,
     }),
     questions: built[index].questions,
     questionNotesById: built[index].notes,
@@ -324,8 +328,8 @@ export function buildSessionState(
     highestClueShown: description.highestClueShown ?? {},
     scoringRecords: {
       powerUps: [],
-      answers: Object.entries(description.answerVerdicts ?? {}).flatMap(
-        ([questionId, verdicts]) =>
+      answers: Object.entries(description.answerVerdicts ?? {})
+        .flatMap(([questionId, verdicts]): ScoringAnswer[] =>
           verdicts.map((verdict, index) => ({
             questionId: Number(questionId),
             teamId: index + 1,
@@ -334,7 +338,21 @@ export function buildSessionState(
             pointsAwarded: verdict === 'correct' ? 1 : 0,
             responseMs: null,
           })),
-      ),
+        )
+        .concat(
+          Object.entries(description.speedBonusTeams ?? {}).flatMap(
+            ([questionId, teamNames]) =>
+              teamNames.map((teamName, index) => ({
+                questionId: Number(questionId),
+                teamId: 100 + index,
+                teamName,
+                verdict: 'correct' as const,
+                pointsAwarded: 1.5,
+                responseMs: (index + 1) * 1000,
+                speedBonus: true,
+              })),
+          ),
+        ),
       bonusAwards: [],
     },
     closestGuessSummaries: closestGuessSummariesOf(roundDescriptions, rounds),

@@ -289,6 +289,28 @@ describe('settling the opened questions', () => {
     expect(settled.revealedQuickfireQuestionIds).toEqual([98]);
   });
 
+  it('stamps each question with the time it first opened, never a later one', () => {
+    const first = move(
+      sessionOver(rounds, progressAt('lobby')),
+      progressAt('question_open', { furthestOpenIndex: 0 }),
+    );
+    const second = move(
+      first,
+      progressAt('question_open', { questionIndex: 1, furthestOpenIndex: 1 }),
+      'ADVANCE',
+      NOW + 30_000,
+    );
+    const back = move(
+      second,
+      progressAt('question_open', { furthestOpenIndex: 1 }),
+      'PREVIOUS',
+      NOW + 60_000,
+    );
+
+    expect(first.questionOpenedAt).toEqual({ 1: NOW });
+    expect(back.questionOpenedAt).toEqual({ 1: NOW, 2: NOW + 30_000 });
+  });
+
   it('opens nothing before the first block starts', () => {
     expect(
       move(sessionOver(rounds, progressAt('lobby')), progressAt('rules'))

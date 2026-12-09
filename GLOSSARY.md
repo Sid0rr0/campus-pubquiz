@@ -121,6 +121,14 @@ _Avoid_: clean round, full marks
 Exactly half a question's points, so half of a 1-point question is 0.5 and half of 3 is 1.5. Points the app works out itself (a part-right match, a quickfire speed score) are kept to the nearest half point.
 _Avoid_: partial points (a partial answer can earn any share, not just half)
 
+**Speed round**:
+A pub quiz round the quiz author marks as a race: on each of its questions, the three fastest `correct` answers earn a **Speed bonus**. An answer's time runs from the question first being opened to the team's last change of its answer, so a correction costs the team its speed. Closest-guess and Clue questions in a speed round earn no speed bonus, and neither does a team banned when the speed bonuses are decided. A quickfire quiz has no speed rounds.
+_Avoid_: fast round, quickfire round (quickfire scales every answer's points by speed; that's **speed scoring**)
+
+**Speed bonus**:
+The 0.5 points added to one of the three fastest `correct` answers to a question in a **Speed round** (more than three when teams tie to the millisecond on third). It is part of the answer's points, so a doubled round doubles it. A question's speed bonuses follow the current verdicts until the quiz master hands one out or takes one away. From then on that question is **manual**: the quiz master decides which `correct` answers have one, any number of them, until a key fix makes it automatic again. An answer that stops being `correct` loses its speed bonus.
+_Avoid_: bonus (on its own; that's a **Bonus award**), speed points
+
 **Margin**:
 How far a Number question's answer may be from the key and still be correct, either as a percentage of the key or as an absolute amount; both ends count. A margin of 0 means only the exact key is correct.
 _Avoid_: tolerance, error margin, range

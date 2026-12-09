@@ -273,6 +273,18 @@ export class GameGateway
     );
   }
 
+  @SubscribeMessage(SOCKET_EVENT_DECLARATIONS.setSpeedBonus.event)
+  async handleSetSpeedBonus(
+    @ConnectedSocket() client: GameSocket,
+    @MessageBody() rawPayload: unknown,
+  ): Promise<AckResult> {
+    return this.dispatch(
+      SOCKET_EVENT_DECLARATIONS.setSpeedBonus,
+      rawPayload,
+      client,
+    );
+  }
+
   @SubscribeMessage(SOCKET_EVENT_DECLARATIONS.kickTeam.event)
   async handleKickTeam(
     @ConnectedSocket() client: GameSocket,

@@ -7,7 +7,14 @@ import type {
   TeamAnswerView,
   Verdict,
 } from '@campus-pubquiz/types';
-import { clueToRecord, clueWorth, QUESTION_KINDS } from '@campus-pubquiz/types';
+import {
+  clueToRecord,
+  clueWorth,
+  earnsSpeedBonus,
+  fastestFirst,
+  QUESTION_KINDS,
+} from '@campus-pubquiz/types';
+import { speedBonusQuery } from '@/standings/speed-bonus-query';
 import { readQuestionPayload } from '@/db/question-payload';
 import { Answer } from '@/db/entities/answer.entity';
 import { SessionTeamBan } from '@/db/entities/session-team-ban.entity';
@@ -140,7 +147,7 @@ export class AnswerService {
     const existing = await this.answers.findOne(
       { gameSession: gameSessionId, question: questionId, team: teamId },
       // Stryker disable next-line ArrayDeclaration,ObjectLiteral: a column projection; loading every column reads the same two.
-      { fields: ['value', 'gradedAt', 'clue'] },
+      { fields: ['value', 'gradedAt', 'clue', 'responseMs'] },
     );
     const clue = clueToRecord(question, existing, value, highestClueShown);
     if (clue === 'frozen') throw new AnswerLockedError();
@@ -161,7 +168,9 @@ export class AnswerService {
         question: questionId,
         team: teamId,
         value,
-        responseMs,
+        // An answer's time is its last change: sending it again keeps it.
+        responseMs:
+          existing?.value === value ? existing.responseMs : responseMs,
         clue,
         ...grade.values,
         createdAt: now,
@@ -260,16 +269,43 @@ export class AnswerService {
       gameSessionId,
       questionId,
     );
+    const isRace =
+      rows.length > 0 &&
+      earnsSpeedBonus(rows[0].question.round, rows[0].question.type);
+    const lit = isRace
+      ? await this.speedBonusAnswerIds({ gameSessionId, questionId })
+      : new Set<number>();
     const clueCounts = new Map<number, number>();
-    return rows.map((row) =>
+    const views = rows.map((row) =>
       toAnswerView(
         row,
         used
           .filter(({ teamId }) => teamId === row.team.id)
           .map((u) => u.powerUp),
         clueCounts,
+        isRace ? lit.has(row.id) : null,
       ),
     );
+    // A speed round question lists its answers in the order they came in.
+    return isRace ? views.sort(fastestFirst) : views;
+  }
+
+  /** Ids of the answers holding a Speed bonus in the session, narrowed to a question or a team. */
+  private async speedBonusAnswerIds({
+    gameSessionId,
+    questionId,
+    teamId,
+  }: {
+    gameSessionId: number;
+    questionId?: number;
+    teamId?: number;
+  }): Promise<Set<number>> {
+    const rows = (await speedBonusQuery(this.answers.getKnex(), {
+      gameSessionIds: [gameSessionId],
+      questionId,
+      teamId,
+    })) as { answer_id: number }[];
+    return new Set(rows.map((row) => row.answer_id));
   }
 
   /**
@@ -298,12 +334,16 @@ export class AnswerService {
     gameSessionId: number,
     teamId: number,
   ): Promise<TeamAnswerView[]> {
-    const rows = await this.answers.find(
-      { gameSession: gameSessionId, team: teamId },
-      { populate: ['question'] },
-    );
+    const [rows, lit] = await Promise.all([
+      this.answers.find(
+        { gameSession: gameSessionId, team: teamId },
+        { populate: ['question'] },
+      ),
+      this.speedBonusAnswerIds({ gameSessionId, teamId }),
+    ]);
     const clueCounts = new Map<number, number>();
     return rows.map((row) => ({
+      speedBonus: lit.has(row.id),
       questionId: row.question.id,
       value: row.value,
       pointsAwarded: row.pointsAwarded,
@@ -376,6 +416,8 @@ export class AnswerService {
     hasBatchRun: boolean,
   ): Promise<{ rescored: boolean; answers: AnswerView[] }> {
     const rows = await this.findForQuestion(gameSessionId, question.id);
+    // A key fix puts the question's speed bonuses back to automatic.
+    for (const row of rows) row.speedBonus = null;
     const gradable = await this.withoutBanned(gameSessionId, rows);
     const { rescored, writes } = gradeOnKeyFix({
       question,
@@ -385,6 +427,7 @@ export class AnswerService {
       hasBatchRun,
     });
     await this.applyWrites(gradable, writes);
+    await this.answers.getEntityManager().flush();
     return {
       rescored,
       answers: await this.viewsOf(gameSessionId, question.id, gradable),
@@ -408,6 +451,43 @@ export class AnswerService {
     });
     if (!row) return;
     await this.applyWrites([row], [gradeOnWiderMarginBought(question, row)]);
+  }
+
+  /**
+   * The quiz master gives or takes away a right answer's Speed bonus. The
+   * first change makes the question manual: every answer to it stores whether
+   * it holds one now, then this answer takes `speedBonus`. Throws for an
+   * answer not to `question`, a question that earns no speed bonus, or an
+   * answer that isn't right.
+   */
+  async setSpeedBonus(
+    gameSessionId: number,
+    answerId: number,
+    question: GradableQuestion,
+    speedBonus: boolean,
+  ): Promise<void> {
+    const rows = await this.findForQuestion(gameSessionId, question.id);
+    const target = rows.find((row) => row.id === answerId);
+    if (target === undefined) {
+      throw new AnswerGradeRefusedError('This answer is not to that question');
+    }
+    if (!earnsSpeedBonus(target.question.round, target.question.type)) {
+      throw new AnswerGradeRefusedError('This question earns no speed bonus');
+    }
+    if (target.verdict !== 'correct') {
+      throw new AnswerGradeRefusedError(
+        'Only a right answer can have a speed bonus',
+      );
+    }
+    if (rows.every((row) => row.speedBonus === null)) {
+      const lit = await this.speedBonusAnswerIds({
+        gameSessionId,
+        questionId: question.id,
+      });
+      for (const row of rows) row.speedBonus = lit.has(row.id);
+    }
+    target.speedBonus = speedBonus;
+    await this.answers.getEntityManager().flush();
   }
 
   /** Applies the policy's grade writes (one per row), stamping one grading time per flush; keep is a no-op. */
@@ -502,16 +582,19 @@ export class AnswerService {
   ): Promise<Answer[]> {
     return this.answers.find(
       { gameSession: gameSessionId, question: questionId },
-      { populate: ['team', 'question'], orderBy: { team: { name: 'asc' } } },
+      {
+        populate: ['team', 'question', 'question.round'],
+        orderBy: { team: { name: 'asc' } },
+      },
     );
   }
 
   /**
    * Scales a quickfire question's points by answer speed once it locks (the
    * formula lives in Scoring's speedMultiplier), reading each answer's
-   * response time as stored at submit — measured from the phase start and
-   * overwritten on every resubmission, so a team that revises before lock is
-   * timed from its last submission. `questionTimerSeconds` is the session's
+   * response time as stored at submit — measured from when the question first
+   * opened and overwritten on every changed resubmission, so a team that
+   * revises before lock is timed from its last change. `questionTimerSeconds` is the session's
    * configured `quickfireQuestionTimerSeconds` (the real, fixed timer), not
    * however long the question actually stayed open — so a manual early lock
    * doesn't distort the ratio; null (unlimited) means no scaling. Re-scores
@@ -545,9 +628,12 @@ function toAnswerView(
   row: Answer,
   powerUps: PowerUpId[],
   clueCounts: Map<number, number>,
+  speedBonus: boolean | null,
 ): AnswerView {
   return {
     powerUps,
+    speedBonus,
+    responseMs: row.responseMs,
     answerId: row.id,
     teamId: row.team.id,
     teamName: row.team.name,

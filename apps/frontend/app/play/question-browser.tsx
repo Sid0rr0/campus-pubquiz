@@ -8,6 +8,8 @@ import {
   resolveAnswerKind,
   pinFor,
   POWER_UP_LABELS,
+  SPEED_BONUS_POINTS,
+  SPEED_ROUND_EXPLANATION,
   widenedMargin,
 } from '@campus-pubquiz/types';
 import type {
@@ -143,6 +145,11 @@ export function QuestionBrowser({
       }`}
     >
       {navigation && <PrevNextNav navigation={navigation} />}
+      {selected.isSpeedRound && (
+        <p className="w-fit self-center rounded-full bg-yellow/25 px-3 py-0.5 text-xs font-extrabold tracking-wide">
+          ⚡ Speed round: {SPEED_ROUND_EXPLANATION}
+        </p>
+      )}
       {totalPickerSlots > 1 && (
         <div className="order-last md:order-0">
           <QuestionPicker
@@ -163,6 +170,7 @@ export function QuestionBrowser({
           isVerdictShown={mode === 'revealing'}
           myAnswerPoints={selected.points}
           myAnswerJokerExtra={selected.jokerExtra}
+          hasSpeedBonus={selected.speedBonus}
           verdictTextClass={verdictTextClass}
         />
       ) : (
@@ -428,6 +436,7 @@ function RevealedAnswer({
   isVerdictShown,
   myAnswerPoints,
   myAnswerJokerExtra,
+  hasSpeedBonus,
   verdictTextClass,
 }: {
   revealQuestion: NonNullable<QuestionBrowserProps['revealQuestion']>;
@@ -436,6 +445,7 @@ function RevealedAnswer({
   isVerdictShown: boolean;
   myAnswerPoints: SelectedQuestionView['points'];
   myAnswerJokerExtra: SelectedQuestionView['jokerExtra'];
+  hasSpeedBonus: boolean;
   verdictTextClass: string;
 }) {
   return (
@@ -457,17 +467,14 @@ function RevealedAnswer({
             })
           : 'No answer submitted'}
       </p>
-      {isVerdictShown && myAnswerPoints !== null && (
-        <p
-          className={`font-body text-3xl font-extrabold tabular-nums ${verdictTextClass}`}
-        >
-          {myAnswerPoints} / {revealQuestion.points} points
-          {myAnswerJokerExtra !== null && (
-            <span className="ml-2 whitespace-nowrap text-foreground">
-              {`🃏 +${myAnswerJokerExtra}`}
-            </span>
-          )}
-        </p>
+      {isVerdictShown && (
+        <RevealedPoints
+          points={myAnswerPoints}
+          maxPoints={revealQuestion.points}
+          jokerExtra={myAnswerJokerExtra}
+          hasSpeedBonus={hasSpeedBonus}
+          verdictTextClass={verdictTextClass}
+        />
       )}
       {myAnswerClue !== null && (
         <p className="text-sm font-extrabold text-foreground/55">
@@ -475,6 +482,43 @@ function RevealedAnswer({
         </p>
       )}
     </div>
+  );
+}
+
+/** The team's points on a revealed question, with its joker extra and Speed bonus. */
+function RevealedPoints({
+  points,
+  maxPoints,
+  jokerExtra,
+  hasSpeedBonus,
+  verdictTextClass,
+}: {
+  points: SelectedQuestionView['points'];
+  maxPoints: number;
+  jokerExtra: SelectedQuestionView['jokerExtra'];
+  hasSpeedBonus: boolean;
+  verdictTextClass: string;
+}) {
+  return (
+    <>
+      {points !== null && (
+        <p
+          className={`font-body text-3xl font-extrabold tabular-nums ${verdictTextClass}`}
+        >
+          {points} / {maxPoints} points
+          {jokerExtra !== null && (
+            <span className="ml-2 whitespace-nowrap text-foreground">
+              {`🃏 +${jokerExtra}`}
+            </span>
+          )}
+        </p>
+      )}
+      {hasSpeedBonus && (
+        <p className="text-xl font-extrabold text-yellow">
+          ⚡ +{SPEED_BONUS_POINTS} speed bonus
+        </p>
+      )}
+    </>
   );
 }
 

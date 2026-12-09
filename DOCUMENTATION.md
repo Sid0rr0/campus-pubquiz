@@ -18,6 +18,7 @@ laptop. This document describes the system as currently built.
     - [The snapshot](#the-snapshot)
     - [Events](#events)
   - [Answer Lifecycle](#answer-lifecycle)
+    - [Speed rounds](#speed-rounds)
   - [Teams: Join, Reconnect, Kick and Ban](#teams-join-reconnect-kick-and-ban)
   - [Question Types](#question-types)
   - [Quiz Authoring and CSV Import](#quiz-authoring-and-csv-import)
@@ -531,6 +532,7 @@ view for a room.
 | `joinCode`        | Six-character code for this game session                                                                                               |
 | `teams`           | Connected/registered teams                                                                                                             |
 | `quizMode`        | The session's quiz mode (`pub` or `quickfire`); `/control` asks it which settings to show and send. `isCurrentRoundQuickfire` stays, per round, for `/play` and the big screen |
+| `speedRoundNumbers` | The 1-based numbers of the quiz's Speed rounds; the phone tags their title cards and questions from it |
 
 The base also holds the other fields every room reads (quiz structure,
 `questionLockAt`, settings, showdown state, `revealQuestions`). The closest_guess
@@ -662,7 +664,7 @@ module, in this order, and skips a fact with no data:
 
 | `kind`                   | Fields                                                 | Meaning                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fastest_correct_answer` | `teamName`, `responseMs`, `question`                   | Quickest `correct` answer to a quickfire question (response time is a race only there); ties go to the first team in leaderboard name order                                          |
+| `fastest_correct_answer` | `teamName`, `responseMs`, `question`                   | Quickest `correct` answer to a quickfire question or a speed round question that earns a Speed bonus (response time is a race only there); ties go to the first team in leaderboard name order |
 | `toughest_question`      | `correctRate` (0-1), `question`                        | Lowest correct rate above 0 of the revealed questions, never the question `nobody_got_it` names; skipped when none is below 1; never a `closest_guess` question                   |
 | `room_split`             | `correctRate` (0-1), `question`                        | Revealed question whose correct rate is closest to one half (strictly between 0 and 1); never a `closest_guess` question                                                          |
 | `nobody_got_it`          | `question`                                             | First revealed question with no `correct` answer (a question nobody answered is skipped); never a `closest_guess` question                                                        |
@@ -690,7 +692,7 @@ as its points' share of the question's points, over every roster team. A
 correct rate says nothing and it always has a winner: it is left out of
 `toughest_question`, `room_split` and `nobody_got_it`, and out of the
 `clean_sweep` block (a block of only closest guesses has no sweep).
-`fastest_correct_answer` stays quickfire-only. The
+`fastest_correct_answer` reads only quickfire and speed round questions. The
 facts about questions read only the blocks whose results are out, i.e. the
 blocks before the block in play; the block in play, or in its break, contributes
 nothing. That holds with **Early answer reveal** on too: the block in its break
@@ -1220,7 +1222,7 @@ team view sent beside it), `COIN_AWARDED` (a toast only; see Coin awards above),
 `SESSION_CLOSED`, `TEAM_KICKED` (no
 payload), plus the connection's `exception` message.
 
-Client → server: `ADMIN_ACTION`, `GRADE_ANSWER`, `KICK_TEAM`, `SET_TEAM_PLAYER_COUNT`, `SET_TEAM_JOKER`, `AWARD_BONUS`,
+Client → server: `ADMIN_ACTION`, `GRADE_ANSWER`, `SET_SPEED_BONUS` (`{ answerId, speedBonus }`; see [Speed rounds](#speed-rounds)), `KICK_TEAM`, `SET_TEAM_PLAYER_COUNT`, `SET_TEAM_JOKER`, `AWARD_BONUS`,
 `SET_BREAK_END_TIME`, `SET_DISPLAY_TEXT_SCALE`, `SET_DISPLAY_SOUND_MUTED`
 (`{ isDisplaySoundMuted: boolean }`) and `CREATE_SHOWDOWN_ROUND` (admin only); `JOIN_PLAYERS`, `SUBMIT_ANSWER`, `LEAVE_SESSION`, `RATE_ROUND`,
 `SEND_FEEDBACK`, `RATE_SESSION`, `SET_PLAYER_COUNT`, `PICK_JOKER`, `PICK_SIDE`, `BUY_POWER_UP` and `SUBMIT_SHOWDOWN_GUESS` (players only); `REPORT_MEDIA_UNPLAYABLE` (`{ mediaUrl }`, display only: see Unplayable video above). Every one is
@@ -1460,6 +1462,53 @@ itself — the display and other players just see counts.
 6. **Leaderboard** — recomputed from graded points plus bonus awards after
    every change and broadcast to all rooms; shown whenever the admin toggles
    it.
+
+### Speed rounds
+
+A round the quiz author marks **Speed round** (`Round.speedRound`, off by
+default; an editor checkbox hidden in a quickfire quiz, or the CSV's
+`speed_round` column) races its questions: on each one, the three fastest
+`correct` answers earn a **Speed bonus** of 0.5 points (`SPEED_BONUS_POINTS`,
+`SPEED_BONUS_PLACES` in `shared/types/src/speed-bonus.ts`). Teams tied to the
+millisecond on third all earn it; with fewer than three right answers only
+those do. A quickfire quiz has none: the draft save refuses the mark there ("A
+quickfire quiz has no speed rounds"). A Live edit save refuses changing the mark
+on a round a live session has reached; later rounds are free.
+
+- **What races.** Only types whose registry entry has `earnsSpeedBonus`
+  (closest-guess and Clue questions don't: closeness or the clue already reward
+  it), and never a team banned when the bonus is read.
+- **The time.** An answer's `responseMs` runs from when its question first
+  opened (`SessionState.questionOpenedAt`, stamped in `settleSession`, kept
+  across Previous and persisted as `game_sessions.question_opened_at`) to the
+  team's last change of its answer: resending the same value keeps the time, so
+  only a correction costs speed. Quickfire speed scoring reads the same time.
+- **Where it is decided.** `speedBonusQuery`
+  (`apps/backend/src/standings/speed-bonus-query.ts`) is the one place: every
+  figure built from answer points (round points, totals, the Scoring records,
+  ended-session results and the Night) left-joins it and adds the bonus to the
+  answer's points, so a joker or extra joker doubles it. Nothing derived is
+  stored: a grade change, key fix or ban moves the bonus with no write of its own.
+  `answers.points_awarded` stays the grade alone.
+- **The quiz master's override.** `SET_SPEED_BONUS` (admin only) gives or takes
+  away a `correct` answer's bonus once its question no longer takes answers
+  ("A speed bonus can change once the question is locked"; "Only a right answer
+  can have a speed bonus"; "This question earns no speed bonus"). The first
+  change makes the question manual: every answer to it stores
+  `answers.speed_bonus` as it stands, then the pressed one flips, and from then
+  on the stored flags decide, for any number of answers. An answer that stops
+  being `correct` loses it. A key fix sets every answer's flag back to null, so
+  the question is automatic again.
+- **What each room sees.** `ANSWERS_UPDATED` lists a speed round question's
+  answers fastest first, each with `responseMs` and `speedBonus` (`null` on a
+  question that earns none); `/control` shows `#place · seconds` and a ⚡ button,
+  yellow while lit, grey otherwise, disabled on an answer that isn't right. The
+  team view's answers carry `speedBonus`, false until the block's results show;
+  the phone says "⚡ +0.5 speed bonus" under its points at the reveal. The
+  display's `reveal` screen carries `speedBonusTeams` (fastest first, no times),
+  drawn under the answer; the early answer reveal (`answers`) has none. The
+  display's `round_title` screen carries `isSpeedRound`, and the big screen and
+  phones explain the race on the title card (`SPEED_ROUND_EXPLANATION`).
 
 A team's saved answers ride along in `JOIN_ACCEPTED`'s `teamView`, so a phone that
 reconnects (or reopens the tab) restores its checkmarks and can still revise
@@ -2310,11 +2359,11 @@ whatever the order of its fields.
 
 **CSV export mechanics**: purely client-side — `quizToCsv`
 (`apps/frontend/app/lib/quiz-csv-export.ts`) serializes the editor's current
-draft (unsaved edits included) into the same 16-column format the importer
+draft (unsaved edits included) into the same 17-column format the importer
 reads, so an exported file re-imports as-is. `break_after`, `category`,
-`author`, `round_note`, `show_round_note` and `not_doubled` all land on each
-round's last row (`show_round_note` and `not_doubled` are blank when the
-setting is off); `show_note` stays on
+`author`, `round_note`, `show_round_note`, `not_doubled` and `speed_round` all
+land on each round's last row (`show_round_note`, `not_doubled` and
+`speed_round` are blank when the setting is off); `show_note` stays on
 its question's own row, blank when off; `match` answers are rebuilt as
 `left+right` pairs. Rounds with no questions are omitted, and the quiz mode
 has no column, so it isn't exported. A `sort` or `match` question's scoring mode and a
@@ -2377,7 +2426,7 @@ plain links.
 Sheet row format (one row per question):
 
 ```
-round | type | question | options | answer | points | media_url | answer_media_url | notes | break_after | category | author | round_note | show_round_note | not_doubled | show_note
+round | type | question | options | answer | points | media_url | answer_media_url | notes | break_after | category | author | round_note | show_round_note | not_doubled | speed_round | show_note
 ```
 
 `type` is one of the seven [Question Types](#question-types) above — see
@@ -2425,6 +2474,12 @@ and `1` marks the round "Can't be doubled" (`Round.notDoubled`): a
 `break_after`; it has no effect there. "Add to quiz instead of replacing"
 appends to a round with the same title and keeps that round's own mark, as it
 keeps its category, author and note.
+
+`speed_round` is resolved the same way, `''`/`0`/`1`, and `1` marks the round a
+[Speed round](#speed-rounds) (`Round.speedRound`). The import keeps the mark
+in any quiz, but a quickfire quiz's editor hides it and never sends it, and
+the server refuses to save it on a quickfire quiz, so a quickfire quiz has no
+speed rounds.
 
 `show_note` is an optional cell for the question on that row, `''`/`0`/`1`
 (anything else is an issue on its cell). `1` turns on the question's "Show on

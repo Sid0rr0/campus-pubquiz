@@ -40,7 +40,7 @@ export function validateQuizDraft(
 
   request.rounds.forEach((round, roundIndex) => {
     issues.push(
-      ...roundShapeIssues(round, roundIndex),
+      ...roundShapeIssues(round, roundIndex, request.mode === 'quickfire'),
       ...roundTextIssues(round, roundIndex),
       ...round.questions.flatMap((question, questionIndex) =>
         questionIssues(request.mode === 'quickfire', question, {
@@ -64,9 +64,32 @@ function roundIssue(
   return { roundIndex, questionIndex: null, field, message };
 }
 
+/** A round's Speed round mark: a boolean, and never set on a quickfire quiz. */
+function speedRoundIssues(
+  round: DraftRound,
+  roundIndex: number,
+  quickfire: boolean,
+): QuizDraftIssue[] {
+  if (round.speedRound !== undefined && typeof round.speedRound !== 'boolean') {
+    return [
+      roundIssue(roundIndex, 'speedRound', 'Speed round must be true or false'),
+    ];
+  }
+  return quickfire && round.speedRound
+    ? [
+        roundIssue(
+          roundIndex,
+          'speedRound',
+          'A quickfire quiz has no speed rounds',
+        ),
+      ]
+    : [];
+}
+
 function roundShapeIssues(
   round: DraftRound,
   roundIndex: number,
+  quickfire: boolean,
 ): QuizDraftIssue[] {
   const issues: QuizDraftIssue[] = [];
   if (round.title.trim() === '') {
@@ -81,6 +104,7 @@ function roundShapeIssues(
       ),
     );
   }
+  issues.push(...speedRoundIssues(round, roundIndex, quickfire));
   if (round.questions.length === 0) {
     issues.push(
       roundIssue(roundIndex, 'questions', 'Round needs at least one question'),

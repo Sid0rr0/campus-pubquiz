@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AnswersPanel } from '@/app/control/answers-panel';
+import { answerView } from '@/test-utils/answer-view';
 
 const liveAnswers = {
   questionId: 101,
@@ -16,19 +17,7 @@ const liveAnswers = {
     totalQuestionsInRound: 1,
   },
   answers: [
-    {
-      answerId: 41,
-      teamId: 1,
-      teamName: 'The Quizzards',
-      value: 'Curie',
-      pointsAwarded: 0,
-      gradedAt: null,
-      gradingState: 'ungraded' as const,
-      powerUps: [],
-      verdict: null,
-      clue: 3,
-      clueValue: 1.5,
-    },
+    answerView({ answerId: 41, value: 'Curie', clue: 3, clueValue: 1.5 }),
   ],
 };
 
@@ -39,6 +28,7 @@ describe('AnswersPanel — a Clue question', () => {
         liveAnswers={liveAnswers}
         teams={[{ teamId: 1, teamName: 'The Quizzards', isConnected: true }]}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -52,6 +42,7 @@ describe('AnswersPanel — a Clue question', () => {
         liveAnswers={liveAnswers}
         teams={[{ teamId: 1, teamName: 'The Quizzards', isConnected: true }]}
         onGrade={onGrade}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 
@@ -70,6 +61,7 @@ describe('AnswersPanel — a Clue question', () => {
         liveAnswers={liveAnswers}
         teams={[{ teamId: 1, teamName: 'The Quizzards', isConnected: true }]}
         onGrade={vi.fn()}
+        onSetSpeedBonus={vi.fn()}
       />,
     );
 

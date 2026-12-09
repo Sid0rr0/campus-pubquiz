@@ -24,6 +24,8 @@ export interface OpenedQuestionEntry {
   pointsAwarded: number | null;
   /** The quiz master's verdict on myAnswer, shown with pointsAwarded — null while either is hidden or ungraded. */
   verdict: Verdict | null;
+  /** Whether myAnswer holds a Speed bonus; false until this question is revealed. */
+  speedBonus: boolean;
 }
 
 /** A question not yet revealed carries no reveal kind, and a pending closest-guess one carries no answer yet; naming the optional key lets `revealKind` discriminate the union. */
@@ -68,8 +70,6 @@ function toOpenedEntry(
   const mine = myAnswers[question.id];
   const myAnswer = mine?.value ?? null;
   const revealed = isRevealed(question);
-  const grade = revealed ? mine?.grade : undefined;
-  const pointsAwarded = revealed ? revealedPoints(grade, myAnswer) : null;
   return {
     id: question.id,
     type: question.type,
@@ -81,7 +81,20 @@ function toOpenedEntry(
     correctAnswer: revealed ? question.answer : null,
     options: question.options,
     maxPoints: question.points,
-    pointsAwarded,
+    ...(revealed ? revealedResult(mine?.grade, myAnswer) : HIDDEN_RESULT),
+  };
+}
+
+const HIDDEN_RESULT = { pointsAwarded: null, verdict: null, speedBonus: false };
+
+/** The team's points, verdict and Speed bonus on a revealed question. */
+function revealedResult(
+  grade: MyAnswer['grade'] | undefined,
+  myAnswer: string | null,
+) {
+  return {
+    pointsAwarded: revealedPoints(grade, myAnswer),
     verdict: grade?.verdict ?? null,
+    speedBonus: grade?.speedBonus ?? false,
   };
 }

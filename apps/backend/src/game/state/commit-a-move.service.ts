@@ -146,6 +146,7 @@ export class MoveCommitter {
         openedQuestionIds: saved?.openedQuestionIds ?? [],
         revealedQuickfireQuestionIds: saved?.revealedQuickfireQuestionIds ?? [],
         highestClueShown: saved?.highestClueShown ?? {},
+        questionOpenedAt: saved?.questionOpenedAt ?? {},
       },
       progress,
       step: { kind: 'place' },
@@ -313,5 +314,6 @@ function toPersistedProgress(session: SessionState): PersistedGameProgress {
     openedQuestionIds: session.openedQuestionIds,
     revealedQuickfireQuestionIds: session.revealedQuickfireQuestionIds,
     highestClueShown: session.highestClueShown,
+    questionOpenedAt: session.questionOpenedAt,
   };
 }

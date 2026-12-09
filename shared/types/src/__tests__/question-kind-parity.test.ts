@@ -63,6 +63,7 @@ function toSheetRow(question: ImportQuestionPreview): SheetRow {
     roundNote: '',
     showRoundNote: '',
     notDoubled: '',
+    speedRound: '',
     showNote: '',
   };
 }

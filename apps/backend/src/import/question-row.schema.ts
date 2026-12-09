@@ -31,6 +31,8 @@ export type ParsedQuestionRow =
       showRoundNote: '' | '0' | '1';
       /** Blank ('') when the row's not_doubled cell is empty. */
       notDoubled: '' | '0' | '1';
+      /** Blank ('') when the row's speed_round cell is empty. */
+      speedRound: '' | '0' | '1';
       question: ImportQuestionPreview;
     }
   | { ok: false; issues: ImportRowIssue[] };
@@ -128,6 +130,7 @@ export function parseQuestionRow(
     round_note,
     show_round_note,
     not_doubled,
+    speed_round,
   } = parsedMeta.data;
   return {
     ok: true,
@@ -138,6 +141,7 @@ export function parseQuestionRow(
     roundNote: round_note ?? '',
     showRoundNote: show_round_note,
     notDoubled: not_doubled,
+    speedRound: speed_round,
     // The validated input, never the schema's parsed output (see checkQuestion).
     question: withDerivedPoints(candidate as unknown as ImportQuestionPreview),
   };
@@ -150,7 +154,7 @@ export function parseQuestionRow(
  * state machine requires the final round to end in a grading break, so the
  * last round's break is always forced on regardless of its break_after
  * cells — authors don't need to remember to mark it. `category`/`author`/
- * `round_note`/`show_round_note`/`not_doubled` are round-level metadata too: the first non-blank cell seen for a round
+ * `round_note`/`show_round_note`/`not_doubled`/`speed_round` are round-level metadata too: the first non-blank cell seen for a round
  * wins, so authors only need to fill it in on one row (conventionally the
  * last, matching where `break_after` is put).
  */
@@ -189,6 +193,7 @@ interface RoundCells {
   note: string;
   showRoundNote: '' | '0' | '1';
   notDoubled: '' | '0' | '1';
+  speedRound: '' | '0' | '1';
 }
 
 function addRowToRound(
@@ -205,6 +210,7 @@ function addRowToRound(
       note: row.roundNote,
       showRoundNote: row.showRoundNote,
       notDoubled: row.notDoubled,
+      speedRound: row.speedRound,
     });
     return;
   }
@@ -215,6 +221,7 @@ function addRowToRound(
   round.note ||= row.roundNote;
   round.showRoundNote ||= row.showRoundNote;
   round.notDoubled ||= row.notDoubled;
+  round.speedRound ||= row.speedRound;
 }
 
 function toRoundPreview(
@@ -234,6 +241,7 @@ function toRoundPreview(
       : {}),
     // Kept in a quickfire quiz too, like break_after: it has no effect there.
     ...(round.notDoubled === '1' ? { notDoubled: true } : {}),
+    ...(round.speedRound === '1' ? { speedRound: true } : {}),
     questions: round.questions,
   };
 }

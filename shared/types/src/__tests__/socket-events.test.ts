@@ -32,6 +32,7 @@ describe('SOCKET_EVENTS', () => {
       SUBMIT_ANSWER: 'game:submit_answer',
       JOIN_PLAYERS: 'game:join_players',
       GRADE_ANSWER: 'game:grade_answer',
+      SET_SPEED_BONUS: 'game:set_speed_bonus',
       KICK_TEAM: 'game:kick_team',
       LEAVE_SESSION: 'game:leave_session',
       AWARD_BONUS: 'game:award_bonus',

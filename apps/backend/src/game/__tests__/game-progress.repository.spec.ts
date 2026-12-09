@@ -40,6 +40,7 @@ describe('GameProgressRepository (Postgres integration)', () => {
       openedQuestionIds: [],
       revealedQuickfireQuestionIds: [],
       highestClueShown: {},
+      questionOpenedAt: {},
     });
   });
 
@@ -60,6 +61,7 @@ describe('GameProgressRepository (Postgres integration)', () => {
       openedQuestionIds: [],
       revealedQuickfireQuestionIds: [],
       highestClueShown: {},
+      questionOpenedAt: {},
     });
 
     const reloaded = await repository.load(sessionId);
@@ -92,6 +94,7 @@ describe('GameProgressRepository (Postgres integration)', () => {
       openedQuestionIds: [],
       revealedQuickfireQuestionIds: [],
       highestClueShown: {},
+      questionOpenedAt: {},
     });
 
     const reloaded = await repository.load(sessionId);
@@ -146,12 +149,14 @@ describe('GameProgressRepository (Postgres integration)', () => {
       openedQuestionIds: [4, 5, 9],
       revealedQuickfireQuestionIds: [7, 8],
       highestClueShown: { 12: 3 },
+      questionOpenedAt: { 12: 1_700_000_000_000 },
     });
 
     const reloaded = await repository.load(sessionId);
     expect(reloaded?.openedQuestionIds).toEqual([4, 5, 9]);
     expect(reloaded?.revealedQuickfireQuestionIds).toEqual([7, 8]);
     expect(reloaded?.highestClueShown).toEqual({ 12: 3 });
+    expect(reloaded?.questionOpenedAt).toEqual({ 12: 1_700_000_000_000 });
   });
 
   it('loads a row whose opened-questions column is null as an empty list', async () => {
@@ -195,6 +200,7 @@ describe('GameProgressRepository (Postgres integration)', () => {
       openedQuestionIds: [],
       revealedQuickfireQuestionIds: [],
       highestClueShown: {},
+      questionOpenedAt: {},
     });
 
     const reloaded = await repository.load(sessionId);
@@ -221,6 +227,7 @@ describe('GameProgressRepository (Postgres integration)', () => {
       openedQuestionIds: [],
       revealedQuickfireQuestionIds: [],
       highestClueShown: {},
+      questionOpenedAt: {},
     });
 
     // A later save with no live frontier (e.g. the quiz moved to an untimed
@@ -242,6 +249,7 @@ describe('GameProgressRepository (Postgres integration)', () => {
       openedQuestionIds: [],
       revealedQuickfireQuestionIds: [],
       highestClueShown: {},
+      questionOpenedAt: {},
     });
 
     const reloaded = await repository.load(sessionId);
