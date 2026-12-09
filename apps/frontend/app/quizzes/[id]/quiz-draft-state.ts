@@ -82,6 +82,8 @@ export interface EditorQuestion {
 
 export interface EditorRound {
   id: string;
+  /** The persisted `Round.id` (sent as `roundId`), absent until the round is first saved; distinct from the editor's own `id`. */
+  dbId?: number;
   title: string;
   breakAfter: boolean;
   /** Round topic/theme — one of ROUND_CATEGORIES, or '' meaning unset. Picked from a fixed `<select>` in the editor. */
@@ -247,6 +249,7 @@ export function roundFromPreview(
 ): EditorRound {
   return {
     id,
+    ...(round.roundId !== undefined ? { dbId: round.roundId } : {}),
     title: round.title,
     breakAfter: round.breakAfter,
     category: round.category ?? '',
@@ -539,7 +542,7 @@ function storedDisplayOrder(
 }
 
 /**
- * Backfills server-assigned `dbId`s onto whichever questions were brand-new
+ * Backfills server-assigned `dbId`s onto whichever rounds and questions were brand-new
  * as of the last save, matching `freshRounds` (the draft as reloaded right
  * after that save) to `rounds` by position, and keeps the display order the
  * server stored for sort and match questions so the next save sends the same
@@ -553,23 +556,32 @@ export function withSyncedQuestionIds(
   freshRounds: ImportRoundPreview[],
 ): EditorRound[] {
   return rounds.map((round, roundIndex) => {
-    const freshQuestions = freshRounds[roundIndex]?.questions;
-    if (!freshQuestions) return round;
+    const freshRound = freshRounds[roundIndex];
+    if (!freshRound) return round;
+    const dbId = round.dbId ?? freshRound.roundId;
     return {
       ...round,
-      questions: round.questions.map((question, questionIndex) => {
-        const fresh = freshQuestions[questionIndex];
-        const dbId = question.dbId ?? fresh?.questionId;
-        if (dbId === undefined || fresh?.questionId !== dbId) return question;
-        const savedDisplayOrder = storedDisplayOrder(fresh);
-        return {
-          ...question,
-          dbId,
-          ...(savedDisplayOrder ? { savedDisplayOrder } : {}),
-        };
-      }),
+      ...(dbId !== undefined ? { dbId } : {}),
+      questions: round.questions.map((question, questionIndex) =>
+        withSyncedQuestion(question, freshRound.questions[questionIndex]),
+      ),
     };
   });
+}
+
+/** One question's half of `withSyncedQuestionIds`: its dbId and stored display order, when `fresh` is the same question. */
+function withSyncedQuestion(
+  question: EditorQuestion,
+  fresh: ImportQuestionPreview | undefined,
+): EditorQuestion {
+  const dbId = question.dbId ?? fresh?.questionId;
+  if (dbId === undefined || fresh?.questionId !== dbId) return question;
+  const savedDisplayOrder = storedDisplayOrder(fresh);
+  return {
+    ...question,
+    dbId,
+    ...(savedDisplayOrder ? { savedDisplayOrder } : {}),
+  };
 }
 
 export function toSaveRequest(
@@ -581,6 +593,7 @@ export function toSaveRequest(
     title: title.trim(),
     mode,
     rounds: rounds.map((round, index) => ({
+      ...(round.dbId !== undefined ? { roundId: round.dbId } : {}),
       title: round.title.trim(),
       // The state machine has no way to reveal answers otherwise, so the
       // last round's break is always forced on — see quiz.service.ts's

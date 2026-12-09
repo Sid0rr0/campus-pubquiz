@@ -330,7 +330,7 @@ describe('GameGateway — every team keeps exactly one joker', () => {
       expect(jokersTo(game, alpha)).toHaveLength(1);
     });
 
-    describe('when the joker round’s questions are split across rounds', () => {
+    describe('when the joker round’s questions are moved to other rounds', () => {
       const questionsOf = (round: number, count: number) =>
         Array.from({ length: count }, (_, index) => ({
           type: 'multiple_choice' as const,
@@ -345,7 +345,7 @@ describe('GameGateway — every team keeps exactly one joker', () => {
         questions: questionsOf(index + 1, count),
       }));
 
-      /** Alpha holds round 1 (Q1.1-Q1.3); the edit hands each round the questions of `layout` (by prompt), and Alpha's joker lands on the round it reads. */
+      /** Alpha holds round 1 (Q1.1-Q1.3); the edit hands each round the questions of `layout` (by prompt), and Alpha's joker is read back. */
       async function jokerAfterSplit(layout: string[][]) {
         const game = await jokerNight({ rounds: SPLIT_ROUNDS });
         await openPick(game);
@@ -369,34 +369,14 @@ describe('GameGateway — every team keeps exactly one joker', () => {
         return (await adminJokers(game)).Alpha;
       }
 
-      it('follows the first of the rounds that keep the same number of them', async () => {
-        expect(
-          await jokerAfterSplit([
-            ['Q2.1?', 'Q3.1?', 'Q1.3?'],
-            ['Q1.1?'],
-            ['Q1.2?'],
-          ]),
-        ).toEqual([1, 'Round 1', 'chosen']);
-      });
-
-      it('follows the round keeping most, not a later one keeping fewer', async () => {
+      it('stays on its round, not on the rounds its questions moved to', async () => {
         expect(
           await jokerAfterSplit([
             ['Q2.1?'],
             ['Q1.1?', 'Q1.2?'],
             ['Q1.3?', 'Q3.1?'],
           ]),
-        ).toEqual([2, 'Round 2', 'chosen']);
-      });
-
-      it('follows a later round keeping more than an earlier one', async () => {
-        expect(
-          await jokerAfterSplit([
-            ['Q2.1?'],
-            ['Q1.1?'],
-            ['Q1.2?', 'Q1.3?', 'Q3.1?'],
-          ]),
-        ).toEqual([3, 'Round 3', 'chosen']);
+        ).toEqual([1, 'Round 1', 'chosen']);
       });
     });
 

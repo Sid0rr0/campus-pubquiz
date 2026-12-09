@@ -14,6 +14,7 @@ const envelopeSchema = z.object({
   loadedUpdatedAt: z.string().optional(),
   rounds: z.array(
     z.looseObject({
+      roundId: z.number().int().positive().optional(),
       title: z.string(),
       questions: z.array(z.looseObject({})),
     }),

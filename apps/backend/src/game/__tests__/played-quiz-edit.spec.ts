@@ -4,7 +4,7 @@ import {
   setupRealStoreGatewayTest,
   type RealStoreGateway,
 } from '@/game/__tests__/real-store-test-utils';
-import { QuizLiveEditBlockedError } from '@/quiz/live-edit-guard';
+import { QuizPlayedEditBlockedError } from '@/quiz/live-edit-guard';
 
 describe('Editing a quiz whose ended session has stored answers', () => {
   const harness = setupRealStoreGatewayTest();
@@ -48,7 +48,7 @@ describe('Editing a quiz whose ended session has stored answers', () => {
       .saveQuizEdit(withoutQuestion(0))
       .catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(QuizLiveEditBlockedError);
+    expect(error).toBeInstanceOf(QuizPlayedEditBlockedError);
     // The editor's toast shows this message, so it carries the reason itself.
     expect((error as Error).message).toMatch(/already answered/);
   });
@@ -66,7 +66,7 @@ describe('Editing a quiz whose ended session has stored answers', () => {
       )
       .catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(QuizLiveEditBlockedError);
+    expect(error).toBeInstanceOf(QuizPlayedEditBlockedError);
     expect((error as Error).message).toMatch(/re-import/);
   });
 
@@ -91,25 +91,83 @@ describe('Editing a quiz whose ended session has stored answers', () => {
       ])
       .catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(QuizLiveEditBlockedError);
+    expect(error).toBeInstanceOf(QuizPlayedEditBlockedError);
     expect((error as Error).message).toMatch(/another round/);
   });
 
-  it('refuses a save that swaps the order of rounds when one holds an answered question', async () => {
-    const error: unknown = await game
-      .saveQuizEdit((rounds) => [
-        {
-          title: 'Round B',
-          breakAfter: true,
-          questions: [
-            { type: 'free_text', prompt: 'New', answer: 'N', points: 1 },
-          ],
-        },
-        rounds[0],
-      ])
-      .catch((caught: unknown) => caught);
+  it('lets the rounds be reordered around an answered question, and the past joker stays on its round', async () => {
+    const [{ teamId }] = game.teams;
+    const roundAId = game.rounds[0].id;
+    await game.inRequestContext(() =>
+      game.jokerService.set(game.gameSessionId, teamId, {
+        roundId: roundAId,
+        source: 'chosen',
+      }),
+    );
+    await game.saveQuizEdit((rounds) => [
+      ...rounds,
+      {
+        title: 'Round B',
+        breakAfter: true,
+        questions: [
+          { type: 'free_text', prompt: 'New', answer: 'N', points: 1 },
+        ],
+      },
+    ]);
 
-    expect(error).toBeInstanceOf(QuizLiveEditBlockedError);
+    await game.saveQuizEdit((rounds) => [rounds[1], rounds[0]]);
+
+    const draft = await game.inRequestContext(() =>
+      game.quizService.findDraftById(game.quizId),
+    );
+    expect(draft?.rounds.map((round) => round.title)).toEqual([
+      'Round B',
+      'Round A',
+    ]);
+    expect(draft?.rounds[1].roundId).toBe(roundAId);
+    await expect(
+      game.inRequestContext(() =>
+        game.jokerService.getForTeam(game.gameSessionId, teamId),
+      ),
+    ).resolves.toEqual({ roundId: roundAId, source: 'chosen' });
+  });
+
+  it("gives a round added in a deleted round's place a new row, so it doesn't inherit that round's past joker", async () => {
+    const [{ teamId }] = game.teams;
+    const roundB = {
+      title: 'Round B',
+      breakAfter: true,
+      questions: [
+        { type: 'free_text' as const, prompt: 'B', answer: 'B', points: 1 },
+      ],
+    };
+    await game.saveQuizEdit((rounds) => [...rounds, roundB]);
+    const added = await game.inRequestContext(() =>
+      game.quizService.findDraftById(game.quizId),
+    );
+    const roundBId = added!.rounds[1].roundId!;
+    await game.inRequestContext(() =>
+      game.jokerService.set(game.gameSessionId, teamId, {
+        roundId: roundBId,
+        source: 'chosen',
+      }),
+    );
+
+    await game.saveQuizEdit((rounds) => [
+      rounds[0],
+      { ...roundB, title: 'Round C' },
+    ]);
+
+    const after = await game.inRequestContext(() =>
+      game.quizService.findDraftById(game.quizId),
+    );
+    expect(after!.rounds[1].title).toBe('Round C');
+    expect(after!.rounds[1].roundId).not.toBe(roundBId);
+    await expect(
+      game.inRequestContext(() =>
+        game.jokerService.getForTeam(game.gameSessionId, teamId),
+      ),
+    ).resolves.toBeNull();
   });
 
   it('still lets a round be added after the played ones', async () => {

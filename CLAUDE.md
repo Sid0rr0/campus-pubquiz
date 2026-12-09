@@ -44,6 +44,7 @@ pnpm workspace, run from repo root unless noted:
 - **A key fix after a power-up refunds nothing** — a power-up already bought is never refunded, even when a live answer-key fix makes it pointless (a 50/50 on a question whose correct option was just changed); the quiz master gives the coin back with a coin award.
 - **A ban covers one team, not the people** — a banned team can rejoin the same session under a new team name, since there are no accounts; the quiz master kicks and bans the new team too.
 - **Team merges aren't recorded or reversible** — merging two teams keeps nothing about who merged, when, or the old name, and can't be undone; staff check the confirm step before pressing Merge.
+- **Past results follow the quiz's current round order** — reordering a played quiz's rounds keeps every joker and score with its round, but a past session's results, scoresheet and team pages then list the rounds (and number them) in the new order. No per-session snapshot of the order is kept.
 - **Grading isn't attributed on `Answer` rows** — grading a specific answer doesn't stamp a `gradedBy` user id. Fine until an audit trail of who-graded-what is needed.
 
 ## Keeping docs current

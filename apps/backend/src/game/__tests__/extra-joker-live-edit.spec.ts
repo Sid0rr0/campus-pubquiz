@@ -77,12 +77,12 @@ describe('GameGateway — a live edit and the extra jokers bought', () => {
       2,
     );
 
-    // Round 1 now sits second, on the second round row.
+    // Round 1 now sits second and keeps its row, so the purchase stays put.
     expect(await stored(game, alpha)).toMatchObject([
-      { powerUp: 'extra_joker', roundId: game.rounds[1].id, cost: 1 },
+      { powerUp: 'extra_joker', roundId: game.rounds[0].id, cost: 1 },
     ]);
     expect(syncsTo(game, alpha)).toMatchObject([
-      { purchases: [{ roundId: game.rounds[1].id }], coins: 4 },
+      { purchases: [{ roundId: game.rounds[0].id }], coins: 4 },
     ]);
   });
 
@@ -100,8 +100,7 @@ describe('GameGateway — a live edit and the extra jokers bought', () => {
     await expectLiveEqualsResync(game, alpha);
   });
 
-  // The edit deletes the row the round sat on (the last one), and the database takes the purchase with it.
-  it('keeps an extra joker on a round that survives while the row it sat on is deleted', async () => {
+  it('keeps an extra joker on its round when another round is deleted after a reorder', async () => {
     const { game, alpha } = await withExtraOnRoundOne();
     await game.saveQuizEdit((rounds) => [rounds[1], rounds[2], rounds[0]]);
     game.clearEmits();
@@ -109,12 +108,12 @@ describe('GameGateway — a live edit and the extra jokers bought', () => {
     await game.saveQuizEdit((rounds) => [rounds[1], rounds[2]]);
 
     expect(await stored(game, alpha)).toMatchObject([
-      { powerUp: 'extra_joker', roundId: game.rounds[1].id },
+      { powerUp: 'extra_joker', roundId: game.rounds[0].id },
     ]);
     expect(syncsTo(game, alpha).at(-1)?.coins).toBe(4);
   });
 
-  it('refunds the second of two extra jokers that land on one round when rounds are merged', async () => {
+  it('refunds the extra joker of a round merged into another, whose row is gone', async () => {
     const { game, alpha } = await withExtraOnRoundOne();
     await advanceUntil(game, 'round_intro'); // round 1's intro is on air: round 2 is next
     expect(
@@ -125,7 +124,7 @@ describe('GameGateway — a live edit and the extra jokers bought', () => {
     ).toEqual({ success: true });
     game.clearEmits();
 
-    // Round 2's questions move into round 1: both purchases now double one round.
+    // Round 2's questions move into round 1 and its row is deleted: its purchase goes.
     await game.saveQuizEdit((rounds) => [
       {
         ...rounds[0],
@@ -217,7 +216,12 @@ describe('GameGateway — a live edit and the extra jokers bought', () => {
     ]);
     const split = (rounds: ImportRoundPreview[]) => [
       { ...rounds[0], questions: [rounds[0].questions[0]] },
-      { ...rounds[0], title: 'Split', questions: [rounds[0].questions[1]] },
+      {
+        ...rounds[0],
+        roundId: undefined,
+        title: 'Split',
+        questions: [rounds[0].questions[1]],
+      },
       rounds[1],
     ];
 

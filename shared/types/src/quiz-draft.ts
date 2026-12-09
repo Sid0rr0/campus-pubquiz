@@ -45,3 +45,6 @@ export interface QuizDraftSaveResult {
   /** The quiz's `updatedAt` after this save — the next save's `loadedUpdatedAt`. */
   updatedAt: string;
 }
+
+/** The `reason` a 409 save refusal carries when past sessions answered what the save would drop or move, rather than a live session having reached it. */
+export const QUIZ_PLAYED_REFUSAL = 'played_quiz';

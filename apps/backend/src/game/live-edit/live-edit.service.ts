@@ -29,10 +29,12 @@ import {
   findNotDoubledOnDoubledRounds,
   findDroppedAnsweredQuestions,
   findForeignQuestionIds,
+  findForeignRoundIds,
   findLiveEditViolations,
   findMovedAnsweredQuestions,
   findRegradeQuestionIds,
   QuizLiveEditBlockedError,
+  QuizPlayedEditBlockedError,
   type DoubledRoundQuestions,
 } from '@/quiz/live-edit-guard';
 import {
@@ -151,7 +153,10 @@ export class LiveEditService {
     ) {
       throw new QuizStaleSaveError(quizId);
     }
-    const foreign = findForeignQuestionIds(currentDraft.rounds, rounds);
+    const foreign = [
+      ...findForeignQuestionIds(currentDraft.rounds, rounds),
+      ...findForeignRoundIds(currentDraft.rounds, rounds),
+    ];
     if (foreign.length > 0) throw new QuizDraftInvalidError(foreign);
     const answeredIds = await this.quizService.answeredQuestionIds(quizId);
     const answeredIssues = [
@@ -159,10 +164,7 @@ export class LiveEditService {
       ...findMovedAnsweredQuestions(currentDraft.rounds, rounds, answeredIds),
     ];
     if (answeredIssues.length > 0) {
-      throw new QuizLiveEditBlockedError(
-        answeredIssues,
-        answeredIssues[0].message,
-      );
+      throw new QuizPlayedEditBlockedError(answeredIssues);
     }
   }
 
@@ -203,6 +205,7 @@ export class LiveEditService {
           const issues = [
             ...findLiveEditViolations(currentDraft.rounds, rounds, frontier),
             ...findNotDoubledOnDoubledRounds(
+              currentDraft.rounds,
               rounds,
               liveSessions.flatMap(doubledRoundQuestions),
             ),
@@ -315,8 +318,8 @@ function doubledRoundQuestions(session: SessionState): DoubledRoundQuestions[] {
   );
   return session.seededGame.rounds
     .filter((round) => doubledIds.has(round.id))
-    .map(({ questions, notDoubled }) => ({
-      questionIds: questions.map((question) => question.id),
+    .map(({ id, questions, notDoubled }) => ({
+      roundId: id,
       notDoubled: notDoubled ?? false,
       clueQuestionIds: questions
         .filter((question) => QUESTION_KINDS[question.type].hasClues)

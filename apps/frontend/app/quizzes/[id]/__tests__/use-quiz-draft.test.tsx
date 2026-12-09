@@ -555,6 +555,27 @@ describe('saving', () => {
       await waitFor(() => expect(result.current.isLiveEditConflict).toBe(true));
       expect(result.current.saveError).toMatch(/refresh to see what changed/i);
     });
+
+    it('shows the reason for a refusal on a played quiz, not a live-session conflict', async () => {
+      mockCreateQuiz.mockRejectedValue(
+        new QuizDraftApiError(
+          'Cannot move a question teams have already answered to another round',
+          409,
+          [],
+          'played_quiz',
+        ),
+      );
+      const { result } = await renderStartedNewQuiz();
+
+      act(() => result.current.save());
+
+      await waitFor(() =>
+        expect(result.current.saveError).toBe(
+          'Cannot move a question teams have already answered to another round',
+        ),
+      );
+      expect(result.current.isLiveEditConflict).toBe(false);
+    });
   });
 });
 

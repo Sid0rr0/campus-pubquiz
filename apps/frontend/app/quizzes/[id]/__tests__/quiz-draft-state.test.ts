@@ -917,6 +917,34 @@ describe('mergeRoundsFromPreview', () => {
 });
 
 describe('withSyncedQuestionIds', () => {
+  it("backfills a new round's dbId, and the next save names that round", () => {
+    const rounds = [makeRound('r1', 'History')];
+    const freshRounds: ImportRoundPreview[] = [
+      { roundId: 9, title: 'History', breakAfter: true, questions: [] },
+    ];
+
+    const synced = withSyncedQuestionIds(rounds, freshRounds);
+
+    expect(toSaveRequest('Quiz', synced, 'pub').rounds[0].roundId).toBe(9);
+  });
+
+  it("carries a loaded round's id into the save, wherever the round moves", () => {
+    const loaded = (roundId: number, title: string) =>
+      roundFromPreview(
+        title,
+        { roundId, title, breakAfter: true, questions: [] },
+        () => 'q',
+      );
+
+    const request = toSaveRequest(
+      'Quiz',
+      [loaded(2, 'Second'), loaded(1, 'First')],
+      'pub',
+    );
+
+    expect(request.rounds.map((round) => round.roundId)).toEqual([2, 1]);
+  });
+
   it('backfills dbId onto a question that had none, leaving every other field untouched', () => {
     const edited = {
       ...makeQuestion('q1'),

@@ -22,7 +22,6 @@ import {
   type PurchaseRecord,
 } from '@/purchase/purchase.service';
 import type { RandomSource } from '@/game/state/joker-changes';
-import { roundIdentity } from '@/quiz/round-identity';
 import { SessionRefusal } from '@/game/state/errors/session-refusal.error';
 import {
   BROADCAST_STATE_OUTCOME,
@@ -243,16 +242,13 @@ export class PurchaseChanges {
 
   /**
    * Keeps every extra joker on its round after a live edit reloaded the quiz
-   * (`reloaded`; `started` is the session before it), as the quiz master's
-   * joker does: a round is known by its questions, so the purchase follows the
-   * round now holding them. The purchases are stored again from the session's
-   * cache (oldest first), since the edit's deleted round rows have already
-   * taken theirs. Unlike the joker it is not redrawn when its round
-   * is gone (a team must hold a joker, but an extra one is optional): the
-   * purchase is removed and its cost handed back, as the database already does
-   * when the edit deletes the round row. A second extra joker that lands on a
-   * round the team already doubles is refunded the same way. Runs before the
-   * jokers follow, which read these rows. Every team that held an extra
+   * (`reloaded`; `started` is the session before it). A round is its row, so
+   * a purchase stays on it wherever it moved. The purchases are stored again
+   * from the session's cache (oldest first), since the edit's deleted round
+   * rows have already taken theirs. Unlike the joker it is not redrawn when
+   * its round is gone (a team must hold a joker, but an extra one is
+   * optional): the purchase is removed and its cost handed back. Runs before
+   * the jokers follow, which read these rows. Every team that held an extra
    * joker is listed as changed, since a refund moves its purchases and balance.
    */
   async followRoundsAfterEdit(
@@ -378,29 +374,25 @@ function withTeamPurchases(
   );
 }
 
-/** The extra jokers that still stand after a live edit, each moved to the round now holding its questions. */
+/** The extra jokers that still stand after a live edit: those whose round's row the edit kept. */
 function rebuiltExtraJokers(
   started: SessionState,
   reloaded: SessionState,
 ): NewPurchase[] {
   const { gameSessionId } = reloaded.seededGame;
   // The rows come from the session's cache, not the database: a deleted round
-  // row has taken its purchases with it (cascade), even for a round that
-  // lives on in another row.
-  const kept = new Set<string>();
+  // row has taken its purchases with it (cascade).
   const rebuilt: NewPurchase[] = [];
   for (const bought of started.scoringRecords.powerUps) {
-    if (!isRoundPurchase(bought)) continue;
-    const next = roundIdAfterEdit(started, reloaded, bought.roundId);
-    const key = `${bought.teamId}:${next}`;
-    if (next === null || kept.has(key)) continue;
-    kept.add(key);
+    if (!isRoundPurchase(bought) || !roundKept(reloaded, bought.roundId)) {
+      continue;
+    }
     rebuilt.push({
       gameSessionId,
       teamId: bought.teamId,
       powerUp: 'extra_joker',
       questionId: null,
-      roundId: next,
+      roundId: bought.roundId,
       cost: bought.cost,
       effect: { kind: 'extra_joker' },
     });
@@ -408,19 +400,7 @@ function rebuiltExtraJokers(
   return rebuilt;
 }
 
-/** The id of the round in `reloaded` that the round `roundId` of `started` became (Round identity), or null when gone. */
-function roundIdAfterEdit(
-  started: SessionState,
-  reloaded: SessionState,
-  roundId: number,
-): number | null {
-  const before = started.seededGame.rounds.find(({ id }) => id === roundId);
-  if (!before) return null;
-  const position = roundIdentity(
-    before.questions.map(({ id }) => id),
-    reloaded.seededGame.rounds.map((round) =>
-      round.questions.map(({ id }) => id),
-    ),
-  );
-  return position === null ? null : reloaded.seededGame.rounds[position].id;
+/** Whether the edit kept the round's row: a round is its row, wherever it moved. */
+function roundKept(reloaded: SessionState, roundId: number): boolean {
+  return reloaded.seededGame.rounds.some(({ id }) => id === roundId);
 }

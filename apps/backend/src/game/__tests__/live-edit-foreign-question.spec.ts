@@ -63,6 +63,41 @@ describe('Live edit — saving a question id that belongs to another quiz', () =
     expect(own!.rounds[0].questions.map((q) => q.prompt)).toEqual(['Q1']);
   });
 
+  it("refuses a round naming another quiz's round, and leaves that round where it was", async () => {
+    const other = await game.inRequestContext(() =>
+      game.quizService.create('Other quiz', [
+        round('Other round', 'Elsewhere', 'Nowhere'),
+      ]),
+    );
+    const otherDraft = await game.inRequestContext(() =>
+      game.quizService.findDraftById(other.quizId),
+    );
+
+    await expect(
+      game.saveQuizEdit((rounds) => [
+        ...rounds,
+        {
+          ...round('Smuggled', 'S', 'Yes'),
+          roundId: otherDraft!.rounds[0].roundId,
+        },
+      ]),
+    ).rejects.toBeInstanceOf(QuizDraftInvalidError);
+
+    const after = await game.inRequestContext(() =>
+      game.quizService.findDraftById(other.quizId),
+    );
+    expect(after!.rounds.map((r) => r.title)).toEqual(['Other round']);
+  });
+
+  it('refuses two rounds naming the same round', async () => {
+    await expect(
+      game.saveQuizEdit((rounds) => [
+        ...rounds,
+        { ...round('Copy', 'C', 'Yes'), roundId: rounds[0].roundId },
+      ]),
+    ).rejects.toBeInstanceOf(QuizDraftInvalidError);
+  });
+
   it('still saves a draft that only reorders and edits its own questions', async () => {
     await expect(
       game.saveQuizEdit((rounds) =>

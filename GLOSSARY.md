@@ -40,7 +40,7 @@ _Avoid_: shown question, locked question (locked means no longer accepting answe
 Where the live sessions on a quiz have got to — their opened questions, the current round of the furthest-on one, and whether that round's block has started locking. The rounds after the current round can be added, deleted and reordered, and their break-after can change (which moves where the current block ends); the current round and earlier ones keep their place and break-after. Questions in rounds after the current round can be added, reordered, moved between those rounds and deleted. In the current round the questions after the last opened one can too, until its block starts locking; from then on its rounds are frozen. Rounds before it are always frozen. It is checked and applied while the live sessions are held, so the game can't move past it during a save.
 
 **Round identity**:
-Across a live edit, a round is the round now holding most of the questions it held (the first one on a tie). It's gone when none of them is left, and newly added questions don't count. Jokers and extra jokers follow it, and the live-edit guard predicts with it.
+A round stays the same round through every edit of the quiz, wherever it moves and whatever questions it gains or loses; it's gone only when the quiz author deletes it. Jokers, extra jokers and round ratings stay with it, in past sessions as well as live ones. A round added in a deleted round's place is a new round. A CSV or Sheets re-import names no rounds, so there the round in each place stays the same round.
 
 **Question type**:
 What a question asks teams to do (free text, number, multiple choice, sort, match, closest guess), which fixes how its answers are graded and whether it can appear in a quickfire quiz. Media is not a question type.
@@ -229,7 +229,7 @@ The round a team played its joker on: the team's points from its answers to that
 _Avoid_: double round, doubled round (a joker round is one kind of **Doubled round**)
 
 **Doubled round**:
-A round that counts double for a team in a session: its **Joker round**, or a round it bought an **Extra joker** for. No round counts more than double, so a round that is both is doubled once.
+A round that counts double for a team in a session: its **Joker round**, or a round it bought an **Extra joker** for. No round counts more than double, so a round that is both is doubled once. A round stays doubled when the quiz author reorders the rounds, in past sessions as well as live ones: a round is the same round wherever it moves.
 
 **Not-doubled round**:
 A round no team can double, neither with its **Joker** nor with an **Extra joker**: one the quiz author marks "Can't be doubled", or one that has a **Clue question**. Marking a round doesn't change rounds already doubled in past sessions, and a live session refuses the mark on a round a team already doubles.

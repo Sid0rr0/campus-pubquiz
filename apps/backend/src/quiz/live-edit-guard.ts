@@ -1,4 +1,4 @@
-import { roundIdentity } from '@/quiz/round-identity';
+import { savedRoundRowIds } from '@/quiz/round-identity';
 import {
   OPENED_QUESTION_FIXED_FIELDS,
   QUESTION_KINDS,
@@ -21,6 +21,14 @@ export class QuizLiveEditBlockedError extends Error {
   ) {
     super(message);
     this.name = 'QuizLiveEditBlockedError';
+  }
+}
+
+/** A save refused because past sessions answered what it would drop or move, not because of a live session: refreshing can't help, so the editor shows the reason instead. */
+export class QuizPlayedEditBlockedError extends QuizLiveEditBlockedError {
+  constructor(issues: QuizDraftIssue[]) {
+    super(issues, issues[0].message);
+    this.name = 'QuizPlayedEditBlockedError';
   }
 }
 
@@ -163,6 +171,37 @@ export function findForeignQuestionIds(
   );
 }
 
+/** The row ids of the quiz's rounds as stored: every round read from the database carries its `roundId`. */
+function storedRoundIds(current: readonly ImportRoundPreview[]): number[] {
+  return current.map(({ roundId }) => roundId!);
+}
+
+const FOREIGN_ROUND_MESSAGE =
+  'This round does not belong to this quiz, or is saved twice — reload the editor and try again.';
+
+/**
+ * Issues for incoming rounds naming a round id the quiz does not hold, or one
+ * another incoming round already names. An id keys the save's round upsert,
+ * so one from another quiz would take that round's jokers and ratings with it.
+ */
+export function findForeignRoundIds(
+  current: readonly ImportRoundPreview[],
+  incoming: readonly ImportRoundPreview[],
+): QuizDraftIssue[] {
+  const unclaimed = new Set(current.map(({ roundId }) => roundId));
+  return incoming.flatMap(({ roundId }, roundIndex) => {
+    if (roundId === undefined || unclaimed.delete(roundId)) return [];
+    return [
+      {
+        roundIndex,
+        questionIndex: null,
+        field: 'roundId',
+        message: FOREIGN_ROUND_MESSAGE,
+      },
+    ];
+  });
+}
+
 const DROPPED_ANSWERED_MESSAGE =
   'Cannot delete or replace a question teams have already answered in a played session — it would delete those answers and change past scores. Keep the question (a CSV or Sheets re-import replaces every question), or start a new quiz.';
 
@@ -209,9 +248,9 @@ const CLUE_ON_DOUBLED_MESSAGE =
 const MARK_DOUBLED_ROUND_MESSAGE =
   'Cannot mark this round as not doubled — a team holds a joker or extra joker on it';
 
-/** A round some team doubles in a live session: its questions, those of them already Clue questions, and whether it was already marked not doubled. */
+/** A round some team doubles in a live session: its row, those of its questions already Clue questions, and whether it was already marked not doubled. */
 export interface DoubledRoundQuestions {
-  questionIds: readonly number[];
+  roundId: number;
   clueQuestionIds: readonly number[];
   notDoubled: boolean;
 }
@@ -220,83 +259,82 @@ export interface DoubledRoundQuestions {
  * Issues for a save that would make a round a team doubles (its joker round or
  * a round it bought an extra joker for) a Not-doubled round: a Clue question
  * added (a new one, a question changed to Clue, or one moved in), or the round
- * newly marked not doubled. A round is known by its questions, as the jokers
- * follow it (see `roundIdentity`). A round that is gone takes its doubling with it.
+ * newly marked not doubled. A round is its row, as the jokers point at it (see
+ * `savedRoundRowIds`). A round that is gone takes its doubling with it.
  */
 export function findNotDoubledOnDoubledRounds(
+  current: readonly ImportRoundPreview[],
   incoming: readonly ImportRoundPreview[],
   doubledRounds: readonly DoubledRoundQuestions[],
 ): QuizDraftIssue[] {
+  const rowIds = savedRoundRowIds(storedRoundIds(current), incoming);
   const checked = new Set<number>();
-  return doubledRounds.flatMap(
-    ({ questionIds, clueQuestionIds, notDoubled }) => {
-      const roundIndex = roundIdentity(
-        questionIds,
-        incoming.map((round) => round.questions.map((q) => q.questionId)),
-      );
-      if (roundIndex === null || checked.has(roundIndex)) return [];
-      checked.add(roundIndex);
-      const markIssues: QuizDraftIssue[] =
-        incoming[roundIndex].notDoubled && !notDoubled
-          ? [
-              {
-                roundIndex,
-                questionIndex: null,
-                field: 'notDoubled',
-                message: MARK_DOUBLED_ROUND_MESSAGE,
-              },
-            ]
-          : [];
-      return [
-        ...markIssues,
-        ...incoming[roundIndex].questions.flatMap(
-          ({ type, questionId }, questionIndex) =>
-            QUESTION_KINDS[type].hasClues &&
-            (questionId === undefined || !clueQuestionIds.includes(questionId))
-              ? [
-                  {
-                    roundIndex,
-                    questionIndex,
-                    field: 'type',
-                    message: CLUE_ON_DOUBLED_MESSAGE,
-                  },
-                ]
-              : [],
-        ),
-      ];
-    },
-  );
+  return doubledRounds.flatMap(({ roundId, clueQuestionIds, notDoubled }) => {
+    const roundIndex = rowIds.indexOf(roundId);
+    if (roundIndex === -1 || checked.has(roundIndex)) return [];
+    checked.add(roundIndex);
+    const markIssues: QuizDraftIssue[] =
+      incoming[roundIndex].notDoubled && !notDoubled
+        ? [
+            {
+              roundIndex,
+              questionIndex: null,
+              field: 'notDoubled',
+              message: MARK_DOUBLED_ROUND_MESSAGE,
+            },
+          ]
+        : [];
+    return [
+      ...markIssues,
+      ...incoming[roundIndex].questions.flatMap(
+        ({ type, questionId }, questionIndex) =>
+          QUESTION_KINDS[type].hasClues &&
+          (questionId === undefined || !clueQuestionIds.includes(questionId))
+            ? [
+                {
+                  roundIndex,
+                  questionIndex,
+                  field: 'type',
+                  message: CLUE_ON_DOUBLED_MESSAGE,
+                },
+              ]
+            : [],
+      ),
+    ];
+  });
 }
 
 const MOVED_ANSWERED_MESSAGE =
-  'Cannot move a question teams have already answered to another round, or reorder the rounds around it — it would move the jokers and scores of every session played on this quiz. Start a new quiz instead.';
+  'Cannot move a question teams have already answered to another round — it would change which jokers double it in every session played on this quiz. Move it back, or start a new quiz.';
 
 /**
- * Issues for answered questions a save would put in a different round. A
- * joker or extra joker is stored against a round row, and a round row is kept
- * by its position, so the round now holding an answered question decides
- * whether its answers count double: moving it rewrites past scores. Dropped
- * questions are `findDroppedAnsweredQuestions`' concern.
+ * Issues for answered questions a save would put in a different round row. A
+ * joker or extra joker is stored against a round row, so the row now holding
+ * an answered question decides whether its answers count double: moving it
+ * rewrites past scores. Reordering whole rounds keeps every question on its
+ * row (see `savedRoundRowIds`). Dropped questions are
+ * `findDroppedAnsweredQuestions`' concern.
  */
 export function findMovedAnsweredQuestions(
   current: readonly ImportRoundPreview[],
   incoming: readonly ImportRoundPreview[],
   answeredIds: ReadonlySet<number>,
 ): QuizDraftIssue[] {
-  const roundIndexById = new Map<number, number>();
+  const rowIds = savedRoundRowIds(storedRoundIds(current), incoming);
+  const rowIdByQuestionId = new Map<number, number | undefined>();
   incoming.forEach((round, roundIndex) => {
     for (const { questionId } of round.questions) {
-      if (questionId !== undefined) roundIndexById.set(questionId, roundIndex);
+      if (questionId !== undefined) {
+        rowIdByQuestionId.set(questionId, rowIds[roundIndex]);
+      }
     }
   });
   return current.flatMap((round, roundIndex) =>
-    round.questions.flatMap(({ questionId }, questionIndex) => {
-      const movedTo =
-        questionId === undefined ? undefined : roundIndexById.get(questionId);
-      return questionId !== undefined &&
-        answeredIds.has(questionId) &&
-        movedTo !== undefined &&
-        movedTo !== roundIndex
+    round.questions.flatMap(({ questionId }, questionIndex) =>
+      questionId !== undefined &&
+      answeredIds.has(questionId) &&
+      rowIdByQuestionId.has(questionId) &&
+      rowIdByQuestionId.get(questionId) !== round.roundId
         ? [
             {
               roundIndex,
@@ -305,8 +343,8 @@ export function findMovedAnsweredQuestions(
               message: MOVED_ANSWERED_MESSAGE,
             },
           ]
-        : [];
-    }),
+        : [],
+    ),
   );
 }
 

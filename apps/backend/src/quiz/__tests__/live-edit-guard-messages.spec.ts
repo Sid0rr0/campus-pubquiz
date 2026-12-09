@@ -18,6 +18,11 @@ const round = (...ids: number[]): ImportRoundPreview => ({
   questions: ids.map(q),
 });
 
+const inRow = (roundId: number, ...ids: number[]): ImportRoundPreview => ({
+  ...round(...ids),
+  roundId,
+});
+
 const noId = { ...q(0), questionId: undefined };
 const withNew = (...ids: number[]): ImportRoundPreview => ({
   ...round(...ids),
@@ -50,12 +55,32 @@ describe('live-edit guard picks exactly the offending questions', () => {
   it('flags only answered questions that land in another round', () => {
     expect(
       findMovedAnsweredQuestions(
-        [withNew(1, 2, 3, 4), round(5)],
-        [round(1), withNew(2, 3, 5)],
+        [{ ...withNew(1, 2, 3, 4), roundId: 10 }, inRow(20, 5)],
+        [inRow(10, 1), { ...withNew(2, 3, 5), roundId: 20 }],
         // 1 stays, 2 and 3 move (3 unanswered), 4 is dropped, 5 is answered but kept in place
         new Set([1, 2, 4, 5]),
       ),
     ).toEqual([at(0, 1)]);
+  });
+
+  it('flags nothing when whole rounds are reordered', () => {
+    expect(
+      findMovedAnsweredQuestions(
+        [inRow(10, 1), inRow(20, 2)],
+        [inRow(20, 2), inRow(10, 1)],
+        new Set([1, 2]),
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps rounds by position when the save names none, as a CSV re-import does', () => {
+    expect(
+      findMovedAnsweredQuestions(
+        [inRow(10, 1), inRow(20, 2)],
+        [round(2), round(1)],
+        new Set([1]),
+      ),
+    ).toEqual([at(0, 0)]);
   });
 });
 
@@ -76,8 +101,8 @@ describe('live-edit guard issues say why', () => {
 
   it('names an answered question a save would move to another round', () => {
     const [issue] = findMovedAnsweredQuestions(
-      [round(1), round(2)],
-      [round(2), round(1)],
+      [inRow(10, 1), inRow(20, 2)],
+      [inRow(10, 2), inRow(20, 1)],
       new Set([1]),
     );
     expect(issue.message).toMatch(/Cannot move a question/);

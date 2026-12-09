@@ -15,7 +15,6 @@ import { JokerService } from '@/joker/joker.service';
 import { PurchaseService } from '@/purchase/purchase.service';
 import { TeamService } from '@/team/team.service';
 import { SessionRefusal } from '@/game/state/errors/session-refusal.error';
-import { roundIdentity } from '@/quiz/round-identity';
 import type { SessionChange } from '@/game/state/session-write';
 import { requireSeat } from '@/game/state/session-updates.util';
 import {
@@ -279,9 +278,8 @@ export class JokerChanges {
   /**
    * Keeps every team's joker on its round after a live edit reloaded the
    * quiz (`reloaded`; `started` is the session before the reload). A round
-   * keeps its identity through its questions: the round now holding the
-   * joker round's questions is the joker's round, whatever row or position it
-   * sits on. A joker whose round is gone (none of its questions is left) is
+   * is its row, so a joker stays on its round wherever the round moved. A
+   * joker whose round is gone (its row deleted) is
    * drawn anew from the rounds with no opened question, and its team is told.
    * Done inside the live-edit save. Stored and cached jokers move together.
    */
@@ -299,16 +297,18 @@ export class JokerChanges {
     const changedTeamIds: number[] = [];
     for (const [key, joker] of held) {
       const teamId = Number(key);
-      const followed = roundNowHolding(started, reloaded, joker.roundId);
+      if (roundStays(reloaded, joker.roundId)) {
+        jokers[teamId] = joker;
+        continue;
+      }
       const extra = await this.extraJokerRoundIds(gameSessionId, teamId);
-      const next = this.jokerAfterEdit(joker, followed, {
-        extra,
-        pickableRoundIds,
-      });
-      if (next !== null) jokers[teamId] = next;
-      if (next === joker) continue;
-      if (next !== null) {
-        await this.jokerService.set(gameSessionId, teamId, next);
+      const roundId = drawJoker(
+        pickableRoundIds.filter((id) => !extra.includes(id)),
+        this.random,
+      );
+      if (roundId !== null) {
+        jokers[teamId] = { roundId, source: 'drawn' };
+        await this.jokerService.set(gameSessionId, teamId, jokers[teamId]);
       }
       changedTeamIds.push(teamId);
     }
@@ -316,26 +316,6 @@ export class JokerChanges {
       session: { ...reloaded, jokers },
       changedTeamIds,
     };
-  }
-
-  /** The same joker when its round stayed put; a moved one when it followed; a fresh draw (or none) when it can't stay. */
-  private jokerAfterEdit(
-    joker: TeamJoker,
-    followed: number | null,
-    {
-      extra,
-      pickableRoundIds,
-    }: { extra: number[]; pickableRoundIds: number[] },
-  ): TeamJoker | null {
-    if (followed === null || extra.includes(followed)) {
-      // Gone, or moved onto a round the team doubles with an extra joker: draw anew.
-      const roundId = drawJoker(
-        pickableRoundIds.filter((id) => !extra.includes(id)),
-        this.random,
-      );
-      return roundId === null ? null : { roundId, source: 'drawn' };
-    }
-    return followed === joker.roundId ? joker : { ...joker, roundId: followed };
   }
 
   /** Every stored joker of the session by team id, for a session being placed. */
@@ -380,21 +360,7 @@ function refuseNotDoubledRound(session: SessionState, roundId: number): void {
   }
 }
 
-/** The id of the round in `reloaded` that is the round `roundId` was in `started` (Round identity), or null when gone. */
-function roundNowHolding(
-  started: SessionState,
-  reloaded: SessionState,
-  roundId: number,
-): number | null {
-  const before = started.seededGame.rounds.find(
-    (round) => round.id === roundId,
-  );
-  if (!before) return null;
-  const position = roundIdentity(
-    before.questions.map((question) => question.id),
-    reloaded.seededGame.rounds.map((round) =>
-      round.questions.map((question) => question.id),
-    ),
-  );
-  return position === null ? null : reloaded.seededGame.rounds[position].id;
+/** Whether the edit kept the round's row: a round is its row, wherever it moved. */
+function roundStays(reloaded: SessionState, roundId: number): boolean {
+  return reloaded.seededGame.rounds.some(({ id }) => id === roundId);
 }

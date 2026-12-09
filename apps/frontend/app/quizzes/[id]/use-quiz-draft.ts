@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import {
+  QUIZ_PLAYED_REFUSAL,
   type LiveEditFrontier,
   type QuizDraftIssue,
   type QuizMode,
@@ -33,7 +34,7 @@ export type QuizDraftPhase = 'empty' | 'editor';
 /** What a save would send, minus the ids the server assigns, so a refetch that backfills them doesn't read as an edit. */
 function fingerprintOf(request: ReturnType<typeof toSaveRequest>): string {
   return JSON.stringify(request, (key, value: unknown) =>
-    key === 'questionId' ? undefined : value,
+    key === 'questionId' || key === 'roundId' ? undefined : value,
   );
 }
 
@@ -50,11 +51,18 @@ const CSV_MIME_TYPE = 'text/csv;charset=utf-8';
 const LIVE_EDIT_CONFLICT_MESSAGE =
   'Someone advanced the live session while you were editing — refresh to see what changed, then try again.';
 
+/** A save refused because a live session reached what it changes, which a refresh resolves; a played quiz's refusal is a 409 too, but carries its own reason. */
+function isLiveEditConflict(error: unknown): boolean {
+  return (
+    error instanceof QuizDraftApiError &&
+    error.status === 409 &&
+    error.reason !== QUIZ_PLAYED_REFUSAL
+  );
+}
+
 /** The message shown for a rejected save, both in the toast fired from `onError` and in the persisted banner rendered from `saveMutation.error`. */
 function saveErrorMessage(error: unknown): string {
-  if (error instanceof QuizDraftApiError && error.status === 409) {
-    return LIVE_EDIT_CONFLICT_MESSAGE;
-  }
+  if (isLiveEditConflict(error)) return LIVE_EDIT_CONFLICT_MESSAGE;
   return (
     apiErrorMessage(error, QuizDraftApiError, 'Could not save the quiz.') ??
     // Stryker disable next-line StringLiteral: only reached for a null error, which a rejected save never carries
@@ -333,7 +341,6 @@ function saveOutcomeOf(error: Error | null, hasStructureChanged: boolean) {
   return {
     saveError: error && !areIssuesStale ? saveErrorMessage(error) : null,
     saveIssues: areIssuesStale ? EMPTY_ISSUES : issues,
-    isLiveEditConflict:
-      error instanceof QuizDraftApiError && error.status === 409,
+    isLiveEditConflict: isLiveEditConflict(error),
   };
 }

@@ -1,22 +1,17 @@
 /**
- * Round identity: across a live edit, a round is the round now holding most of
- * the questions it held. `before` is the question ids the round held; `after`
- * is each round of the edited quiz as its question ids (a newly added question
- * has no id yet and never counts). Returns the position in `after` of that
- * round: the first such round on a tie, or null when none of its questions is
- * left (including a round that held none).
+ * The stored round row each round of a save lands on. A round is its row: a
+ * save that names rows (the editor's, via `roundId`) keeps each named row and
+ * gives every unnamed round a new one, so a round added by hand never takes
+ * over a deleted round's jokers and ratings. A save that names none (a CSV
+ * re-import) lands each round on the row at its position. `storedIds` is the
+ * quiz's round ids in stored order.
  */
-export function roundIdentity(
-  before: readonly number[],
-  after: readonly (readonly (number | undefined)[])[],
-): number | null {
-  const held = new Set(before);
-  let best: { position: number; kept: number } | null = null;
-  after.forEach((ids, position) => {
-    const kept = ids.filter((id) => id !== undefined && held.has(id)).length;
-    if (kept > 0 && (best === null || kept > best.kept)) {
-      best = { position, kept };
-    }
-  });
-  return (best as { position: number } | null)?.position ?? null;
+export function savedRoundRowIds(
+  storedIds: readonly number[],
+  incoming: readonly { roundId?: number }[],
+): (number | undefined)[] {
+  const namesRows = incoming.some(({ roundId }) => roundId !== undefined);
+  return incoming.map(({ roundId }, position) =>
+    namesRows ? roundId : storedIds[position],
+  );
 }

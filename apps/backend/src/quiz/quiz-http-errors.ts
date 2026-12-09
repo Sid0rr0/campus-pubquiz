@@ -4,8 +4,14 @@ import {
   PreconditionFailedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import type { QuizDraftSaveRequest } from '@campus-pubquiz/types';
-import { QuizLiveEditBlockedError } from '@/quiz/live-edit-guard';
+import {
+  QUIZ_PLAYED_REFUSAL,
+  type QuizDraftSaveRequest,
+} from '@campus-pubquiz/types';
+import {
+  QuizLiveEditBlockedError,
+  QuizPlayedEditBlockedError,
+} from '@/quiz/live-edit-guard';
 import { parseQuizDraftEnvelope } from '@/quiz/quiz-draft-envelope.schema';
 import {
   QuizDraftInvalidError,
@@ -25,6 +31,9 @@ export function toQuizHttpError(error: unknown): Error {
     return new ConflictException({
       message: error.message,
       issues: error.issues,
+      ...(error instanceof QuizPlayedEditBlockedError
+        ? { reason: QUIZ_PLAYED_REFUSAL }
+        : {}),
     });
   }
   if (error instanceof QuizStaleSaveError) {

@@ -1096,14 +1096,14 @@ a joker round gets on that team's phone: the joker line and picker heading, the 
 moment on its intro, the joker border and the extra points on the reveal.
 
 A Live edit save moves an extra joker with its round the way it moves the quiz
-master's joker (a round is known by its questions, its **Round identity**: the round now holding most of them, the first on a tie; the extra jokers are
-re-pointed before the jokers, inside the same save). The two differ when the
+master's joker (its **Round identity**: a round is its row, so both stay on it
+wherever it moves; the extra jokers are re-pointed before the jokers, inside
+the same save). The two differ when the
 round is gone: a joker is redrawn because every team must hold one, but an extra
 joker is optional, so it is removed and its cost handed back (the balance is
-worked out from the purchase rows). That also happens when two extra jokers of a
-team would land on one round. A round that survives keeps its extra jokers even
-when the row it sat on is deleted (the save stores them again from the session's
-cache of purchases, since the database drops a deleted row's purchases). Every team that held an extra joker is then sent a team view so its coins
+worked out from the purchase rows; the save stores the surviving extra jokers
+again from the session's cache of purchases, since the database drops a deleted
+round's purchases). Every team that held an extra joker is then sent a team view so its coins
 and purchases stay right.
 
 **One joker per team.** In a session with Jokers every team always holds exactly
@@ -1119,8 +1119,8 @@ one joker:
 - A team that is kicked and rejoins with its name and code gets its joker back:
   the joker row is not the roster row.
 - A Live edit save keeps jokers on their rounds inside the same save. A round is
-  recognised by its questions, so a round moved by a reorder takes its jokers with
-  it, and a joker whose round is deleted (none of its questions is left) is
+  its row, so a round moved by a reorder takes its jokers with it, and a joker
+  whose round is deleted is
   redrawn from the rounds with no opened question, stored as `drawn`. Every team
   whose joker moved or was redrawn, and every team holding a joker (its round's
   number or title may have shifted), gets a `TEAM_VIEW`.
@@ -2231,9 +2231,17 @@ answers of every session played on it, into this one.
 question with stored answers from any session, running or ended, is refused with
 the same `409`, because deleting a question deletes its answers and so rewrites
 past scores, league tables and team pages. Moving an answered question to a
-different round, or reordering the rounds around it, is refused the same way:
-a joker is stored against a round row, and rows are kept by position, so the
-move would carry its doubling onto other questions. Rewording an answered
+different round is refused the same way: a joker is stored against a round row,
+so the move would change which jokers double it. Either refusal is a `409` whose
+body carries `reason: 'played_quiz'`, so the editor shows the message itself
+instead of the live-session conflict banner and its refresh action. Reordering
+whole rounds is allowed: each saved round names its row with `roundId` (from
+`GET /quizzes/:id`), and the save keeps that row, so its jokers, extra jokers,
+round ratings and Speed round mark follow it in every session. A round without a
+`roundId` gets a new row, so a round added in a deleted one's place doesn't
+inherit its jokers; a save naming no round at all (a CSV or Sheets re-import)
+keeps rows by position. A `roundId` the quiz does not hold, or one named twice,
+is refused with a `422`. Past results list rounds in the quiz's current order. Rewording an answered
 question is allowed, and so is adding rounds after the played ones. A CSV
 or Sheets re-import in the editor replaces every question (it carries no
 question ids), so on a played quiz the save is refused with a message saying
@@ -2282,10 +2290,8 @@ editor's disabled controls:
   quickfire-allowed question types — its mode never changes). Turning
   on `breakAfter` for a later round moves where the current block ends, which
   only moves the line across questions nobody has opened. Deleting every round
-  after the current one ends the quiz there. Rounds are saved by position, so
-  moving a round rewrites rows by position — harmless, since only unopened
-  rounds move and they have no answers or round ratings yet; ratings of played
-  rounds are untouched. After the save the sessions' breaks follow the edited
+  after the current one ends the quiz there. A moved round keeps its row (see
+  **Played quizzes**), so its jokers and ratings go with it. After the save the sessions' breaks follow the edited
   rounds (the structure is data). Removing, moving or changing the break
   setting of a round at or before the current one is refused with a
   `409`, and the editor disables those controls.

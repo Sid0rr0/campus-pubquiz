@@ -23,7 +23,11 @@ import { QuestionRepository } from '@/db/repositories/question.repository';
 import { QuizRepository } from '@/db/repositories/quiz.repository';
 import { RoundRepository } from '@/db/repositories/round.repository';
 import { readQuestionPayload } from '@/db/question-payload';
-import { findForeignQuestionIds } from '@/quiz/live-edit-guard';
+import { savedRoundRowIds } from '@/quiz/round-identity';
+import {
+  findForeignQuestionIds,
+  findForeignRoundIds,
+} from '@/quiz/live-edit-guard';
 import { validateQuizDraft } from '@/quiz/quiz-draft.schema';
 
 function toSummaryPayload(question: Question): QuestionPayload {
@@ -194,6 +198,7 @@ export class QuizService {
       mode: quiz.mode,
       updatedAt: quiz.updatedAt.toISOString(),
       rounds: quiz.rounds.getItems().map((round) => ({
+        roundId: round.id,
         title: round.title,
         breakAfter: round.breakAfter,
         ...(round.category ? { category: round.category } : {}),
@@ -221,6 +226,7 @@ export class QuizService {
     const issues = [
       ...validateQuizDraft({ title, mode, rounds: normalizedRounds }),
       ...findForeignQuestionIds([], normalizedRounds),
+      ...findForeignRoundIds([], normalizedRounds),
     ];
     if (issues.length > 0) throw new QuizDraftInvalidError(issues);
 
@@ -277,8 +283,10 @@ export class QuizService {
 
   /**
    * Upserts a quiz's rounds/questions by `orderIndex`, deleting anything
-   * trimmed off the end — shared by CSV import (`ImportService.confirm`) and
-   * the manual/CSV-then-edited quiz editor's Save. Questions carrying a
+   * trimmed off the end — the quiz editor's Save, including a CSV or
+   * Sheets import in the editor. Rounds land on the row
+   * `savedRoundRowIds` picks (their `roundId`, else their position), so a
+   * reordered round keeps its row and the jokers on it. Questions carrying a
    * `questionId` (an existing DB row, reordered/moved by the editor) are
    * upserted keyed by `id` instead, preserving that row's identity — see
    * `parkIdKeyedQuestions` for why they're moved out of the way first.
@@ -319,15 +327,38 @@ export class QuizService {
     roundRepo,
     questionRepo,
   }: SyncContext): Promise<void> {
-    await this.deleteDroppedQuestions(questionRepo, roundRepo, quizId, rounds);
+    const storedRounds = await roundRepo.find(
+      { quiz: quizId },
+      { orderBy: { orderIndex: 'asc' } },
+    );
+    const rowIds = savedRoundRowIds(
+      storedRounds.map((round) => round.id),
+      rounds,
+    );
+    await this.deleteDroppedQuestions(
+      questionRepo,
+      storedRounds,
+      rounds,
+      rowIds,
+    );
     await this.parkIdKeyedQuestions(questionRepo, rounds);
+    // Parked like questions, so two rows can swap places without tripping (quiz, orderIndex).
+    for (const [position, storedRound] of storedRounds.entries()) {
+      await roundRepo.nativeUpdate(
+        { id: storedRound.id },
+        { orderIndex: -1 - position },
+      );
+    }
 
+    const savedRowIds: number[] = [];
     for (const [roundIndex, round] of rounds.entries()) {
+      const rowId = rowIds[roundIndex];
       // upsert() bypasses the @Property({ onCreate/onUpdate }) hooks — set
       // timestamps explicitly (see TeamService.addToRoster for the same fix).
       const roundNow = new Date();
       const roundRow = await roundRepo.upsert(
         {
+          ...(rowId === undefined ? {} : { id: rowId }),
           ...roundRowFields(round),
           quiz: quizId,
           orderIndex: roundIndex,
@@ -335,9 +366,11 @@ export class QuizService {
           updatedAt: roundNow,
         },
         {
-          onConflictFields: ['quiz', 'orderIndex'],
+          onConflictFields:
+            rowId === undefined ? ['quiz', 'orderIndex'] : ['id'],
           onConflictAction: 'merge',
           onConflictMergeFields: [
+            'orderIndex',
             'title',
             'breakAfter',
             'category',
@@ -351,6 +384,7 @@ export class QuizService {
         },
       );
 
+      savedRowIds.push(roundRow.id);
       for (const [questionIndex, question] of round.questions.entries()) {
         const questionNow = new Date();
         const questionData = {
@@ -405,10 +439,7 @@ export class QuizService {
       });
     }
 
-    await roundRepo.nativeDelete({
-      quiz: quizId,
-      orderIndex: { $gte: rounds.length },
-    });
+    await roundRepo.nativeDelete({ quiz: quizId, id: { $nin: savedRowIds } });
   }
 
   /**
@@ -421,19 +452,18 @@ export class QuizService {
    */
   private async deleteDroppedQuestions(
     questionRepo: QuestionRepository,
-    roundRepo: RoundRepository,
-    quizId: number,
+    storedRounds: readonly Round[],
     rounds: ImportRoundPreview[],
+    rowIds: readonly (number | undefined)[],
   ): Promise<void> {
     const keptIds = rounds.flatMap((round) =>
       round.questions.flatMap((question) =>
         isIdKeyed(question) ? [question.questionId] : [],
       ),
     );
-    const storedRounds = await roundRepo.find({ quiz: quizId });
 
     for (const storedRound of storedRounds) {
-      const draftRound = rounds[storedRound.orderIndex];
+      const draftRound = rounds[rowIds.indexOf(storedRound.id)];
       // Stryker disable next-line ArrayDeclaration: equivalent, a round the draft dropped keeps no position either way and loses all its unkept questions.
       const slotKeyedPositions = (draftRound?.questions ?? []).flatMap(
         (question, position) => (isIdKeyed(question) ? [] : [position]),

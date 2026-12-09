@@ -307,6 +307,7 @@ describe('QuizService (Postgres integration)', () => {
         updatedAt: created.updatedAt,
         rounds: [
           {
+            roundId: expect.any(Number) as number,
             title: 'Music',
             breakAfter: true,
             questions: [

@@ -1,33 +1,24 @@
-import { roundIdentity } from '@/quiz/round-identity';
+import { savedRoundRowIds } from '@/quiz/round-identity';
 
-describe('roundIdentity', () => {
-  it('picks the round holding most of the questions', () => {
-    expect(roundIdentity([1, 2, 3], [[1], [2, 3]])).toBe(1);
+describe('savedRoundRowIds — which stored round row each saved round lands on', () => {
+  it('keeps each named row wherever the round moved', () => {
+    expect(
+      savedRoundRowIds([10, 20, 30], [{ roundId: 30 }, { roundId: 10 }]),
+    ).toEqual([30, 10]);
   });
 
-  it('goes to the first round on a tie', () => {
-    expect(roundIdentity([1, 2], [[1], [2]])).toBe(0);
+  it('gives an unnamed round a new row when the save names rows, even in a deleted round’s place', () => {
+    expect(savedRoundRowIds([10, 20], [{ roundId: 10 }, {}])).toEqual([
+      10,
+      undefined,
+    ]);
   });
 
-  it('is gone when none of its questions is left', () => {
-    expect(roundIdentity([1, 2], [[3], [4]])).toBeNull();
-  });
-
-  it('is gone when the round held no questions', () => {
-    expect(roundIdentity([], [[1], []])).toBeNull();
-  });
-
-  it('ignores new questions without an id', () => {
-    expect(roundIdentity([1], [[undefined, undefined, undefined], [1]])).toBe(
-      1,
-    );
-  });
-
-  it('finds a reordered round at its new position', () => {
-    expect(roundIdentity([1, 2], [[5], [1, 2]])).toBe(1);
-  });
-
-  it('finds questions moved into a fresh row', () => {
-    expect(roundIdentity([1, 2], [[undefined, 1, 2]])).toBe(0);
+  it('lands each round on the row at its position when the save names none, as a CSV re-import does', () => {
+    expect(savedRoundRowIds([10, 20], [{}, {}, {}])).toEqual([
+      10,
+      20,
+      undefined,
+    ]);
   });
 });

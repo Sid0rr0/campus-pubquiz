@@ -1357,32 +1357,42 @@ describe('findRegradeQuestionIds', () => {
 describe('findNotDoubledOnDoubledRounds', () => {
   const clue = (questionId: number | undefined) =>
     question(questionId, { type: 'clues', options: ['first', 'second'] });
-  // A team holds a joker or an extra joker on the round holding questions 1 and 2.
-  const doubled = [
-    { questionIds: [1, 2], clueQuestionIds: [], notDoubled: false },
+  // A team holds a joker or an extra joker on the round in row 100.
+  const doubledRow = (questions: ImportQuestionPreview[]) => ({
+    ...roundOf('Doubled', questions),
+    roundId: 100,
+  });
+  const otherRow = (questions: ImportQuestionPreview[]) => ({
+    ...roundOf('Other', questions),
+    roundId: 200,
+  });
+  const current = [
+    doubledRow([question(1), question(2)]),
+    otherRow([question(3)]),
   ];
+  const doubled = [{ roundId: 100, clueQuestionIds: [], notDoubled: false }];
   const MESSAGE =
     "Cannot add a Clue question to this round — a team holds a joker or extra joker on it, and a round with a Clue question can't be doubled";
 
   it('flags a Clue question added to a doubled round', () => {
     const incoming = [
-      roundOf('Doubled', [question(1), question(2), clue(undefined)]),
-      roundOf('Other', [question(3)]),
+      doubledRow([question(1), question(2), clue(undefined)]),
+      otherRow([question(3)]),
     ];
 
-    expect(findNotDoubledOnDoubledRounds(incoming, doubled)).toEqual([
+    expect(findNotDoubledOnDoubledRounds(current, incoming, doubled)).toEqual([
       { roundIndex: 0, questionIndex: 2, field: 'type', message: MESSAGE },
     ]);
   });
 
-  it('flags a question of a doubled round changed to a Clue question, and one moved in', () => {
+  it('flags a question of a doubled round changed to a Clue question, and one moved in, wherever the round moved', () => {
     const incoming = [
-      roundOf('Other', [question(3)]),
-      roundOf('Doubled', [clue(1), question(2), clue(4)]),
+      otherRow([question(3)]),
+      doubledRow([clue(1), question(2), clue(4)]),
     ];
 
     expect(
-      findNotDoubledOnDoubledRounds(incoming, doubled).map((issue) => [
+      findNotDoubledOnDoubledRounds(current, incoming, doubled).map((issue) => [
         issue.roundIndex,
         issue.questionIndex,
       ]),
@@ -1392,29 +1402,42 @@ describe('findNotDoubledOnDoubledRounds', () => {
     ]);
   });
 
-  it('lets a Clue question into a round nobody doubles, and leaves a gone round alone', () => {
-    const incoming = [roundOf('Other', [question(3), clue(undefined)])];
+  it('follows the row, not the questions: a doubled round emptied into another round is still the doubled one', () => {
+    const incoming = [
+      doubledRow([question(5)]),
+      otherRow([question(3), question(1), question(2), clue(undefined)]),
+    ];
 
-    expect(findNotDoubledOnDoubledRounds(incoming, doubled)).toEqual([]);
+    expect(findNotDoubledOnDoubledRounds(current, incoming, doubled)).toEqual(
+      [],
+    );
+  });
+
+  it('lets a Clue question into a round nobody doubles, and leaves a gone round alone', () => {
+    const incoming = [otherRow([question(3), clue(undefined)])];
+
+    expect(findNotDoubledOnDoubledRounds(current, incoming, doubled)).toEqual(
+      [],
+    );
   });
 
   it('keeps a Clue question the doubled round already had', () => {
-    const incoming = [roundOf('Doubled', [question(1), clue(2)])];
+    const incoming = [doubledRow([question(1), clue(2)])];
 
     expect(
-      findNotDoubledOnDoubledRounds(incoming, [
-        { questionIds: [1, 2], clueQuestionIds: [2], notDoubled: false },
+      findNotDoubledOnDoubledRounds(current, incoming, [
+        { roundId: 100, clueQuestionIds: [2], notDoubled: false },
       ]),
     ).toEqual([]);
   });
 
   it('flags marking a doubled round not doubled, but not another round', () => {
     const incoming = [
-      { ...roundOf('Other', [question(3)]), notDoubled: true },
-      { ...roundOf('Doubled', [question(1), question(2)]), notDoubled: true },
+      { ...otherRow([question(3)]), notDoubled: true },
+      { ...doubledRow([question(1), question(2)]), notDoubled: true },
     ];
 
-    expect(findNotDoubledOnDoubledRounds(incoming, doubled)).toEqual([
+    expect(findNotDoubledOnDoubledRounds(current, incoming, doubled)).toEqual([
       {
         roundIndex: 1,
         questionIndex: null,
@@ -1427,12 +1450,12 @@ describe('findNotDoubledOnDoubledRounds', () => {
 
   it('keeps a mark the doubled round already had', () => {
     const incoming = [
-      { ...roundOf('Doubled', [question(1), question(2)]), notDoubled: true },
+      { ...doubledRow([question(1), question(2)]), notDoubled: true },
     ];
 
     expect(
-      findNotDoubledOnDoubledRounds(incoming, [
-        { questionIds: [1, 2], clueQuestionIds: [], notDoubled: true },
+      findNotDoubledOnDoubledRounds(current, incoming, [
+        { roundId: 100, clueQuestionIds: [], notDoubled: true },
       ]),
     ).toEqual([]);
   });

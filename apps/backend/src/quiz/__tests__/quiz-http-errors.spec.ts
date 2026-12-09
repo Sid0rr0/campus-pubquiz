@@ -4,7 +4,10 @@ import {
   PreconditionFailedException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { QuizLiveEditBlockedError } from '@/quiz/live-edit-guard';
+import {
+  QuizLiveEditBlockedError,
+  QuizPlayedEditBlockedError,
+} from '@/quiz/live-edit-guard';
 import { toQuizHttpError } from '@/quiz/quiz-http-errors';
 import {
   QuizDraftInvalidError,
@@ -30,6 +33,20 @@ describe('toQuizHttpError', () => {
     expect(error).toBeInstanceOf(ConflictException);
     expect((error as ConflictException).getResponse()).toMatchObject({
       issues: ISSUES,
+    });
+    expect((error as ConflictException).getResponse()).not.toHaveProperty(
+      'reason',
+    );
+  });
+
+  it('marks a refusal on a played quiz, so the editor shows its reason instead of asking for a refresh', () => {
+    const error = toQuizHttpError(new QuizPlayedEditBlockedError(ISSUES));
+
+    expect(error).toBeInstanceOf(ConflictException);
+    expect((error as ConflictException).getResponse()).toMatchObject({
+      message: 'nope',
+      issues: ISSUES,
+      reason: 'played_quiz',
     });
   });
 

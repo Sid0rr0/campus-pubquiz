@@ -13,6 +13,8 @@ export class QuizDraftApiError extends ApiError {
     message: string,
     status: number,
     public readonly issues: QuizDraftIssue[] = [],
+    /** Why a 409 was refused; `QUIZ_PLAYED_REFUSAL` when past sessions, not a live one, block the save. */
+    public readonly reason?: string,
   ) {
     super(message, status);
   }
@@ -21,6 +23,7 @@ export class QuizDraftApiError extends ApiError {
 interface ErrorBody {
   message?: string;
   issues?: QuizDraftIssue[];
+  reason?: string;
 }
 
 async function throwApiError(response: Response): Promise<never> {
@@ -29,6 +32,7 @@ async function throwApiError(response: Response): Promise<never> {
     body.message ?? 'Quiz request failed',
     response.status,
     body.issues ?? [],
+    body.reason,
   );
 }
 

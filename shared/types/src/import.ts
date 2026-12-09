@@ -46,6 +46,8 @@ export type { ImportQuestionPreview } from './question-preview-schema';
 import type { ImportQuestionPreview } from './question-preview-schema';
 
 export interface ImportRoundPreview {
+  /** The persisted `Round.id`, absent for CSV import previews and brand-new rounds. A save keeps the row it names, so the round's jokers and ratings follow it wherever it moves. */
+  roundId?: number;
   title: string;
   breakAfter: boolean;
   /** Round topic/theme — one of ROUND_CATEGORIES, or unset. Shown on the big screen's round_intro/round_overview alongside the title. */
