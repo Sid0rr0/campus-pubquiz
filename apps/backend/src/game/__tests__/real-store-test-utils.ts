@@ -553,6 +553,11 @@ export function setupRealStoreGatewayTest(): RealStoreHarness {
       settings: { ...DEFAULT_SESSION_SETTINGS, ...options.settings },
     });
     await em.flush();
+    // As SeedService.createSession does: the session starts with the quiz's Speed rounds.
+    session.speedRoundIds = rounds
+      .filter(({ round }) => round.speedRound)
+      .map(({ round }) => round.id);
+    await em.flush();
     const questionIds = isDefaultQuiz
       ? defaultQuestionIds(rounds[0].questions)
       : unavailableQuestionIds();

@@ -270,8 +270,7 @@ export class AnswerService {
       questionId,
     );
     const isRace =
-      rows.length > 0 &&
-      earnsSpeedBonus(rows[0].question.round, rows[0].question.type);
+      rows.length > 0 && (await this.isRace(gameSessionId, rows[0]));
     const lit = isRace
       ? await this.speedBonusAnswerIds({ gameSessionId, questionId })
       : new Set<number>();
@@ -288,6 +287,20 @@ export class AnswerService {
     );
     // A speed round question lists its answers in the order they came in.
     return isRace ? views.sort(fastestFirst) : views;
+  }
+
+  /** Whether the answer's question races for a Speed bonus in the session: its round is one of the session's speed rounds and its type earns one. */
+  private async isRace(gameSessionId: number, row: Answer): Promise<boolean> {
+    // Read past the identity map: SeedService.syncSpeedRoundIds writes the column in SQL.
+    const session: { speed_round_ids: number[] } = await this.answers
+      .getKnex()('game_sessions')
+      .where('id', gameSessionId)
+      .first('speed_round_ids');
+    const speedRoundIds = session.speed_round_ids;
+    return earnsSpeedBonus(
+      { speedRound: speedRoundIds.includes(row.question.round.id) },
+      row.question.type,
+    );
   }
 
   /** Ids of the answers holding a Speed bonus in the session, narrowed to a question or a team. */
@@ -471,7 +484,7 @@ export class AnswerService {
     if (target === undefined) {
       throw new AnswerGradeRefusedError('This answer is not to that question');
     }
-    if (!earnsSpeedBonus(target.question.round, target.question.type)) {
+    if (!(await this.isRace(gameSessionId, target))) {
       throw new AnswerGradeRefusedError('This question earns no speed bonus');
     }
     if (target.verdict !== 'correct') {
@@ -583,7 +596,7 @@ export class AnswerService {
     return this.answers.find(
       { gameSession: gameSessionId, question: questionId },
       {
-        populate: ['team', 'question', 'question.round'],
+        populate: ['team', 'question'],
         orderBy: { team: { name: 'asc' } },
       },
     );

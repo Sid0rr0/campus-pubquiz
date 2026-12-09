@@ -192,6 +192,7 @@ export class LiveEditService {
               rounds,
               mode,
             );
+            await this.syncUnfinishedSpeedRounds(quizId);
             await this.reloadLobbySessions(quizId, held, deliveries);
             return saved;
           }
@@ -219,6 +220,7 @@ export class LiveEditService {
             rounds,
             mode,
           );
+          await this.syncUnfinishedSpeedRounds(quizId);
           for (const { seededGame } of liveSessions) {
             deliveries.push({
               joinCode: seededGame.joinCode,
@@ -246,6 +248,15 @@ export class LiveEditService {
     }
     await this.deliverAll(deliveries, { swallowErrors: false });
     return result;
+  }
+
+  /** Inside the hold, once the rounds are saved and before any session's standings read: an unfinished session follows the quiz's Speed rounds, an ended one keeps its own. */
+  private async syncUnfinishedSpeedRounds(quizId: number): Promise<void> {
+    await this.seedService.syncSpeedRoundIds(
+      this.listUnfinishedSessions(quizId).map(
+        (session) => session.seededGame.gameSessionId,
+      ),
+    );
   }
 
   /** Inside the hold, once the rounds are saved: reloads each lobby session on the quiz, with no regrade (it has no answers). Its outcome is queued for broadcast. */

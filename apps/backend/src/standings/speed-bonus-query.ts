@@ -10,7 +10,8 @@ type Knex = ReturnType<GameSessionTeamRepository['getKnex']>;
 /**
  * The one place the Speed bonus is decided: rows of `answer_id`,
  * `game_session_id`, `team_id` and `question_id` for every answer holding one.
- * Only `correct` answers, of a type that earns it, in a speed round, of a team
+ * Only `correct` answers, of a type that earns it, in one of the session's
+ * speed rounds (`game_sessions.speed_round_ids`), of a team
  * not banned from the session, take part. While no answer to a question holds
  * a stored `speed_bonus` the question is automatic: the fastest
  * `SPEED_BONUS_PLACES` by response time (ties on the last place all count).
@@ -36,8 +37,10 @@ export function speedBonusQuery(
   );
   let racing = knex('answers as a')
     .join('questions as q', 'q.id', 'a.question_id')
-    .join('rounds as r', 'r.id', 'q.round_id')
-    .where('r.speed_round', true)
+    .join('game_sessions as gs', 'gs.id', 'a.game_session_id')
+    // The session's own copy of the Speed rounds, so editing the quiz after
+    // the night never moves an ended session's scores.
+    .whereRaw('gs.speed_round_ids @> to_jsonb(q.round_id)')
     .whereIn('q.type', [...SPEED_BONUS_TYPES])
     .select(
       'a.id as answer_id',

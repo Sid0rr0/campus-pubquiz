@@ -14,7 +14,7 @@ describe('the Speed bonus (Postgres integration)', () => {
 
   beforeEach(async () => {
     standings = buildStandingsService(state.em);
-    state.round.speedRound = true;
+    state.session.speedRoundIds = [state.round.id];
     await state.em.flush();
   });
 
@@ -78,12 +78,12 @@ describe('the Speed bonus (Postgres integration)', () => {
 
   it('gives nothing outside a speed round, or on a Clue question', async () => {
     await answer('A', 'Apple', 100);
-    state.round.speedRound = false;
+    state.session.speedRoundIds = [];
     await state.em.flush();
 
     expect(await bonusTeams()).toEqual([]);
 
-    state.round.speedRound = true;
+    state.session.speedRoundIds = [state.round.id];
     state.question.type = 'clues';
     await state.em.flush();
 

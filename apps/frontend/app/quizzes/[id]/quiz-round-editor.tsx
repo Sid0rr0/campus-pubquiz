@@ -159,7 +159,6 @@ export function QuizRoundEditor({
               <input
                 type="checkbox"
                 checked={round.speedRound}
-                disabled={isReached}
                 onChange={(event) =>
                   onChange({ speedRound: event.target.checked })
                 }

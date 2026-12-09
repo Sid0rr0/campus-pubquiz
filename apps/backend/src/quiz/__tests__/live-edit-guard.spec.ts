@@ -1069,38 +1069,16 @@ describe('findLiveEditViolations — the last round as a block end', () => {
 });
 
 describe('findLiveEditViolations — the speed round mark', () => {
-  const current = () => [
-    roundOf('R0', [question(1)]),
-    roundOf('R1', [question(2)]),
-    roundOf('R2', [question(3)]),
-  ];
+  it('lets any round change it, the reached ones too (the live session rescores)', () => {
+    const current = [
+      roundOf('R0', [question(1)]),
+      roundOf('R1', [question(2)]),
+    ];
+    const marked = current.map((round) => ({ ...round, speedRound: true }));
 
-  it('refuses marking or unmarking the current round or an earlier one', () => {
-    const marked = current().map((round) => ({ ...round, speedRound: true }));
-
-    const issues = findLiveEditViolations(current(), marked, frontier([2], 1));
-
-    expect(issues).toEqual(
-      [0, 1].map((roundIndex) => ({
-        roundIndex,
-        questionIndex: null,
-        field: 'speedRound',
-        message:
-          'Cannot change Speed round on a round a live session has reached',
-      })),
+    expect(findLiveEditViolations(current, marked, frontier([1], 1))).toEqual(
+      [],
     );
-    expect(
-      findLiveEditViolations(marked, current(), frontier([2], 1)),
-    ).toHaveLength(2);
-  });
-
-  it('lets a round after the current round change it', () => {
-    const incoming = current();
-    incoming[2] = { ...incoming[2], speedRound: true };
-
-    expect(
-      findLiveEditViolations(current(), incoming, frontier([2], 1)),
-    ).toEqual([]);
   });
 });
 

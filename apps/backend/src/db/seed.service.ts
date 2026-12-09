@@ -87,7 +87,24 @@ export class SeedService {
       name: name?.trim() || null,
     });
     await this.gameSessions.getEntityManager().persistAndFlush(session);
+    await this.syncSpeedRoundIds([session.id]);
     return { gameSessionId: session.id, joinCode: session.joinCode };
+  }
+
+  /**
+   * Copies each session's quiz's Speed rounds as they stand now into the
+   * session (`speed_round_ids`). Run at creation and, on a quiz save, for the
+   * unfinished sessions only: an ended session keeps the speed rounds it was
+   * played with.
+   */
+  async syncSpeedRoundIds(gameSessionIds: readonly number[]): Promise<void> {
+    if (gameSessionIds.length === 0) return;
+    await this.gameSessions
+      .getKnex()
+      .raw(
+        `update game_sessions gs set speed_round_ids = coalesce((select jsonb_agg(r.id order by r.order_index) from rounds r where r.quiz_id = gs.quiz_id and r.speed_round), '[]'::jsonb) where gs.id = any(?)`,
+        [[...gameSessionIds]],
+      );
   }
 
   /** Merges the given settings into an existing session's row — the lobby-settings-update flow's persistence step. */

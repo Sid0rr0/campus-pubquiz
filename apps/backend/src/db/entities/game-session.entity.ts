@@ -30,6 +30,7 @@ export class GameSession extends BaseEntity {
     | 'revealedQuickfireQuestionIds'
     | 'highestClueShown'
     | 'questionOpenedAt'
+    | 'speedRoundIds'
     | 'closedAt';
 
   @ManyToOne(() => Quiz, { deleteRule: 'cascade' })
@@ -96,6 +97,15 @@ export class GameSession extends BaseEntity {
   /** Question id -> epoch ms it first opened; see SessionState.questionOpenedAt. */
   @Property({ type: 'json', default: '{}' })
   questionOpenedAt: Record<number, number> = {};
+
+  /**
+   * The ids of the quiz's Speed rounds as this session plays them. Copied from
+   * the quiz when the session is created and on every quiz save while the
+   * session is unfinished (SeedService.syncSpeedRoundIds); an ended session
+   * keeps its copy, so a later edit of the quiz never moves its scores.
+   */
+  @Property({ type: 'json', default: '[]' })
+  speedRoundIds: number[] = [];
 
   /** When an admin closed this session (see GameStateService.closeSession); null while open. Closed sessions are not reloaded on boot. */
   @Property({ type: 'timestamptz', nullable: true })

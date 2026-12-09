@@ -8,7 +8,7 @@ describe('AnswerService — Speed bonus (Postgres integration)', () => {
   const { state, insertTeam } = setupAnswerServiceTest();
 
   beforeEach(async () => {
-    state.round.speedRound = true;
+    state.session.speedRoundIds = [state.round.id];
     await state.em.flush();
   });
 
@@ -53,7 +53,7 @@ describe('AnswerService — Speed bonus (Postgres integration)', () => {
   it('lists no bonus, by team name, outside a speed round', async () => {
     await answer('B', 'Apple', 100);
     await answer('A', 'Apple', 900);
-    state.round.speedRound = false;
+    state.session.speedRoundIds = [];
     await state.em.flush();
 
     expect(await listed()).toEqual([
@@ -102,7 +102,7 @@ describe('AnswerService — Speed bonus (Postgres integration)', () => {
       ),
     ).rejects.toThrow('Only a right answer can have a speed bonus');
 
-    state.round.speedRound = false;
+    state.session.speedRoundIds = [];
     await state.em.flush();
     await expect(
       state.answerService.setSpeedBonus(

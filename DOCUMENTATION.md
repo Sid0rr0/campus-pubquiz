@@ -532,7 +532,6 @@ view for a room.
 | `joinCode`        | Six-character code for this game session                                                                                               |
 | `teams`           | Connected/registered teams                                                                                                             |
 | `quizMode`        | The session's quiz mode (`pub` or `quickfire`); `/control` asks it which settings to show and send. `isCurrentRoundQuickfire` stays, per round, for `/play` and the big screen |
-| `speedRoundNumbers` | The 1-based numbers of the quiz's Speed rounds; the phone tags their title cards and questions from it |
 
 The base also holds the other fields every room reads (quiz structure,
 `questionLockAt`, settings, showdown state, `revealQuestions`). The closest_guess
@@ -554,7 +553,7 @@ got to, and a mute that is already on applies to media that mounts later.
 | Display and admin               | `roundTitles`, `answeredTeamIds` (drives all response indicators), `displayTextScale`, `isDisplaySoundMuted` (the big-screen mute; `/display` hands it to its sound registry and to the question's media)                                                                                                                                                                                                                                                                                                                                               |
 | Display (`DisplayStatePayload`) | `screen` (the Display screen), `screenPosition` (the Screen position: grows on every forward move through the quiz, falls on Previous, unmoved by overlays and steps within a screen; the admin and players views don't carry it), `roundCategories`, `roundAuthors`, `quickfireQuestionEndsAt`, `jokerPickEndsAt` (the open pick's deadline, apart from `screen` so the countdown track outlives an overlay), `teamsCorrect`, `leagueTop`. The question, round, leaderboard, fun-fact, break-time and showdown content lives in `screen`, not at the top. |
 | Admin (`AdminStatePayload`)     | `onAirScreen`, `breakEndsAt`, `ungradedQuestionIds`, `phaseStartedAt`, `phaseElapsedMs` (read by `/control` and `/remote`); each `teams` entry also carries the team's `joker` (round id, number, title and source, or `null`); `settableJokerRounds` (the rounds with no opened question, once the pick has opened in a session with Jokers, else empty; the `/control` joker list offers them)                                                                                                                                                        |
-| Players (`PlayersStatePayload`) | `upcomingQuestions`, `pastRevealedQuestions`, `phoneLeaderboard`, `jokerPick` (while the status is `joker_pick`: the deadline, `null` once closed, and the pickable rounds; never a team's choice), `jokerRounds` (every round's id, number and title once the pick has opened in a session with Jokers, else empty; names the team's own joker on its phone, never any team's choice), `extraJokerOffer` (the round an extra joker can be bought for now: `roundId`, `roundNumber`, `title`, `canBeDoubled`; else `null`), `notDoubledRounds` (every Not-doubled round, by `roundId` and `roundNumber`; the Extra joker card names them)                                                                                                                                                                  |
+| Players (`PlayersStatePayload`) | `upcomingQuestions`, `pastRevealedQuestions`, `phoneLeaderboard`, `jokerPick` (while the status is `joker_pick`: the deadline, `null` once closed, and the pickable rounds; never a team's choice), `jokerRounds` (every round's id, number and title once the pick has opened in a session with Jokers, else empty; names the team's own joker on its phone, never any team's choice), `extraJokerOffer` (the round an extra joker can be bought for now: `roundId`, `roundNumber`, `title`, `canBeDoubled`; else `null`), `notDoubledRounds` (every Not-doubled round, by `roundId` and `roundNumber`; the Extra joker card names them), `speedRoundNumbers` (the 1-based numbers of the Speed rounds; the phone tags their title cards and questions)                                                                                                                                                                  |
 
 A field only one room reads is added to that room's view type, not the base.
 
@@ -1472,8 +1471,17 @@ default; an editor checkbox hidden in a quickfire quiz, or the CSV's
 `SPEED_BONUS_PLACES` in `shared/types/src/speed-bonus.ts`). Teams tied to the
 millisecond on third all earn it; with fewer than three right answers only
 those do. A quickfire quiz has none: the draft save refuses the mark there ("A
-quickfire quiz has no speed rounds"). A Live edit save refuses changing the mark
-on a round a live session has reached; later rounds are free.
+quickfire quiz has no speed rounds").
+
+- **Which rounds race, per session.** Each session keeps its own copy of the
+  quiz's speed rounds (`game_sessions.speed_round_ids`), copied when it is
+  created and again on every quiz save while it is unfinished
+  (`SeedService.syncSpeedRoundIds`, run inside the Live edit hold before any
+  session's standings read). The mark can change on any round, a played one
+  too: a lobby or live session follows it at once (its leaderboard, answer
+  lists and team views are rescored in the same save), while an ended session
+  keeps the speed rounds it was played with, so editing a quiz for its next
+  night never moves an earlier night's scores.
 
 - **What races.** Only types whose registry entry has `earnsSpeedBonus`
   (closest-guess and Clue questions don't: closeness or the clue already reward

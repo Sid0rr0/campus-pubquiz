@@ -291,6 +291,19 @@ describe('SeedService (Postgres integration)', () => {
 
       expect(rounds).toEqual(game.rounds);
     });
+
+    it('gives a new session its own copy of the quiz speed rounds', async () => {
+      const quiz = await buildQuiz();
+      const created = await seedService.createSession(quiz.id);
+      const rounds = await seedService.loadQuizRounds(quiz.id);
+      em.clear();
+
+      const stored = await em.findOneOrFail(GameSession, {
+        id: created.gameSessionId,
+      });
+
+      expect(stored.speedRoundIds).toEqual([rounds[0].id]);
+    });
   });
 
   describe('settings a stored session plays with', () => {

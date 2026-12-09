@@ -27,13 +27,36 @@ async function withReloadedQuiz(
   return { ...session, seededGame };
 }
 
+/** The opened questions of every round whose Speed round mark the edit flipped: their bonuses appear or vanish. */
+function speedFlippedQuestionIds(
+  started: SessionState,
+  edited: SessionState,
+): number[] {
+  const wasSpeed = new Map(
+    started.seededGame.rounds.map((round) => [
+      round.id,
+      round.speedRound ?? false,
+    ]),
+  );
+  const opened = new Set(edited.openedQuestionIds);
+  return edited.seededGame.rounds
+    .filter(
+      (round) =>
+        wasSpeed.has(round.id) &&
+        wasSpeed.get(round.id) !== (round.speedRound ?? false),
+    )
+    .flatMap((round) => round.questions.map((question) => question.id))
+    .filter((id) => opened.has(id));
+}
+
 /**
  * The change of a quiz edit: reloads the session's questions and re-grades
  * `regradeQuestionIds` (already-shown questions whose answer/points were
  * corrected). Stores nothing and never queues: it is handed to a session
  * write, held or ordinary. A reload always ends in a broadcast; the outcome
  * also names every re-scored question for a fresh admin answer list, and
- * every connected team with an answer to one for a per-team sync.
+ * every connected team with an answer to one for a per-team sync. A flipped
+ * Speed round on opened questions adds those questions and every team.
  */
 export function quizEditChange(
   seedService: SeedService,
@@ -59,8 +82,11 @@ export function quizEditChange(
     const { session, regradedQuestionIds, answeringTeamIds } =
       await grading.regradeForKeyFix(reloaded, started, regradeQuestionIds);
 
+    const flipped = speedFlippedQuestionIds(started, session);
     // A joker that moved or was redrawn, and every team holding a joker: a round's number or title may have shifted under its doubled rounds.
+    // A flipped Speed round moves bonuses on answers already shown: every team.
     const changedTeamIds = unionTeamIds(
+      flipped.length > 0 ? session.teams.map((team) => team.teamId) : [],
       session.teams
         .filter((team) => answeringTeamIds.has(team.teamId))
         .map((team) => team.teamId),
@@ -72,7 +98,9 @@ export function quizEditChange(
       session,
       outcome: {
         ...BROADCAST_STATE_OUTCOME,
-        answerListQuestionIds: regradedQuestionIds,
+        answerListQuestionIds: [
+          ...new Set([...regradedQuestionIds, ...flipped]),
+        ],
         changedTeamIds,
       },
     };
