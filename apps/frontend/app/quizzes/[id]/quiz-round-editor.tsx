@@ -132,43 +132,11 @@ export function QuizRoundEditor({
             value={round.title}
             onChange={(event) => onChange({ title: event.target.value })}
             placeholder="Round title"
+            aria-label="Round title"
             className="w-full rounded-lg border-2 border-foreground/25 px-3 py-2 text-sm font-extrabold text-foreground"
           />
           <FieldErrors issues={fieldIssues(roundLevelIssues, 'title')} />
         </div>
-        {!isQuickfire && (
-          <>
-            <BreakAfterToggle
-              isLast={isLast}
-              isReached={isReached}
-              breakAfter={round.breakAfter}
-              onChange={(breakAfter) => onChange({ breakAfter })}
-            />
-            <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
-              <input
-                type="checkbox"
-                checked={round.notDoubled}
-                onChange={(event) =>
-                  onChange({ notDoubled: event.target.checked })
-                }
-                className="h-4 w-4"
-              />
-              Can&apos;t be doubled (no joker or extra joker)
-            </label>
-            <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
-              <input
-                type="checkbox"
-                checked={round.speedRound}
-                onChange={(event) =>
-                  onChange({ speedRound: event.target.checked })
-                }
-                className="h-4 w-4"
-              />
-              ⚡ Speed round ({SPEED_BONUS_PLACES} fastest right answers +
-              {SPEED_BONUS_POINTS})
-            </label>
-          </>
-        )}
         <Button
           type="button"
           onClick={onMoveUp}
@@ -201,30 +169,69 @@ export function QuizRoundEditor({
         </Button>
       </div>
 
+      {!isQuickfire && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <BreakAfterToggle
+            isLast={isLast}
+            isReached={isReached}
+            breakAfter={round.breakAfter}
+            onChange={(breakAfter) => onChange({ breakAfter })}
+          />
+          <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
+            <input
+              type="checkbox"
+              checked={round.notDoubled}
+              onChange={(event) =>
+                onChange({ notDoubled: event.target.checked })
+              }
+              className="h-4 w-4"
+            />
+            Can&apos;t be doubled (no joker or extra joker)
+          </label>
+          <label className="flex items-center gap-2 text-xs font-extrabold text-foreground/60">
+            <input
+              type="checkbox"
+              checked={round.speedRound}
+              onChange={(event) =>
+                onChange({ speedRound: event.target.checked })
+              }
+              className="h-4 w-4"
+            />
+            ⚡ Speed round ({SPEED_BONUS_PLACES} fastest right answers +
+            {SPEED_BONUS_POINTS})
+          </label>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <select
-            value={round.category}
-            onChange={(event) => onChange({ category: event.target.value })}
-            aria-label="Category"
-            className="w-full rounded-lg border-2 border-foreground/15 px-3 py-2 text-sm font-bold text-foreground"
-          >
-            <option value="">Category (optional)</option>
-            {ROUND_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
+          <label className="flex flex-col gap-1 text-xs font-extrabold text-foreground/60">
+            Category
+            <select
+              value={round.category}
+              onChange={(event) => onChange({ category: event.target.value })}
+              className="w-full rounded-lg border-2 border-foreground/15 px-3 py-2 text-sm font-bold text-foreground"
+            >
+              <option value="">Category (optional)</option>
+              {ROUND_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </label>
           <FieldErrors issues={fieldIssues(roundLevelIssues, 'category')} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <input
-            value={round.author}
-            onChange={(event) => onChange({ author: event.target.value })}
-            placeholder="Author (optional)"
-            className="w-full rounded-lg border-2 border-foreground/15 px-3 py-2 text-sm font-bold text-foreground"
-          />
+          <label className="flex flex-col gap-1 text-xs font-extrabold text-foreground/60">
+            Author
+            <input
+              value={round.author}
+              onChange={(event) => onChange({ author: event.target.value })}
+              placeholder="Author (optional)"
+              className="w-full rounded-lg border-2 border-foreground/15 px-3 py-2 text-sm font-bold text-foreground"
+            />
+          </label>
           <FieldErrors issues={fieldIssues(roundLevelIssues, 'author')} />
         </div>
       </div>
