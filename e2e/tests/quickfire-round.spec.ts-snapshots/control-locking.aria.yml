@@ -42,7 +42,7 @@
   - region "Question detail":
     - paragraph: Round 1 (Quick fire) — Q1 of 2
     - heading "Which planet is known as the Red Planet?" [level=2]
-    - paragraph: "Correct answer: Mars"
+    - paragraph: "Correct answer: B · Mars"
   - paragraph: 2/2 answered 1 correct
   - heading "Teams" [level=2]
   - table:

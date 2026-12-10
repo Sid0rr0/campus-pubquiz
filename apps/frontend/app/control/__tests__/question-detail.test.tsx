@@ -84,6 +84,17 @@ describe('QuestionDetail', () => {
       'true',
     );
     expect(within(list).getByText('Red')).not.toHaveAttribute('data-correct');
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['ARed', 'BGreen', 'CBlue']);
+    // The answer line names the big-screen letter and comes after the list.
+    const answerLine = screen.getByText('Correct answer: B · Green');
+    expect(
+      list.compareDocumentPosition(answerLine) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('lists the items of a sort question', () => {
@@ -103,7 +114,7 @@ describe('QuestionDetail', () => {
       within(list)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['Venus', 'Earth', 'Mercury']);
+    ).toEqual(['1Venus', '2Earth', '3Mercury']);
   });
 
   it('lists the left items and the match targets of a match question', () => {
@@ -123,12 +134,12 @@ describe('QuestionDetail', () => {
       within(screen.getByRole('list', { name: /left items/i }))
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['arthur', 'captain america']);
+    ).toEqual(['1arthur', '2captain america']);
     expect(
       within(screen.getByRole('list', { name: /match targets/i }))
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['shield', 'excalibur']);
+    ).toEqual(['ashield', 'bexcalibur']);
   });
 
   it('shows no options section for a type without options', () => {
@@ -242,11 +253,11 @@ describe('QuestionDetail', () => {
     );
 
     expect(screen.getByRole('list', { name: 'Left items' })).toHaveTextContent(
-      'FranceItaly',
+      '1France2Italy',
     );
     expect(
       screen.getByRole('list', { name: 'Match targets' }),
-    ).toHaveTextContent('RomeParis');
+    ).toHaveTextContent('aRomebParis');
     expect(screen.getByText('Read both lists aloud.')).toBeInTheDocument();
   });
 

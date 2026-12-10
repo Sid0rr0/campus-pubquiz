@@ -2113,7 +2113,11 @@ The `/quizzes/[id]` page is a full quiz editor, not just an import target:
   them from its host-only panel there. `/remote` gets them in the presenter
   context for whichever question the on-air screen shows; `/control` reads
   `QuizSummaryQuestion.notes` from `GET /quizzes` (login required) and shows the
-  selected question's as one line under its correct answer. Both go through
+  selected question's as one line above its option lists, which carry the big
+  screen's labels (A/B/C choices, 1/2/3 sort and match items, a/b/c match
+  targets), and its correct answer, which comes last (a choice's names its
+  letter, `B · Paris`; `/remote`'s next-question preview draws the same lists
+  and answer). Both go through
   `questionNotesOf` (`notes-group.ts`), which drops the `{…}` settings group and
   trims, applied when a session is seeded (`questionNotesById`) and in the quiz
   summary, so quizzes saved before the group moved out of the notes read the

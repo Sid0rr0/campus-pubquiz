@@ -14,6 +14,10 @@ import {
 } from '@campus-pubquiz/types';
 import { AllCluesList } from '@/app/control/all-clues-list';
 import { NotesLine } from '@/app/control/notes-line';
+import {
+  getLowerOptionLetter,
+  getOptionLetter,
+} from '@/app/lib/option-letters';
 
 interface QuestionDetailProps {
   questionId: number | null;
@@ -41,12 +45,38 @@ interface DetailData {
   roundLine?: string;
 }
 
-// Heading of the option list(s) each answer kind shows; kinds without one show no options section.
-const OPTION_HEADINGS: Partial<Record<AnswerKind, [string, string?]>> = {
-  choice: ['Choices'],
-  sort: ['Items'],
-  match: ['Left items', 'Match targets'],
+interface OptionListSpec {
+  heading: string;
+  /** The label the big screen puts on the item at this position. */
+  label: (index: number) => string;
+}
+
+const numberLabel = (index: number) => String(index + 1);
+
+// The option list(s) each answer kind shows, labelled as on the big screen; kinds without one show no options section.
+const OPTION_LISTS: Partial<
+  Record<AnswerKind, [OptionListSpec, OptionListSpec?]>
+> = {
+  choice: [{ heading: 'Choices', label: getOptionLetter }],
+  sort: [{ heading: 'Items', label: numberLabel }],
+  match: [
+    { heading: 'Left items', label: numberLabel },
+    { heading: 'Match targets', label: getLowerOptionLetter },
+  ],
 };
+
+/** The answer key as the moderator reads it: a choice's key leads with its big-screen letter. */
+export function formatCorrectAnswer(
+  correctAnswer: string,
+  type: QuestionType,
+  options: readonly string[] | undefined,
+): string {
+  const text = formatAnswer(correctAnswer, { type, options });
+  const index = options?.indexOf(correctAnswer) ?? -1;
+  return resolveAnswerKind({ type }) === 'choice' && index >= 0
+    ? `${getOptionLetter(index)} · ${text}`
+    : text;
+}
 
 function resolveDetail({
   questionId,
@@ -137,10 +167,10 @@ function storedFields(
 
 function OptionList({
   heading,
+  label,
   items,
   correct,
-}: {
-  heading: string;
+}: OptionListSpec & {
   items: string[];
   correct?: string;
 }) {
@@ -162,6 +192,9 @@ function OptionList({
                   : 'rounded-lg border border-foreground/15 bg-white px-3 py-1'
               }
             >
+              <span className="mr-2 font-display text-cyan">
+                {label(index)}
+              </span>
               {item}
             </li>
           );
@@ -192,11 +225,6 @@ export function QuestionDetail(props: QuestionDetailProps) {
           {formatMarginLine(correctAnswer, detail.margin)}
         </p>
       )}
-      {type && correctAnswer !== undefined && (
-        <p className="text-sm font-bold text-green">
-          Correct answer: {formatAnswer(correctAnswer, { type, options })}
-        </p>
-      )}
       {detail.notes && <NotesLine notes={detail.notes} />}
       {type && options && (
         <OptionsSection
@@ -206,12 +234,17 @@ export function QuestionDetail(props: QuestionDetailProps) {
           highestClue={props.highestClue}
         />
       )}
+      {type && correctAnswer !== undefined && (
+        <p className="text-sm font-bold text-green">
+          Correct answer: {formatCorrectAnswer(correctAnswer, type, options)}
+        </p>
+      )}
     </section>
   );
 }
 
 /** A Clue question's clues, or the option list(s) of a kind that has them; nothing for any other kind. */
-function OptionsSection({
+export function OptionsSection({
   type,
   options,
   matchTargets,
@@ -227,11 +260,11 @@ function OptionsSection({
   if (QUESTION_KINDS[type].hasClues) {
     return <AllCluesList clues={options} highestClue={highestClue} />;
   }
-  const headings = OPTION_HEADINGS[resolveAnswerKind({ type })];
+  const lists = OPTION_LISTS[resolveAnswerKind({ type })];
   return (
-    headings && (
+    lists && (
       <OptionLists
-        headings={headings}
+        lists={lists}
         options={options}
         matchTargets={matchTargets}
         correctAnswer={correctAnswer}
@@ -241,25 +274,21 @@ function OptionsSection({
 }
 
 function OptionLists({
-  headings,
+  lists,
   options,
   matchTargets,
   correctAnswer,
 }: {
-  headings: [string, string?];
+  lists: [OptionListSpec, OptionListSpec?];
   options: string[];
   matchTargets: string[] | undefined;
   correctAnswer: string | undefined;
 }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] items-start gap-3">
-      <OptionList
-        heading={headings[0]}
-        items={options}
-        correct={correctAnswer}
-      />
-      {headings[1] && matchTargets && (
-        <OptionList heading={headings[1]} items={matchTargets} />
+      <OptionList {...lists[0]} items={options} correct={correctAnswer} />
+      {lists[1] && matchTargets && (
+        <OptionList {...lists[1]} items={matchTargets} />
       )}
     </div>
   );

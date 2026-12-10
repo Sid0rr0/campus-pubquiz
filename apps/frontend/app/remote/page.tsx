@@ -4,7 +4,6 @@ import { Suspense } from 'react';
 import {
   DEFAULT_DISPLAY_TEXT_SCALE,
   isRoundNoteScreen,
-  QUESTION_KINDS,
   type PresenterContextPayload,
   type SeededQuestion,
   type ScreenPreview,
@@ -16,7 +15,10 @@ import { MediaFullscreenToggle } from '@/app/control/media-fullscreen-toggle';
 import { MediaPauseButton } from '@/app/control/media-pause-button';
 import { ReplayMediaButton } from '@/app/control/replay-media-button';
 import { UnplayableMediaNotice } from '@/app/control/unplayable-media-notice';
-import { AllCluesList } from '@/app/control/all-clues-list';
+import {
+  OptionsSection,
+  formatCorrectAnswer,
+} from '@/app/control/question-detail';
 import { ClueStatus } from '@/app/control/clue-status';
 import { LeaderboardCard } from '@/app/control/leaderboard-card';
 import { PhaseTimer } from '@/app/control/phase-timer';
@@ -32,19 +34,17 @@ function NextQuestionPreview({
   question: SeededQuestion;
   highestClue?: number;
 }) {
-  const hasClues = QUESTION_KINDS[question.type].hasClues;
   return (
     <div className="flex flex-col gap-2 text-sm">
       <p className="font-bold">{question.prompt}</p>
-      {hasClues && question.options && (
-        <AllCluesList clues={question.options} highestClue={highestClue} />
-      )}
-      {!hasClues && question.options && question.options.length > 0 && (
-        <ul className="list-disc pl-5">
-          {question.options.map((option) => (
-            <li key={option}>{option}</li>
-          ))}
-        </ul>
+      {question.options && question.options.length > 0 && (
+        <OptionsSection
+          type={question.type}
+          options={question.options}
+          matchTargets={question.matchTargets}
+          correctAnswer={question.answer}
+          highestClue={highestClue}
+        />
       )}
       {question.mediaUrl && (
         <p className="text-xs break-all text-foreground/70">
@@ -57,7 +57,14 @@ function NextQuestionPreview({
         </p>
       )}
       <p className="text-xs text-foreground/70">
-        Answer: <span className="font-bold">{question.answer}</span>
+        Answer:{' '}
+        <span className="font-bold">
+          {formatCorrectAnswer(
+            question.answer,
+            question.type,
+            question.options,
+          )}
+        </span>
       </p>
     </div>
   );

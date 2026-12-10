@@ -445,7 +445,12 @@ describe('RemotePage — content', () => {
     });
     renderWithQuery(<RemotePage />);
 
-    expect(screen.getByText('Mars')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Choices' }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['AMars', 'BSaturn']);
+    expect(screen.getByText('B · Saturn')).toBeInTheDocument();
     expect(
       screen.getByText('Media: https://example.com/rings.jpg'),
     ).toBeInTheDocument();
