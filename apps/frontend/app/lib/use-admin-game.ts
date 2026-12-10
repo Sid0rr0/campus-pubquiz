@@ -41,6 +41,8 @@ export interface UseAdminGameResult {
   connectionIssue: ConnectionIssue | null;
   /** Timestamp of the most recent successful (re)connection; add it to an effect's dependencies to re-fetch REST data after a drop. */
   reconnectedAt: number | null;
+  /** Drops the current socket and opens a fresh one — the reconnecting bar's "Tap to reconnect". */
+  forceReconnect: () => void;
   /** Host notes for the open question + a preview of the next — see PresenterContextPayload. */
   presenterContext: PresenterContextPayload | null;
   sendAction: (action: GameAction) => Promise<AckResult>;
@@ -116,6 +118,7 @@ export function useAdminGame(
     connectionError,
     connectionIssue,
     reconnectedAt,
+    forceReconnect,
   } = useGameConnection('admin', enabled, joinCode, bindSocket);
 
   useEffect(() => {
@@ -273,6 +276,7 @@ export function useAdminGame(
     connectionError,
     connectionIssue,
     reconnectedAt,
+    forceReconnect,
     presenterContext,
     sendAction,
     gradeAnswer,

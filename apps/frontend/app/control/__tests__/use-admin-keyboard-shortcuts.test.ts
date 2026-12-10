@@ -13,6 +13,7 @@ function renderShortcuts(
   const sendAction = vi.fn();
   const setDisplaySoundMuted = vi.fn();
   const options: UseAdminKeyboardShortcutsOptions = {
+    isConnected: true,
     advanceStep: 'none',
     previousState: 'unavailable',
     isLeaderboardVisible: false,
@@ -406,6 +407,7 @@ describe('useAdminKeyboardShortcuts', () => {
     expect(sendAction).not.toHaveBeenCalled();
 
     rerender({
+      isConnected: true,
       advanceStep: 'advance',
       previousState: 'unavailable',
       isLeaderboardVisible: false,
@@ -418,6 +420,20 @@ describe('useAdminKeyboardShortcuts', () => {
     await userEvent.keyboard('{ArrowRight}');
 
     expect(sendAction).toHaveBeenCalledWith('ADVANCE');
+  });
+
+  it('ignores every shortcut while disconnected, leaving the key to the browser', () => {
+    const { sendAction, setDisplaySoundMuted } = renderShortcuts({
+      isConnected: false,
+      advanceStep: 'advance',
+      canPauseMedia: true,
+    });
+
+    const presses = ['ArrowRight', ' ', 'f', 'm'].map((key) => pressKey(key));
+
+    expect(sendAction).not.toHaveBeenCalled();
+    expect(setDisplaySoundMuted).not.toHaveBeenCalled();
+    expect(presses.some((event) => event.defaultPrevented)).toBe(false);
   });
 
   it('ignores a held key: only the first press of an arrow key moves the quiz', () => {

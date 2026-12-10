@@ -27,6 +27,7 @@ function browser(isAnswerable: boolean) {
         speedBonus: false,
         purchases: [],
         isAnsweringNow: isAnswerable,
+        isAwaitingLink: !isAnswerable,
       }}
       pickerRounds={[]}
       totalPickerSlots={0}

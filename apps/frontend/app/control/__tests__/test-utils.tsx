@@ -55,6 +55,7 @@ export function adminGameResult(
     connectionError: null,
     connectionIssue: null,
     reconnectedAt: null,
+    forceReconnect: vi.fn(),
     presenterContext: null,
     sendAction: vi.fn(ok),
     gradeAnswer: vi.fn(ok),

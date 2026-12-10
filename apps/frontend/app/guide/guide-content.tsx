@@ -170,11 +170,11 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     title: 'Teams',
     paragraphs: [
-      "Teams shows who's connected and answered. Kick removes a team; Kick and ban also blocks rejoining and zeroes its ungraded answers (unban: /teams).",
-      'A stuck phone offers "Tap to reconnect" after 10 seconds; the big screen shows "Reconnecting…".',
+      "Teams shows who's connected and answered. Kick removes a team; Kick and ban blocks rejoining and zeroes its ungraded answers (unban: /teams).",
+      'A stuck phone offers "Tap to reconnect" after 10 seconds; the big screen shows "Reconnecting…"; /control locks until reconnected.',
       'Each team shows its player count, flagged over the player cap ("max players per team"); nothing is deducted, so give a negative bonus.',
-      'To correct a count, press Edit, enter 1-20, Save.',
-      'Bonus points: team menu, Award bonus, pick category and points. With power-ups on, a shot or selfie also gives 2 coins (pre-filled Coins field; edit it, or go negative to take).',
+      'To correct a count, press Edit, 1-20, Save.',
+      'Bonus points: team menu, Award bonus, pick category, points. With power-ups on, a shot or selfie also gives 2 coins (pre-filled Coins field; edit it, or go negative to take).',
       'A team forgot its code: Show team code (/teams, actions menu); it can rejoin with its name and code. If it joined anew, press "Merge with…" on its page after the night; a merge can\'t be undone.',
     ],
   },

@@ -20,6 +20,7 @@ interface SelectedQuestionViewInput {
   myPurchases: readonly PurchaseView[];
   openedQuestions: readonly OpenedQuestionEntry[];
   selectedQuestion: QuestionView | BlockQuestionView | null;
+  isAwaitingLink: boolean;
 }
 
 export type SelectedQuestionView = NonNullable<
@@ -35,6 +36,7 @@ export function selectedQuestionViewOf({
   myPurchases,
   openedQuestions,
   selectedQuestion,
+  isAwaitingLink,
 }: SelectedQuestionViewInput) {
   if (!selectedQuestion) return null;
   const { id } = selectedQuestion;
@@ -64,6 +66,7 @@ export function selectedQuestionViewOf({
     ),
     purchases: myPurchases.filter((purchase) => purchase.questionId === id),
     isAnsweringNow: isAnsweringNowOn(view),
+    isAwaitingLink,
   };
 }
 

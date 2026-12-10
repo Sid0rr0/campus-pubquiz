@@ -33,7 +33,7 @@ import {
   type SelectedQuestionView,
   selectedQuestionViewOf,
 } from '@/app/play/selected-question-view';
-import { ReconnectingBar } from '@/app/play/reconnecting-bar';
+import { ReconnectingBar } from '@/app/components/reconnecting-bar';
 import {
   SavedConfirmation,
   useSavedConfirmation,
@@ -196,6 +196,7 @@ function JoinedPlayScreen({
     myPurchases,
     openedQuestions,
     selectedQuestion,
+    isAwaitingLink: game.isAwaitingLink,
   });
   const powerUpsList = powerUpsListOf({
     view,

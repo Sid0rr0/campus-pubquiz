@@ -21,6 +21,8 @@ import { ClueStatus } from '@/app/control/clue-status';
 import { TeamsTable } from '@/app/control/teams-table';
 import { SideBar } from '@/app/components/side-bar';
 import { DesktopSidebar } from '@/app/control/desktop-sidebar';
+import { ReconnectingBar } from '@/app/components/reconnecting-bar';
+import { OfflineLock } from '@/app/components/offline-lock';
 import { AnswersPanel } from '@/app/control/answers-panel';
 import { QuestionBrowserPanel } from '@/app/control/question-browser-panel';
 import { QuestionDetail } from '@/app/control/question-detail';
@@ -113,6 +115,8 @@ function AdminPageContent() {
   const {
     snapshot,
     connectionError,
+    connectionIssue,
+    forceReconnect,
     sendAction,
     gradeAnswer,
     setSpeedBonus,
@@ -144,7 +148,9 @@ function AdminPageContent() {
   }
 
   // This hook runs before the null-snapshot early return below.
+  const isConnected = connectionIssue === null;
   useAdminKeyboardShortcuts({
+    isConnected,
     ...shortcutStateOf(snapshot),
     sendAction,
     setDisplaySoundMuted,
@@ -163,7 +169,9 @@ function AdminPageContent() {
   const panel: ControlPanel = {
     view: snapshot,
     quiz: { id: activeQuizId, title: activeQuizTitle },
-    connectionError,
+    // The reconnecting bar already says it; the sidebar keeps any other connection error.
+    connectionError:
+      connectionIssue === 'reconnecting' ? null : connectionError,
     controls: snapshot.controlAvailability,
     actions: {
       sendAction,
@@ -181,31 +189,40 @@ function AdminPageContent() {
 
   return (
     <main className="flex min-h-screen flex-col bg-background text-foreground md:flex-row">
-      <MobileAdminBar panel={panel} user={auth.user} onLogout={handleLogout} />
-      <DesktopSidebar panel={panel} />
-      <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 pt-0">
-        {progress.status === 'lobby' ? (
-          <SessionSettingsPanel
-            joinCode={snapshot.joinCode}
-            settings={settings}
-            mode={snapshot.quizMode}
-          />
-        ) : (
-          <SessionWorkspace
-            view={snapshot}
-            rounds={activeQuizRounds}
-            item={detail.item}
-            questionId={detail.questionId}
-            isManualPick={detail.isManualPick}
-            indicators={detail.indicators}
-            onSelect={detail.select}
-            answerList={answerList}
-            onGrade={gradeAnswer}
-            onSetSpeedBonus={setSpeedBonus}
-            onAwardBonus={awardBonus}
-          />
-        )}
-      </div>
+      {connectionIssue === 'reconnecting' && (
+        <ReconnectingBar onReconnect={forceReconnect} />
+      )}
+      <OfflineLock isLocked={!isConnected}>
+        <MobileAdminBar
+          panel={panel}
+          user={auth.user}
+          onLogout={handleLogout}
+        />
+        <DesktopSidebar panel={panel} />
+        <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 pt-0">
+          {progress.status === 'lobby' ? (
+            <SessionSettingsPanel
+              joinCode={snapshot.joinCode}
+              settings={settings}
+              mode={snapshot.quizMode}
+            />
+          ) : (
+            <SessionWorkspace
+              view={snapshot}
+              rounds={activeQuizRounds}
+              item={detail.item}
+              questionId={detail.questionId}
+              isManualPick={detail.isManualPick}
+              indicators={detail.indicators}
+              onSelect={detail.select}
+              answerList={answerList}
+              onGrade={gradeAnswer}
+              onSetSpeedBonus={setSpeedBonus}
+              onAwardBonus={awardBonus}
+            />
+          )}
+        </div>
+      </OfflineLock>
     </main>
   );
 }

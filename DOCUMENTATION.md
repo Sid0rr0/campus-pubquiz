@@ -1612,7 +1612,16 @@ table (`GameSessionTeam`).
   reconnecting…", `role="alert"`). After `RECONNECT_HELP_DELAY_MS` (10 s)
   without reconnecting it adds a "Tap to reconnect" button that forces a fresh
   connection (`forceReconnect`); the rejoin goes through the normal join path.
-  Join refusals and the kick notice keep their inline text.
+  Join refusals and the kick notice keep their inline text. `/control` and
+  `/remote` show the same bar while their admin socket retries. While a phone
+  isn't linked (socket down, or the seat not yet confirmed) an open question's
+  answer form is hidden, typed text kept, and "Waiting for the connection…
+  your answer is kept." shows in its place.
+- **Offline lock** — while the admin socket is down (retrying or refused),
+  `/control` locks everything below the site header and `/remote` its
+  Previous/Advance, media and text-size controls (`OfflineLock`: a disabled,
+  `inert` fieldset), and their keyboard shortcuts are ignored. A modal already
+  open stays clickable; its action fails with the "not connected" toast.
 
 - **Merge** — a team that forgot its code and rejoined under a slightly
   different name is two `Team` rows. Staff (admin or moderator) merge them from

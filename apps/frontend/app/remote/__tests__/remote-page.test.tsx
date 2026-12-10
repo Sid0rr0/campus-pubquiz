@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PresenterContextPayload } from '@campus-pubquiz/types';
 import type { UseAuthResult } from '@/app/lib/use-auth';
 import RemotePage from '@/app/remote/page';
+import { RECONNECTING_MESSAGE } from '@/app/lib/connection-messages';
 
 const {
   mockUseAdminGame,
@@ -1048,5 +1049,56 @@ describe('RemotePage — content', () => {
       screen.queryByRole('button', { name: /leaderboard/i }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/leaderboard/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('RemotePage — while the connection is down', () => {
+  beforeEach(() => {
+    searchParamsRef.current = new URLSearchParams('code=ABCDEF');
+    mockUseAdminGame.mockReset();
+    mockUseAuth.mockReturnValue(authenticatedAuthResult());
+    mockFetchAnswers.mockResolvedValue(null);
+  });
+
+  function mockDisconnected(sendAction = vi.fn()) {
+    mockUseAdminGame.mockReturnValue({
+      session: {
+        progress: { status: 'question_open' },
+        rounds: [
+          {
+            questions: [
+              {
+                id: 55,
+                type: 'free_text',
+                prompt: 'Name it.',
+                mediaUrl: 'https://example.com/song.mp3',
+              },
+            ],
+          },
+        ],
+      },
+      connectionError: RECONNECTING_MESSAGE,
+      connectionIssue: 'reconnecting',
+      sendAction,
+    });
+  }
+
+  it('shows the reconnecting bar and locks the controls', () => {
+    mockDisconnected();
+    renderWithQuery(<RemotePage />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(RECONNECTING_MESSAGE);
+    expect(screen.getByRole('button', { name: /advance/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeDisabled();
+  });
+
+  it('ignores Space', () => {
+    const sendAction = vi.fn();
+    mockDisconnected(sendAction);
+    renderWithQuery(<RemotePage />);
+
+    fireEvent.keyDown(window, { key: ' ' });
+
+    expect(sendAction).not.toHaveBeenCalled();
   });
 });

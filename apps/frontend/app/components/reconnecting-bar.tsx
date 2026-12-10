@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { RECONNECTING_MESSAGE } from '@/app/lib/connection-messages';
 
-/** How long a phone may stay disconnected before the bar offers a manual reconnect. */
+/** How long the connection may stay down before the bar offers a manual reconnect. */
 export const RECONNECT_HELP_DELAY_MS = 10_000;
 
 interface ReconnectingBarProps {
@@ -11,8 +11,8 @@ interface ReconnectingBarProps {
 }
 
 /**
- * The full-width bar fixed to the top of /play while the phone isn't
- * connected. Render it only while disconnected: mounting starts the wait for
+ * The full-width bar fixed to the top of /play, /control and /remote while
+ * the socket is retrying. Render it only while disconnected: mounting starts the wait for
  * the "Tap to reconnect" button, unmounting (on reconnect) resets it.
  */
 export function ReconnectingBar({ onReconnect }: ReconnectingBarProps) {

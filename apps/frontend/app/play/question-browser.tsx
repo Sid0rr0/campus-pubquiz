@@ -177,6 +177,7 @@ export function QuestionBrowser({
         <OpenQuestion
           mode={mode}
           isAnsweringNow={selected.isAnsweringNow}
+          isAwaitingLink={selected.isAwaitingLink}
           question={selectedQuestion}
           myAnswer={myAnswer}
           myAnswerClue={myAnswerClue}
@@ -284,6 +285,7 @@ function AnswerArea({
 function OpenQuestion({
   mode,
   isAnsweringNow,
+  isAwaitingLink,
   question,
   myAnswer,
   myAnswerClue,
@@ -292,6 +294,7 @@ function OpenQuestion({
   purchases,
 }: Pick<QuestionBrowserProps, 'mode' | 'isQuickfireMode' | 'onSubmitAnswer'> & {
   isAnsweringNow: boolean;
+  isAwaitingLink: boolean;
   question: BrowsedQuestion;
   myAnswer: string | undefined;
   myAnswerClue: MyAnswerClue | null;
@@ -326,6 +329,14 @@ function OpenQuestion({
         purchases={purchases}
         isRoomSplitShown={isAnsweringNow}
       />
+      {mode === 'answering' && isAwaitingLink && (
+        <p
+          role="status"
+          className="rounded-2xl border-2 border-dashed border-foreground/35 px-4 py-6 text-center font-extrabold text-foreground/55"
+        >
+          Waiting for the connection… your answer is kept.
+        </p>
+      )}
       {mode === 'answering' && onSubmitAnswer && (
         <AnswerArea
           question={question}

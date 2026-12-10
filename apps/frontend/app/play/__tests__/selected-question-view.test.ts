@@ -25,6 +25,7 @@ const input = (overrides: Record<string, unknown> = {}) =>
       { id: 2, pointsAwarded: 3, verdict: 'correct', speedBonus: true },
     ],
     selectedQuestion: question,
+    isAwaitingLink: false,
     ...overrides,
   }) as never;
 
@@ -48,6 +49,7 @@ describe('selectedQuestionViewOf', () => {
       isSpeedRound: true,
       purchases: [purchase(2)],
       isAnsweringNow: true,
+      isAwaitingLink: false,
     });
   });
 

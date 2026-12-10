@@ -11,6 +11,8 @@ import {
 } from '@campus-pubquiz/types';
 import { useAdminSession } from '@/app/lib/use-admin-session';
 import { NavigationButtons } from '@/app/control/navigation-buttons';
+import { ReconnectingBar } from '@/app/components/reconnecting-bar';
+import { OfflineLock } from '@/app/components/offline-lock';
 import { MediaFullscreenToggle } from '@/app/control/media-fullscreen-toggle';
 import { MediaPauseButton } from '@/app/control/media-pause-button';
 import { ReplayMediaButton } from '@/app/control/replay-media-button';
@@ -144,6 +146,8 @@ function RemotePageContent() {
   const {
     snapshot,
     connectionError,
+    connectionIssue,
+    forceReconnect,
     sendAction,
     presenterContext,
     setDisplayTextScale,
@@ -151,7 +155,11 @@ function RemotePageContent() {
   } = useAdminSession('/remote');
   const answerList = useOnAirAnswerList(snapshot);
   const canPauseMedia = snapshot?.controlAvailability.canPauseMedia ?? false;
-  useAdminMediaPauseShortcut({ canPauseMedia, sendAction });
+  const isConnected = connectionIssue === null;
+  useAdminMediaPauseShortcut({
+    canPauseMedia: canPauseMedia && isConnected,
+    sendAction,
+  });
 
   if (isLoading || !snapshot) {
     return (
@@ -170,11 +178,11 @@ function RemotePageContent() {
         hasMediaRow ? 'pb-40' : 'pb-28'
       }`}
     >
-      {connectionError && (
-        <p role="alert" className="font-extrabold text-magenta">
-          {connectionError}
-        </p>
-      )}
+      <ConnectionNotice
+        connectionIssue={connectionIssue}
+        connectionError={connectionError}
+        onReconnect={forceReconnect}
+      />
       <RemoteStatusBar snapshot={snapshot} answerList={answerList} />
       {snapshot.controlAvailability.isMediaUnplayable && (
         <UnplayableMediaNotice />
@@ -201,19 +209,39 @@ function RemotePageContent() {
       </section>
 
       <UpNextSection presenterContext={presenterContext} />
+      <OfflineLock isLocked={!isConnected}>
+        <DisplayTextScaleControl
+          displayTextScale={displayTextScale}
+          onSetDisplayTextScale={setDisplayTextScale}
+        />
 
-      <DisplayTextScaleControl
-        displayTextScale={displayTextScale}
-        onSetDisplayTextScale={setDisplayTextScale}
-      />
-
-      <RemoteControls
-        snapshot={snapshot}
-        hasMediaRow={hasMediaRow}
-        canPauseMedia={canPauseMedia}
-        sendAction={sendAction}
-      />
+        <RemoteControls
+          snapshot={snapshot}
+          hasMediaRow={hasMediaRow}
+          canPauseMedia={canPauseMedia}
+          sendAction={sendAction}
+        />
+      </OfflineLock>
     </main>
+  );
+}
+
+/** The reconnecting bar while socket.io retries; otherwise any other connection error, inline. */
+function ConnectionNotice({
+  connectionIssue,
+  connectionError,
+  onReconnect,
+}: Pick<RemoteSession, 'connectionIssue' | 'connectionError'> & {
+  onReconnect: () => void;
+}) {
+  if (connectionIssue === 'reconnecting') {
+    return <ReconnectingBar onReconnect={onReconnect} />;
+  }
+  if (!connectionError) return null;
+  return (
+    <p role="alert" className="font-extrabold text-magenta">
+      {connectionError}
+    </p>
   );
 }
 

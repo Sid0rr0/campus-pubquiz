@@ -115,6 +115,8 @@ export interface TeamLinkJoin {
 /** What a joined phone plays with; present once a view has arrived. */
 export interface TeamLinkGame {
   view: StateViewByRoom['players'];
+  /** True while a question is open for answers but this phone isn't linked yet, so the answer form is hidden until the server confirms the seat. */
+  isAwaitingLink: boolean;
   /** The team's own saved answers by question id, each with its grade (once graded) and recorded clue (Clue questions). */
   myAnswers: Record<number, MyAnswer>;
   /** Every bonus award this team has received so far this session, in award order. */
@@ -189,9 +191,17 @@ function viewWithSeat(
   view: StateViewByRoom['players'],
   isLinked: boolean,
 ): StateViewByRoom['players'] {
-  return view.isAnswerable && !isLinked
+  return isAwaitingLink(view, isLinked)
     ? { ...view, isAnswerable: false }
     : view;
+}
+
+/** A question is open for answers, but the server hasn't confirmed this socket holds the team's seat yet. */
+function isAwaitingLink(
+  view: StateViewByRoom['players'],
+  isLinked: boolean,
+): boolean {
+  return view.isAnswerable && !isLinked;
 }
 
 function showToast(command: Extract<TeamLinkCommand, { type: 'toast' }>) {
@@ -538,6 +548,7 @@ export function useTeamLink(
     game: snapshot
       ? {
           view: viewWithSeat(snapshot, link.isLinked),
+          isAwaitingLink: isAwaitingLink(snapshot, link.isLinked),
           ...teamFields,
           seenQuestions,
           submitAnswer,

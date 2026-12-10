@@ -7,6 +7,8 @@ import type {
 } from '@campus-pubquiz/types';
 
 export interface UseAdminKeyboardShortcutsOptions {
+  /** False while the socket is down: every shortcut is ignored, as the locked buttons are. */
+  isConnected: boolean;
   advanceStep: AdvanceSlotStep;
   previousState: PreviousState;
   isLeaderboardVisible: boolean;
@@ -91,6 +93,7 @@ export function useAdminMediaPauseShortcut({
  * a grade isn't hijacked.
  */
 export function useAdminKeyboardShortcuts({
+  isConnected,
   advanceStep,
   previousState,
   isLeaderboardVisible,
@@ -112,7 +115,7 @@ export function useAdminKeyboardShortcuts({
       setDisplaySoundMuted,
     };
     function handleKeyDown(event: KeyboardEvent): void {
-      if (!isShortcutCandidate(event)) return;
+      if (!isConnected || !isShortcutCandidate(event)) return;
       const rule = SHORTCUT_RULES.find((candidate) =>
         candidate.matches(event, options),
       );
@@ -124,6 +127,7 @@ export function useAdminKeyboardShortcuts({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
+    isConnected,
     advanceStep,
     previousState,
     isLeaderboardVisible,
@@ -135,7 +139,7 @@ export function useAdminKeyboardShortcuts({
   ]);
 }
 
-type ShortcutOptions = UseAdminKeyboardShortcutsOptions;
+type ShortcutOptions = Omit<UseAdminKeyboardShortcutsOptions, 'isConnected'>;
 
 /**
  * The shortcuts in the order they are tried. The first rule whose key matches

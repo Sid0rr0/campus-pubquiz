@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ReconnectingBar,
   RECONNECT_HELP_DELAY_MS,
-} from '@/app/play/reconnecting-bar';
+} from '@/app/components/reconnecting-bar';
 
 describe('ReconnectingBar', () => {
   beforeEach(() => {

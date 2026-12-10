@@ -78,6 +78,7 @@ export function teamLinkResult({
   const game: TeamLinkGame | undefined = session
     ? {
         view: roomView(SOCKET_ROOMS.PLAYERS, session),
+        isAwaitingLink: false,
         submitAnswer: vi.fn(),
         submitShowdownGuess: vi.fn(),
         myAnswers: {},

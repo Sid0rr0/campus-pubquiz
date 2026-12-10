@@ -357,7 +357,7 @@ The server-built picture of one team's own state (its answers and grades, bonus 
 _Avoid_: team sync, team state (the room views are the shared picture; this one is private to the team)
 
 **Reconnecting bar**:
-The full-width bar fixed to the top of a phone while its connection is down. After 10 seconds it offers "Tap to reconnect", which forces a fresh connection and so remakes the Team link.
+The full-width bar fixed to the top of a phone, the control page or the remote while its connection is down and retrying. After 10 seconds it offers "Tap to reconnect", which forces a fresh connection (on a phone, that remakes the Team link). A phone that isn't linked says it is waiting for the connection where an open question's answer form would be, and the control page and the remote lock their controls while their connection is down.
 
 ## Feedback
 
